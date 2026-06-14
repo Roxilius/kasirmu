@@ -1,0 +1,23 @@
+# Compose untuk self-host / dev container web (Next.js standalone).
+# Build context = ROOT monorepo (apps/web bergantung paket workspace @kasirmu/* + pnpm-lock root).
+#
+# Pakai:
+#   docker compose up --build
+#
+# SEMUA env ada di apps/web/.env (sudah gitignore) — bukan di-hardcode di sini maupun
+# di Dockerfile. Env runtime dibaca SAAT CONTAINER JALAN, tidak di-bake ke image →
+# image sama bisa dipakai dev/SIT/prod cukup dengan ganti isi .env.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: kasirmu-web:latest
+    ports:
+      - "3000:3000"
+    # Satu-satunya sumber env. required:false agar compose tak gagal bila file belum dibuat.
+    env_file:
+      - path: apps/web/.env
+        required: false
+    restart: unless-stopped
