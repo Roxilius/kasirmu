@@ -17,6 +17,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter web build
+# `public` bisa kosong & tak ter-track git → pastikan ada agar COPY di runner tak gagal.
+RUN mkdir -p apps/web/public
 
 # ---- Runner: hanya artefak standalone ----
 FROM base AS runner
