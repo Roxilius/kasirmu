@@ -1,0 +1,4 @@
+{
+  "extends": "@kasirmu/tsconfig/library.json",
+  "include": ["src"]
+}

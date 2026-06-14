@@ -1,0 +1,57 @@
+{
+  "cli": {
+    "version": ">= 18.11.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_RESET_DB": "0"
+      }
+    },
+    "preview-mock": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_RESET_DB": "0"
+      }
+    },
+    "preview-sit": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://sit.api.kasirmu.example",
+        "EXPO_PUBLIC_RESET_DB": "0"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.kasirmu.example",
+        "EXPO_PUBLIC_RESET_DB": "0"
+      }
+    },
+    "production-aab": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.kasirmu.example",
+        "EXPO_PUBLIC_RESET_DB": "0"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

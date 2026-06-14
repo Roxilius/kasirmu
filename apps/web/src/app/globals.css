@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* Dark mode berbasis class (.dark) untuk komponen shadcn/ui. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Token semantik di bawah MIRROR dari @kasirmu/theme (packages/theme/src/tokens.ts)
+ * agar warna web (shadcn) konsisten dengan mobile (NativeWind/rnr). Jaga tetap sinkron.
+ * Catatan: token --background/--foreground lama dipertahankan agar 388 file existing
+ * tidak berubah; token shadcn ditambahkan, bukan mengganti.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  /* shadcn semantic — mirror @kasirmu/theme semanticColors.light (tema Mint Breeze) */
+  --card: #ffffff;
+  --card-foreground: #0f3d33;
+  --popover: #ffffff;
+  --popover-foreground: #0f3d33;
+  --primary: #1daa8b;
+  --primary-foreground: #ffffff;
+  --secondary: #ff8a65;
+  --secondary-foreground: #ffffff;
+  --muted: #ddf3eb;
+  --muted-foreground: #7a958c;
+  --accent: #d9f5ec;
+  --accent-foreground: #0f3d33;
+  --destructive: #c62828;
+  --destructive-foreground: #ffffff;
+  --success: #2e7d32;
+  --warning: #f57f17;
+  --border: #b8e8d9;
+  --input: #b8e8d9;
+  --ring: #1daa8b;
+  --radius: 0.625rem;
+}
+
+.dark {
+  /* mirror @kasirmu/theme semanticColors.dark */
+  --card: #0f3d33;
+  --card-foreground: #eafbf4;
+  --popover: #0f3d33;
+  --popover-foreground: #eafbf4;
+  --primary: #4fd1b5;
+  --primary-foreground: #06241d;
+  --secondary: #ff8a65;
+  --secondary-foreground: #06241d;
+  --muted: #163029;
+  --muted-foreground: #9bc7bb;
+  --accent: #163029;
+  --accent-foreground: #eafbf4;
+  --destructive: #e53935;
+  --destructive-foreground: #ffffff;
+  --success: #43a047;
+  --warning: #f9a825;
+  --border: #1e4a3e;
+  --input: #1e4a3e;
+  --ring: #4fd1b5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* expose token shadcn sebagai utility (bg-primary, text-muted-foreground, border-border, …) */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Sticky navbar height offset so anchor targets aren't hidden underneath. */
+  scroll-padding-top: 72px;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Form fields default to dark text so values stay legible regardless of
+   inherited color, OS dark-mode, or autofill. */
+input,
+select,
+textarea {
+  color: #111827; /* gray-900 */
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af; /* gray-400 */
+}
+
+select option {
+  color: #111827;
+}
+
+/* Hide scrollbar on dashboard main content while keeping scroll functionality */
+.no-scrollbar {
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;    /* IE/Edge */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;               /* Chrome/Safari/Opera */
+}

@@ -1,0 +1,10 @@
+import { getPaymentStats } from "@/features/admin/payments/api/service";
+import { apiSuccess } from "@/shared/api/response";
+import { requireRole } from "@/features/auth/api/guard";
+
+export async function GET(req: Request) {
+  const auth = await requireRole(req, "SUPER_ADMIN");
+  if (auth instanceof Response) return auth;
+  const data = await getPaymentStats();
+  return apiSuccess(data, req);
+}

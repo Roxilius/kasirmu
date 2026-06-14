@@ -1,0 +1,150 @@
+# KasirMu — Coding Conventions (WAJIB)
+
+Aturan ini mengikat semua kontributor (manusia & AI). Tujuan: konsistensi & mencegah
+duplikasi logic yang menyebabkan bug uang/stok.
+
+## 1. Bahasa & penamaan
+
+- Kode, identifier, dan komentar teknis: boleh Indonesia/Inggris, **konsisten dalam satu file**.
+  Istilah domain ikut skema (mis. `kasir`, `outlet`, `shift`, `harga_jual`).
+- **DB / kolom**: `snake_case` (sesuai Flyway). **TypeScript**: `camelCase` untuk variabel/fungsi,
+  `PascalCase` untuk tipe/komponen. **Wire API = `camelCase`** — BE meng-emit camelCase (Jackson/OpenAPI),
+  konversi snake→camel ada di **sisi BE**, sehingga FE tidak memerlukan lapisan konversi.
+- File komponen React: `PascalCase.tsx`. File util/hook: `kebab-case.ts` atau `camelCase.ts`
+  mengikuti konvensi app terkait (web sudah `kebab-case`).
+
+## 2. Aturan shared packages (`@kasirmu/*`)
+
+- **Pure TS saja**: dilarang `import` React, `next/*`, `react-native`, DOM, atau I/O
+  (fetch/fs/AsyncStorage) di dalam `packages/*`.
+- **Jangan duplikasi tipe**: entity & DTO hanya didefinisikan di `@kasirmu/types`. App tidak
+  boleh mendeklarasikan ulang bentuk data domain. `@kasirmu/types` = **BASE** (ikut DB + denormalisasi
+  + agregat BE); app mem-`Pick`/proyeksikan + tambah view/form-nya (`*FormValues/*Stats/*View`) dan field
+  **device-local** (mobile: `clientTxnId/synced/credit/change/cashReceived/clientMemberId/clientShiftId`).
+  Lihat [domain-layering.md](domain-layering.md) untuk model BASE-vs-view & penempatan field device-local.
+- **Jangan re-implement kalkulasi**: semua hitung subtotal/diskon/pajak/total/wholesale/aging
+  **wajib** lewat `@kasirmu/calc`. Dilarang menulis ulang rumus di app.
+- **Import lintas-paket harus acyclic** sesuai graf di [architecture.md](architecture.md#6).
+- **`@kasirmu/constants` = FE-only**: kosakata enum kontrak (closed enum, mirror CHECK DB) + konfig
+  UI/UX + label tampilan. **DILARANG** menyimpan *value bisnis* milik server (limit paket, tarif,
+  harga, tenor, daftar outlet/paket aktif). FE **tidak tahu data/value** — hanya kontrak API.
+  Taksonomi "enum-like" (pisahkan **nilai** dari **aturan atas nilai**):
+  1. **Closed enum (vocabulary)** — dikunci skema/DB CHECK → kontrak: type `@kasirmu/types` + array
+     `@kasirmu/constants` + zod `@kasirmu/contracts`. Daftar nilai **satu sumber** di constants (jangan
+     di-hardcode ulang inline di komponen/form).
+  2. **Open/extensible set** — bisa ditambah owner/tenant → **DATA** dari BE/mock; FE tak mengonstankan.
+  3. **Hybrid** — key enum tetap (kontrak), tapi *mana aktif* + config per-tenant = DATA (mis. metode bayar).
+  4. **Aturan/logic atas nilai** (transisi status, limit, threshold, tenor) → **business rule BE**, bukan FE.
+  5. **Presentasi** (label/warna/ikon) → FE; key-kan ke enum terpusat agar exhaustive.
+- **Limit/kapasitas paket** (`maxKasir/maxOutlet/maxSku`) datang dari data paket (BE/mock); konvensi
+  nilai **`-1` = unlimited**. FE tak boleh mengonstankan angka limit.
+- **`@kasirmu/mock` hanya di lapisan data boundary** (yang ikut dihapus saat BE siap): web → route
+  `app/api/**`, `api/service.ts`, `_mock/`, `server/`; mobile → `api/*.mock.ts`, `data/mock/seed` + `bootstrap/seed`. **DILARANG**
+  impor `@kasirmu/mock` di komponen/UI/screen/hooks/form — agar komponen tak rusak saat mock dihapus.
+  Data yang dibutuhkan UI datang lewat props/action/endpoint (mis. pola `/api/public/*` → server action).
+
+## 3. Uang & angka
+
+- Semua nominal = **integer rupiah** (`Rupiah` dari `@kasirmu/types`), tanpa desimal.
+- Pembulatan hanya via `roundRp` (**HALF_UP**). Urutan resmi: `subtotal → −diskon → +pajak`.
+- Total yang ditampilkan/dikirim app harus cocok dengan server **±Rp0**.
+- **Scope `@kasirmu/calc`** = matematika uang **transaksi**: subtotal, diskon, pajak (`ppnDari`),
+  total (`computeTotals`), harga grosir/UOM (`effectiveUnitPrice/Cost`), kembalian (`kembalian`),
+  aging piutang. Rumus ini WAJIB lewat calc (jangan inline `Math.round`/formula di app).
+- **Agregasi laporan** (HPP, margin, laba, omzet per periode) = **dikomputasi BE** (FE paginasi → angka
+  dari BE; lihat [domain-layering.md](domain-layering.md)). Di fase mock ada di lapisan service/derive web
+  (mock-only, ikut dihapus saat BE siap) — **bukan** scope `@kasirmu/calc`.
+
+## 4. Pola data
+
+- **Soft delete**: jangan hapus baris konfigurasi/master; set `deleted_at`. Query list selalu
+  `WHERE deleted_at IS NULL`.
+- **Snapshot**: line item transaksi menyimpan `product_name`, `unit`, `harga_jual`, `harga_beli`
+  saat transaksi (jangan andalkan join ke master untuk struk/laporan historis).
+- **Append-only** (transaksi, stock_movements, shift): tidak di-soft-delete; pakai `status`.
+
+## 5. API & validasi
+
+- Semua respons memakai envelope `ApiResponse<T>` / `PageResponse<T>` dari `@kasirmu/types`.
+- Validasi input/output di boundary `api/` memakai skema **zod** dari `@kasirmu/contracts`.
+- Map error envelope (`errors`) ke field form (react-hook-form) di kedua app.
+
+## 6. Mobile (Expo Router) — aturan struktur
+
+- **`app/` TANPA logic.** Direktori `app/` hanya untuk deklarasi route + wrapper tipis
+  (re-export screen). Contoh: `app/(app)/kasir/index.tsx` hanya
+  `export { PosScreen as default } from "@/features/pos"`.
+- Semua logic/UI/state/data-fetch di `src/`:
+  - `src/features/<domain>/{screens,components,hooks,store,api,types}`
+  - `src/shared/{ui,theme,lib}`, `src/services/{http,storage}`, `src/config/env.ts`
+  - `src/providers/` (komposisi provider), `src/stores/` (reset registry)
+- **JANGAN buat `src/app/`** — Expo Router memperlakukan `src/app` sebagai folder ROUTE dan akan
+  mengabaikan `app/` (route asli tidak ter-bundle). Taruh komposisi app di `src/providers`/`src/stores`.
+- **State**: Zustand per-domain (bukan Context bertumpuk). Sediakan `resetAllStores()` untuk logout.
+- **Mock vs BE = env-switchable** (`env.useMock` true bila `EXPO_PUBLIC_API_BASE_URL` kosong). Mobile
+  online-first/cache-first, jadi switch ada di **lapisan yang tepat**, bukan harus di tiap `api/index.ts`:
+  1. **Domain via sync engine** (catalog/members/shift/transaksi/debt/settings): mock = SQLite **di-seed
+     dari `@kasirmu/mock`** (`data/mock/seed`); `src/sync/engine` `return` saat `env.useMock` (pull/push
+     BE inert). Saat env terisi → engine pull/push ke Spring Boot. Lapisan `api/*.http.ts` = **satu impl**
+     (dipakai engine), tak perlu `*.mock.ts` (akan jadi dead-code karena engine short-circuit).
+  2. **Domain dipanggil langsung dari UI sebelum/ tanpa sync** (`auth` saat login, `payment` Midtrans):
+     **WAJIB** switch sendiri — `auth` lewat `api/index.ts` (`auth.mock|auth.http`), `payment` lewat cabang
+     `env.useMock` di `api/*.http.ts` (`mockCharge/mockGetStatus` dari `@kasirmu/mock`).
+  Aturan emas: **mock selalu baca `@kasirmu/mock`** (sama dengan web), dan mengisi env = beralih ke BE
+  tanpa ubah kode fitur.
+- **Form**: react-hook-form + zod (`@kasirmu/contracts`).
+- **Arah dependensi**: `app → features → (services · db · shared)`. **`features` tidak mengimpor `features`
+  lain**; `db`/`services` tidak mengimpor `features`; `shared` lapisan terbawah (tak impor ke atas).
+- **Screen tanpa akses DB/HTTP langsung**: layar memanggil `hooks` → `db/dao` (baca) / `services/api`
+  (mutasi online) / `db/sync` outbox (mutasi offline). Tak ada `import` drizzle client / `apiFetch` /
+  `dao` langsung di dalam `screens/*`.
+- **Idempotency WAJIB**: setiap mutasi (sale, shift, debt, cancel-request, member CRUD) membawa
+  `idempotencyKey` (UUID per mutasi) dan dikirim via header `Idempotency-Key` agar retry/sync tak
+  menggandakan data di server.
+
+## 7. Web (Next.js App Router)
+
+- Tetap feature-based (`src/features/{admin,owner,auth}`, `src/shared`, `src/server`).
+- BFF route handler di `src/app/api/**` adalah satu-satunya tempat akses mock store / proxy backend.
+- Tipe domain memakai `@kasirmu/types` (aggregator lama `shared/types/{owner,admin}` **sudah dihapus**);
+  `features/*/types.ts` hanya boleh berisi view/form/turunan (`*FormValues`, `*Stats`, `*View`, `*Option`),
+  bukan deklarasi ulang entity domain.
+- **Dilarang import lintas-feature.** `features/owner/X` tidak mengimpor `features/owner/Y` (domain lain)
+  maupun `features/admin/*` (dan sebaliknya). Komponen bersama → `shared/ui`; logika/data bersama →
+  `shared/` atau paket `@kasirmu/*` atau `server/`. `shared/` tidak boleh mengimpor `features/`.
+
+## 8. UI
+
+- Web: **shadcn/ui** (komponen di `src/components/ui`). Mobile: **react-native-reusables**
+  (komponen di `src/shared/ui`).
+- Warna/spacing/tipografi hanya dari `@kasirmu/theme` (jangan hardcode hex). Lihat
+  [ui-guidelines.md](ui-guidelines.md).
+- **Format tampilan** (Rupiah, tanggal, angka) **hanya** via `@kasirmu/format` — jangan re-implement
+  `Intl.NumberFormat`/`toLocaleString` di app. Web boleh mem-`re-export` tipis (mis. `shared/lib/format.ts`),
+  bukan mendefinisikan ulang.
+
+## 9. Pembayaran Midtrans (UI custom, tanpa redirect Snap)
+
+Berlaku untuk langganan SaaS (web) & POS in-store (mobile). Lihat endpoint di
+[API_CONTRACT.md](API_CONTRACT.md) (`/subscription/checkout`, `/subscription/payment-status`,
+`/subscription/client-key`, `/payments/*`).
+
+- **serverKey = server-only.** Charge (pakai serverKey) **selalu** di server/BE (web: API route; nanti
+  BE). **JANGAN** pernah bundle serverKey ke client web/mobile.
+- **clientKey + `apiBaseUrl` = publik, dari BE/mock.** Dipakai FE hanya untuk **tokenisasi kartu
+  client-side** (PCI: nomor kartu tak boleh ke server kita). FE **tak menurunkan/hardcode URL** Midtrans.
+- **FE buta protokol Midtrans.** FE mengirim **`method`** (kunci metode domain); BE/mock memetakan ke
+  `payment_type`, memilih bank VA, & **menormalisasi status** ke `pending | paid | failed`. FE merender
+  berdasarkan **bentuk hasil** charge (`vaNumber` / `qrImageUrl` / `redirectUrl3ds`), bukan nama channel.
+- **Lokasi nilai:** katalog channel, mapping method→payment_type, base URL, arti status mentah,
+  kredensial → **`@kasirmu/mock`** (+ gateway server) sebagai pengganti BE. `packages/constants` hanya
+  menyimpan konstanta murni FE (mis. `MIDTRANS_POLL_INTERVAL_MS`) — **tanpa data/protokol BE**.
+- **Daftar bank VA** datang dari setting owner (mock→BE), **bukan** konstanta FE — `MidtransVaBank` =
+  string bebas (Midtrans dukung banyak bank).
+- Env-switchable: isi `EXPO_PUBLIC_API_BASE_URL` (mobile) / `API_BASE_URL` (web) + `MIDTRANS_*` →
+  otomatis pakai BE/Core API nyata; mock dipakai saat kosong.
+
+## 10. Commit, lint, test
+
+- Jalankan `pnpm lint` & `pnpm typecheck` sebelum PR. Format: `pnpm format`.
+- Tambah/ubah rumus di `@kasirmu/calc` **wajib** disertai update golden fixtures + unit test.
