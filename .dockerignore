@@ -1,0 +1,25 @@
+# Dependencies & output (di-install/-build ulang di dalam image)
+**/node_modules
+**/.next
+**/dist
+**/build
+**/out
+**/.turbo
+**/.expo
+**/*.tsbuildinfo
+
+# Native mobile (tak relevan untuk image web)
+apps/mobile/android
+apps/mobile/ios
+
+# Donor referensi (di luar workspace)
+kasirmumobile
+
+# VCS, env, logs, editor
+.git
+.github
+**/.env
+**/.env*.local
+**/*.log
+.vscode
+.idea

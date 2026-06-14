@@ -1,0 +1,14 @@
+name: Android staging (SIT/UAT)
+
+# Push ke branch `staging` → build APK terhubung backend SIT/UAT (preview-sit).
+on:
+  push:
+    branches:
+      - staging
+
+jobs:
+  build_android_sit:
+    type: build
+    params:
+      platform: android
+      profile: preview-sit

@@ -1,0 +1,14 @@
+name: Android dev (mock)
+
+# Push ke branch `dev` → build APK mode mock (preview-mock).
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  build_android_mock:
+    type: build
+    params:
+      platform: android
+      profile: preview-mock
