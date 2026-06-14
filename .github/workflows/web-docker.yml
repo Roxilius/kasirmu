@@ -4,6 +4,8 @@ name: Web Docker
 #   push dev      → image :dev
 #   push staging  → image :staging
 #   tag v*        → image :<versi> + :latest  (production)
+#
+# Alur stage: test (paralel) → build → post-build-scan
 on:
   push:
     branches: [dev, staging]
@@ -16,10 +18,11 @@ concurrency:
 env:
   TURBO_TELEMETRY_DISABLED: "1"
   EXPO_NO_TELEMETRY: "1"
+  TRIVY_SEVERITY: "HIGH,CRITICAL"
 
 jobs:
-  # Gate kualitas — image hanya dibuat bila lolos.
-  verify:
+  # ============ Stage: test ============
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,12 +38,60 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
 
+  # IaC / Dockerfile misconfiguration scan.
+  trivy-scan-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: ${{ env.TRIVY_SEVERITY }}
+          exit-code: "1"
+          format: table
+
+  # Vulnerability scan dependency (lockfile) di filesystem.
+  trivy-scan-fs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: ${{ env.TRIVY_SEVERITY }}
+          ignore-unfixed: "true"
+          exit-code: "1"
+          format: table
+
+  # Secret scanning (GitGuardian). Butuh secret repo GITGUARDIAN_API_KEY.
+  guardian-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: GitGuardian/ggshield-action@v1
+        env:
+          GITHUB_PUSH_BEFORE_SHA: ${{ github.event.before }}
+          GITHUB_PUSH_BASE_SHA: ${{ github.event.base }}
+          GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
+
+  # ============ Stage: build ============
   build-image:
-    needs: verify
+    needs: [test, trivy-scan-config, trivy-scan-fs, guardian-scan]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    outputs:
+      image: ${{ steps.img.outputs.name }}
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -70,6 +121,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
 
       - name: Build & push
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -79,3 +131,29 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # ============ Stage: post-build-scan ============
+  # Scan image hasil build (by digest) terhadap kerentanan OS + paket.
+  post-build-scan:
+    needs: build-image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Login GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ needs.build-image.outputs.image }}@${{ needs.build-image.outputs.digest }}
+          severity: ${{ env.TRIVY_SEVERITY }}
+          ignore-unfixed: "true"
+          exit-code: "1"
+          format: table
