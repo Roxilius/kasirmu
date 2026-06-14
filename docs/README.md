@@ -23,6 +23,7 @@ web & mobile tetap selaras dan terintegrasi. Indeks file yang tersedia:
 | [`SDD-MOBILE.md`](./SDD-MOBILE.md) | Desain aplikasi **mobile Kasir** (Expo), online-first + fallback offline tunai, sync engine | Engineering (Mobile) |
 | [`ui-guidelines.md`](./ui-guidelines.md) | Design system: token `@kasirmu/theme`, shadcn/ui (web) + rnr (mobile) | Eng, Design |
 | [`BUILD-MOBILE.md`](./BUILD-MOBILE.md) | Build Android `.apk`/`.aab` via EAS (profil mock/SIT/production) | Engineering (Mobile) |
+| [`CICD.md`](./CICD.md) | Pipeline GitHub Actions: test/scan + Docker web (GHCR) + EAS mobile; branch/tag rule | Engineering |
 
 ---
 

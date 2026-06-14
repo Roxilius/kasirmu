@@ -1,11 +1,14 @@
 # Build Mobile (Android `.apk` / `.aab`) — KasirMu
 
-> **Platform:** Android · **Stack:** Expo SDK 54 (RN 0.81, New Arch) · **Jalur utama:** EAS Build (cloud)
-> **App:** [`apps/mobile`](../apps/mobile) · package: `com.kasirmu.app`
+> **Platform:** Android · **Stack:** Expo SDK 54 (RN 0.81, New Arch) · **Build:** EAS (cloud)
+> **App:** [`apps/mobile`](../apps/mobile) · package: `com.kasirmu.app` · org Expo: `kasirmu`
 
-Panduan membangun aplikasi kasir mobile menjadi installer Android. Tiga profil disiapkan untuk
-tiga kebutuhan: **testing mock**, **testing backend SIT/UAT**, dan **rilis production** (APK untuk
-distribusi langsung + AAB untuk Play Store).
+Panduan profil & **build manual** mobile menjadi installer Android. Tiga profil untuk tiga kebutuhan:
+**testing mock**, **testing backend SIT/UAT**, dan **rilis production** (APK distribusi langsung +
+AAB Play Store).
+
+> **Build otomatis (CI/CD)** dipicu lewat GitHub Actions (push `dev`/`staging` + tag `mobile-v*`) —
+> lihat [`CICD.md`](./CICD.md). Dokumen ini fokus pada profil & cara build manual/lokal.
 
 ---
 
@@ -28,7 +31,7 @@ Build lokal tetap mungkin sebagai **fallback** (lihat §6).
 | File | Peran |
 |------|-------|
 | [`apps/mobile/eas.json`](../apps/mobile/eas.json) | Profil build + env per-profil (mock/SIT/prod) |
-| [`apps/mobile/app.json`](../apps/mobile/app.json) | `android.package`, `versionCode`, ikon, plugin; `extra.eas.projectId` diisi `eas init` |
+| [`apps/mobile/app.json`](../apps/mobile/app.json) | `android.package`, ikon, plugin; `owner: kasirmu` + `extra.eas.projectId` (sudah di-set). `versionCode` dikelola EAS (`appVersionSource: remote`) |
 | [`apps/mobile/.env.example`](../apps/mobile/.env.example) | Daftar env runtime (`EXPO_PUBLIC_*`) |
 | [`.npmrc`](../.npmrc) | `node-linker=hoisted` — wajib agar EAS/Metro me-resolve monorepo pnpm |
 
@@ -52,8 +55,8 @@ Switch lewat env **`EXPO_PUBLIC_API_BASE_URL`** (di-inline saat build):
 
 | Profil | Output | `EXPO_PUBLIC_API_BASE_URL` | Kegunaan |
 |--------|--------|----------------------------|----------|
-| `development` | dev client (internal) | `""` (mock) | Debug dengan dev client + hot reload |
-| `preview-mock` | **APK** | `""` (mock) | QA/demo tanpa backend |
+| `development` | dev client (internal) | (mock) | Debug dengan dev client + hot reload |
+| `preview-mock` | **APK** | (mock) | QA/demo tanpa backend |
 | `preview-sit` | **APK** | URL SIT/UAT | Uji integrasi dengan backend SIT/UAT |
 | `production` | **APK** | URL production | Distribusi langsung (sideload, non-store) |
 | `production-aab` | **AAB** | URL production | Upload ke **Google Play Store** |
@@ -67,18 +70,17 @@ Switch lewat env **`EXPO_PUBLIC_API_BASE_URL`** (di-inline saat build):
 > (memakai modul `node:sqlite`). Runner EAS default Node 20 → install gagal. Karena itu semua profil
 > meng-`extends` profil `base` yang menetapkan `"node": "22.18.0"`. Jangan hapus field ini.
 
-## 4. Setup awal (sekali saja)
+## 4. Setup awal
 
-Prasyarat: punya akun [Expo](https://expo.dev) dan internet. EAS CLI sudah terpasang
-(`eas --version`); jika belum: `pnpm add -g eas-cli`.
+Project EAS **sudah dibuat** (`projectId` + `owner: kasirmu` ada di `app.json`, di org `kasirmu`).
+Untuk build manual dari mesin baru cukup login:
 
 ```bash
-cd apps/mobile
-eas login            # login akun Expo (atau `eas register` bila belum punya)
-eas init             # buat project EAS → menulis extra.eas.projectId + owner ke app.json
+eas --version        # jika belum: pnpm add -g eas-cli
+eas login            # login akun Expo (anggota org kasirmu)
 ```
 
-`eas init` bersifat interaktif dan mengikat app ke akun/organisasi Expo Anda.
+> `eas init` **tidak perlu diulang** — itu sudah dilakukan saat project pertama kali dibuat.
 
 ---
 
@@ -147,6 +149,8 @@ cd android
 
 ## 8. Catatan & keputusan
 
+- **Build otomatis**: push `dev` → APK mock, push `staging` → APK SIT, tag `mobile-v*` → production+AAB
+  (via GitHub Actions, lihat [`CICD.md`](./CICD.md)). Build manual di §5 tetap berlaku kapan saja.
 - **Package name** `com.kasirmu.app` — unik & **tidak boleh berubah** setelah rilis ke Play Store.
 - **URL backend** SIT & production masih placeholder di `eas.json` — wajib diisi nyata sebelum build SIT/prod.
 - Backend Spring Boot belum ada → gunakan `preview-mock` untuk demo sekarang; `preview-sit`/`production`
