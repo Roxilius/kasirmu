@@ -63,6 +63,10 @@ Switch lewat env **`EXPO_PUBLIC_API_BASE_URL`** (di-inline saat build):
 
 ---
 
+> **Node 22 wajib di EAS.** `pnpm@11.5.3` (lihat `packageManager` di root) butuh **Node ≥ 22.13**
+> (memakai modul `node:sqlite`). Runner EAS default Node 20 → install gagal. Karena itu semua profil
+> meng-`extends` profil `base` yang menetapkan `"node": "22.18.0"`. Jangan hapus field ini.
+
 ## 4. Setup awal (sekali saja)
 
 Prasyarat: punya akun [Expo](https://expo.dev) dan internet. EAS CLI sudah terpasang
