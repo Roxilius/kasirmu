@@ -19,27 +19,29 @@ duplikasi logic yang menyebabkan bug uang/stok.
   (fetch/fs/AsyncStorage) di dalam `packages/*`.
 - **Jangan duplikasi tipe**: entity & DTO hanya didefinisikan di `@kasirmu/types`. App tidak
   boleh mendeklarasikan ulang bentuk data domain. `@kasirmu/types` = **BASE** (ikut DB + denormalisasi
-  + agregat BE); app mem-`Pick`/proyeksikan + tambah view/form-nya (`*FormValues/*Stats/*View`) dan field
-  **device-local** (mobile: `clientTxnId/synced/credit/change/cashReceived/clientMemberId/clientShiftId`).
-  Lihat [domain-layering.md](domain-layering.md) untuk model BASE-vs-view & penempatan field device-local.
+  - agregat BE); app mem-`Pick`/proyeksikan + tambah view/form-nya (`*FormValues/*Stats/*View`) dan field
+    **device-local** (mobile: `clientTxnId/synced/credit/change/cashReceived/clientMemberId/clientShiftId`).
+    Lihat [domain-layering.md](domain-layering.md) untuk model BASE-vs-view & penempatan field device-local.
 - **Jangan re-implement kalkulasi**: semua hitung subtotal/diskon/pajak/total/wholesale/aging
   **wajib** lewat `@kasirmu/calc`. Dilarang menulis ulang rumus di app.
 - **Import lintas-paket harus acyclic** sesuai graf di [architecture.md](architecture.md#6).
 - **`@kasirmu/constants` = FE-only**: kosakata enum kontrak (closed enum, mirror CHECK DB) + konfig
-  UI/UX + label tampilan. **DILARANG** menyimpan *value bisnis* milik server (limit paket, tarif,
+  UI/UX + label tampilan. **DILARANG** menyimpan _value bisnis_ milik server (limit paket, tarif,
   harga, tenor, daftar outlet/paket aktif). FE **tidak tahu data/value** — hanya kontrak API.
   Taksonomi "enum-like" (pisahkan **nilai** dari **aturan atas nilai**):
   1. **Closed enum (vocabulary)** — dikunci skema/DB CHECK → kontrak: type `@kasirmu/types` + array
      `@kasirmu/constants` + zod `@kasirmu/contracts`. Daftar nilai **satu sumber** di constants (jangan
      di-hardcode ulang inline di komponen/form).
   2. **Open/extensible set** — bisa ditambah owner/tenant → **DATA** dari BE/mock; FE tak mengonstankan.
-  3. **Hybrid** — key enum tetap (kontrak), tapi *mana aktif* + config per-tenant = DATA (mis. metode bayar).
+  3. **Hybrid** — key enum tetap (kontrak), tapi _mana aktif_ + config per-tenant = DATA (mis. metode bayar).
   4. **Aturan/logic atas nilai** (transisi status, limit, threshold, tenor) → **business rule BE**, bukan FE.
   5. **Presentasi** (label/warna/ikon) → FE; key-kan ke enum terpusat agar exhaustive.
 - **Limit/kapasitas paket** (`maxKasir/maxOutlet/maxSku`) datang dari data paket (BE/mock); konvensi
   nilai **`-1` = unlimited**. FE tak boleh mengonstankan angka limit.
 - **`@kasirmu/mock` hanya di lapisan data boundary** (yang ikut dihapus saat BE siap): web → route
-  `app/api/**`, `api/service.ts`, `_mock/`, `server/`; mobile → `api/*.mock.ts`, `data/mock/seed` + `bootstrap/seed`. **DILARANG**
+  `app/api/**`, `api/service.ts`, `_mock/`, `server/`; mobile → `data/mock/seed` + `bootstrap/seed` (sumber
+  utama, di-seed ke SQLite), plus mock domain UI-langsung `auth/api/auth.mock.ts` (lihat §6 — domain via sync
+  engine **tidak** punya `*.mock.ts`). **DILARANG**
   impor `@kasirmu/mock` di komponen/UI/screen/hooks/form — agar komponen tak rusak saat mock dihapus.
   Data yang dibutuhkan UI datang lewat props/action/endpoint (mis. pola `/api/public/*` → server action).
 
@@ -90,8 +92,8 @@ duplikasi logic yang menyebabkan bug uang/stok.
   2. **Domain dipanggil langsung dari UI sebelum/ tanpa sync** (`auth` saat login, `payment` Midtrans):
      **WAJIB** switch sendiri — `auth` lewat `api/index.ts` (`auth.mock|auth.http`), `payment` lewat cabang
      `env.useMock` di `api/*.http.ts` (`mockCharge/mockGetStatus` dari `@kasirmu/mock`).
-  Aturan emas: **mock selalu baca `@kasirmu/mock`** (sama dengan web), dan mengisi env = beralih ke BE
-  tanpa ubah kode fitur.
+     Aturan emas: **mock selalu baca `@kasirmu/mock`** (sama dengan web), dan mengisi env = beralih ke BE
+     tanpa ubah kode fitur.
 - **Form**: react-hook-form + zod (`@kasirmu/contracts`).
 - **Arah dependensi**: `app → features → (services · db · shared)`. **`features` tidak mengimpor `features`
   lain**; `db`/`services` tidak mengimpor `features`; `shared` lapisan terbawah (tak impor ke atas).
@@ -148,3 +150,11 @@ Berlaku untuk langganan SaaS (web) & POS in-store (mobile). Lihat endpoint di
 
 - Jalankan `pnpm lint` & `pnpm typecheck` sebelum PR. Format: `pnpm format`.
 - Tambah/ubah rumus di `@kasirmu/calc` **wajib** disertai update golden fixtures + unit test.
+- **TDD (Red → Green → Refactor)** — wajib untuk perubahan `@kasirmu/calc` & `@kasirmu/contracts`,
+  disarankan untuk semua logic baru. 🔴 tulis test yang gagal dulu → 🟢 kode seminimal mungkin agar lulus
+  → 🔵 refactor tanpa ubah perilaku (test tetap hijau). Bug fix dimulai dari regression test yang
+  mereproduksi bug. Test pakai **vitest**, colocated `*.test.ts`. Detail & perintah:
+  [CONTRIBUTING.md](../CONTRIBUTING.md#test-driven-development-tdd).
+- **Branch & rilis**: branch kerja dari `dev` (`feat/`, `fix/`, dst.), PR ke `dev`; promosi
+  `dev → staging → main`, rilis = tag `web-v*`/`mobile-v*` di `main`. Lihat
+  [CONTRIBUTING.md](../CONTRIBUTING.md#model-branch) & [CICD.md](CICD.md).

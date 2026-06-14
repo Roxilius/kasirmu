@@ -68,7 +68,8 @@ KasirMu adalah POS SaaS untuk UMKM Indonesia (warung, toko, F&B). Aplikasi **web
 
 > ⚠️ **Catatan integrasi penting:** backend nyata (**Spring Boot + PostgreSQL, db-per-tenant**) **belum ada**.
 > Sementara, **web & mobile sama-sama jalan dengan `@kasirmu/mock`** (web: in-memory store di route `/api/*`;
-> mobile: seed SQLite + lapisan `api/*.mock.ts`). Endpoint di [`API_CONTRACT.md`](./API_CONTRACT.md) akan
+> mobile: seed SQLite dari `@kasirmu/mock` + sync engine inert saat mock; auth/payment switch sendiri).
+> Endpoint di [`API_CONTRACT.md`](./API_CONTRACT.md) akan
 > **diimplementasikan nyata** oleh Spring Boot menggantikan mock; FE cukup mengisi env (`API_BASE_URL` web /
 > `EXPO_PUBLIC_API_BASE_URL` mobile) untuk beralih. Next.js **bukan** backend bersama — ia hanya BFF web.
 

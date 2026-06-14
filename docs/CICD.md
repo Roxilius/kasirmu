@@ -10,31 +10,35 @@ lihat [`BUILD-MOBILE.md`](./BUILD-MOBILE.md).
 
 ## 1. Matriks trigger
 
-| Event | test + trivy + guardian | Web image (GHCR) | Mobile (EAS) |
-|-------|:---:|:---:|:---:|
-| Pull Request | ✅ | ❌ | ❌ |
-| push `main` | ✅ | ❌ | ❌ |
-| push `dev` | ✅ | jika **web** berubah → `:dev` | jika **mobile** berubah → APK `preview-mock` |
-| push `staging` | ✅ | jika **web** berubah → `:staging` | jika **mobile** berubah → APK `preview-sit` |
-| tag `web-v*` | ✅ | ✅ `:<versi>` + `:latest` | — |
-| tag `mobile-v*` | ✅ | — | ✅ APK `production` + AAB |
+| Event           | test + trivy + guardian |         Web image (GHCR)          |                 Mobile (EAS)                 |
+| --------------- | :---------------------: | :-------------------------------: | :------------------------------------------: |
+| Pull Request    |           ✅            |                ❌                 |                      ❌                      |
+| push `main`     |           ✅            |                ❌                 |                      ❌                      |
+| push `dev`      |           ✅            |   jika **web** berubah → `:dev`   | jika **mobile** berubah → APK `preview-mock` |
+| push `staging`  |           ✅            | jika **web** berubah → `:staging` | jika **mobile** berubah → APK `preview-sit`  |
+| tag `web-v*`    |           ✅            |     ✅ `:<versi>` + `:latest`     |                      —                       |
+| tag `mobile-v*` |           ✅            |                 —                 |          ✅ APK `production` + AAB           |
 
 - **Quality gate** (`test`, `trivy-scan-config`, `trivy-scan-fs`, `guardian-scan`) jalan di **semua** PR & push.
 - **Build** hanya di branch rule. `main` & PR tidak build (gate saja).
 
 ## 2. Strategi branch & tag
 
-| Ref | Tujuan | Output |
-|-----|--------|--------|
-| `main` | trunk; hanya gate test/scan | — |
-| `dev` | integrasi harian (mode mock) | web `:dev`, APK mock |
-| `staging` | uji SIT/UAT (terhubung backend) | web `:staging`, APK SIT |
-| tag `web-v1.2.3` | rilis **web** | image `1.2.3` + `latest` |
-| tag `mobile-v1.2.3` | rilis **mobile** | APK production + AAB Play Store |
+| Ref                 | Tujuan                          | Output                          |
+| ------------------- | ------------------------------- | ------------------------------- |
+| `main`              | trunk; hanya gate test/scan     | —                               |
+| `dev`               | integrasi harian (mode mock)    | web `:dev`, APK mock            |
+| `staging`           | uji SIT/UAT (terhubung backend) | web `:staging`, APK SIT         |
+| tag `web-v1.2.3`    | rilis **web**                   | image `1.2.3` + `latest`        |
+| tag `mobile-v1.2.3` | rilis **mobile**                | APK production + AAB Play Store |
 
-Tag web & mobile **terpisah** agar rilis satu sisi tidak memicu build sisi lain.
+Tag web & mobile **terpisah** agar rilis satu sisi tidak memicu build sisi lain. Alur kerja & model
+branch (promosi `dev → staging → main`) ada di [`../CONTRIBUTING.md`](../CONTRIBUTING.md#model-branch).
+
+Rilis dibuat dengan **tag pada `main`** setelah perubahan dipromosikan ke sana:
 
 ```bash
+git switch main && git pull
 # Rilis web
 git tag web-v1.2.3 && git push origin web-v1.2.3
 # Rilis mobile
@@ -55,26 +59,26 @@ di branch `dev`/`staging`:
 
 ## 4. Jobs
 
-| Job | Fungsi |
-|-----|--------|
-| `changes` | deteksi web/mobile berubah |
-| `test` | `pnpm typecheck` + `lint` + `test` (turbo, seluruh monorepo) |
-| `trivy-scan-config` | misconfig IaC/Dockerfile |
-| `trivy-scan-fs` | kerentanan dependency (lockfile) |
-| `guardian-scan` | secret scanning (GitGuardian `ggshield`) |
-| `build-image` | build & push Docker image web ke GHCR |
-| `post-build-scan` | `trivy image` scan image hasil build (by digest) |
-| `mobile-dev/staging/production` | `eas build --no-wait` profil sesuai trigger |
+| Job                             | Fungsi                                                       |
+| ------------------------------- | ------------------------------------------------------------ |
+| `changes`                       | deteksi web/mobile berubah                                   |
+| `test`                          | `pnpm typecheck` + `lint` + `test` (turbo, seluruh monorepo) |
+| `trivy-scan-config`             | misconfig IaC/Dockerfile                                     |
+| `trivy-scan-fs`                 | kerentanan dependency (lockfile)                             |
+| `guardian-scan`                 | secret scanning (GitGuardian `ggshield`)                     |
+| `build-image`                   | build & push Docker image web ke GHCR                        |
+| `post-build-scan`               | `trivy image` scan image hasil build (by digest)             |
+| `mobile-dev/staging/production` | `eas build --no-wait` profil sesuai trigger                  |
 
 Trivy gate: `severity: HIGH,CRITICAL`, `exit-code: 1` (fs/image pakai `ignore-unfixed`).
 
 ## 5. Secrets & izin (GitHub repo)
 
-| Secret | Dipakai | Cara dapat |
-|--------|---------|-----------|
-| `GITGUARDIAN_API_KEY` | `guardian-scan` | dashboard.gitguardian.com → API → token (scope `scan`) |
-| `EXPO_TOKEN` | job mobile | expo.dev org `kasirmu` → robot `github-ci` → Create token |
-| `GITHUB_TOKEN` | push GHCR | otomatis (tidak perlu dibuat) |
+| Secret                | Dipakai         | Cara dapat                                                |
+| --------------------- | --------------- | --------------------------------------------------------- |
+| `GITGUARDIAN_API_KEY` | `guardian-scan` | dashboard.gitguardian.com → API → token (scope `scan`)    |
+| `EXPO_TOKEN`          | job mobile      | expo.dev org `kasirmu` → robot `github-ci` → Create token |
+| `GITHUB_TOKEN`        | push GHCR       | otomatis (tidak perlu dibuat)                             |
 
 Set di: repo **Settings → Secrets and variables → Actions**. Izin packages sudah diberikan via
 `permissions: { packages: write }` di job `build-image`.
