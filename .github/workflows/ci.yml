@@ -180,6 +180,8 @@ jobs:
       contents: read
       packages: read
     steps:
+      - uses: actions/checkout@v4 # agar .trivyignore terbaca
+
       - name: Login GHCR
         uses: docker/login-action@v3
         with:
@@ -196,6 +198,7 @@ jobs:
           ignore-unfixed: "true"
           exit-code: "1"
           format: table
+          trivyignores: .trivyignore
 
   # Mobile: trigger build di EAS cloud (--no-wait). Hasil APK/AAB dipantau di dashboard Expo.
   mobile-dev:

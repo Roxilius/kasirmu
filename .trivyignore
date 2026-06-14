@@ -1,0 +1,8 @@
+# Trivy ignore — tinjau ulang berkala.
+
+# CVE-2026-33671 — picomatch ReDoS via crafted extglob (HIGH).
+# Ter-vendor di dalam next/dist/compiled/picomatch (bagian tarball `next`, BUKAN dependency
+# langsung) → pnpm override tak bisa menggantinya; lockfile kita sendiri sudah picomatch 4.0.4.
+# Tidak terekspos input tak-tepercaya saat runtime (Next memakainya untuk glob build-time).
+# Hapus baris ini saat upgrade Next.js yang sudah mem-bundle picomatch >= 4.0.4.
+CVE-2026-33671

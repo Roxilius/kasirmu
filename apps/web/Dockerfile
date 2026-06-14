@@ -4,6 +4,8 @@
 
 # ---- Base: Node 22 + pnpm via corepack ----
 FROM node:22-alpine AS base
+# Patch paket OS (mis. openssl libcrypto3/libssl3) ke versi terbaru di repo Alpine.
+RUN apk upgrade --no-cache
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
