@@ -23,7 +23,12 @@ RUN pnpm --filter web build
 RUN mkdir -p apps/web/public
 
 # ---- Runner: hanya artefak standalone ----
-FROM base AS runner
+# FROM node langsung (bukan `base`): runtime cuma butuh binary `node` (CMD node server.js).
+FROM node:22-alpine AS runner
+# apk upgrade = patch paket OS. rm npm+corepack = keduanya tak dipakai runtime,
+# dan dep bundel npm (tar/sigstore/brace-expansion) kena CVE HIGH/CRITICAL di scan image Trivy.
+RUN apk upgrade --no-cache && \
+  rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
