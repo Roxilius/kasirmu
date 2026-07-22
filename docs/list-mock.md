@@ -1,4 +1,4 @@
-# BE-Readiness — Daftar File yang Dihapus Saat Backend Rilis
+# List Mock — Daftar File yang Dihapus Saat Backend Rilis
 
 > **Fokus dokumen ini satu:** file/cabang mock mana saja yang dihapus ketika Spring Boot sudah live.
 > Tidak ada di daftar = kode permanen, jangan disentuh.
