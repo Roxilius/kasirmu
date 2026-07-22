@@ -11,7 +11,7 @@ export interface ActiveKasir {
   txnCount: number;
   omzet: number;
   status: KasirStatus;
-  avatar: string;   // initials, e.g. "BS"
+  avatar: string; // initials, e.g. "BS"
   avatarBg: string; // hex color
 }
 

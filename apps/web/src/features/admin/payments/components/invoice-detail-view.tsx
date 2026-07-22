@@ -48,9 +48,7 @@ export function InvoiceDetailView({ initialData }: { initialData: InvoiceDetailV
   useBreadcrumbLabel(invoice.id, invoice.invoiceNo);
 
   const { totalRefunded, refundable, canRefund } = useMemo(() => {
-    const total = refunds
-      .filter((r) => r.status === "approved")
-      .reduce((s, r) => s + r.amount, 0);
+    const total = refunds.filter((r) => r.status === "approved").reduce((s, r) => s + r.amount, 0);
     const refundable = Math.max(0, invoice.total - total);
     return {
       totalRefunded: total,
@@ -202,7 +200,10 @@ export function InvoiceDetailView({ initialData }: { initialData: InvoiceDetailV
             <InfoRow label="Due Date" value={invoice.dueAt} />
             {payment && (
               <>
-                <InfoRow label="Payment No" value={<span className="font-mono">{payment.payNo}</span>} />
+                <InfoRow
+                  label="Payment No"
+                  value={<span className="font-mono">{payment.payNo}</span>}
+                />
                 <InfoRow
                   label="Attempts"
                   value={

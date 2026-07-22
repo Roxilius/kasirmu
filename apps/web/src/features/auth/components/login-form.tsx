@@ -9,7 +9,8 @@ import { loginAction } from "@/features/auth/actions";
 import { BRAND, ERR, ERR_BG } from "@/shared/lib/theme";
 import type { LoginInput } from "@/features/auth/types";
 
-export function LoginForm() {
+/** `isMock` dari server page (`!process.env.API_BASE_URL`) — blok demo hanya di mode mock BFF. */
+export function LoginForm({ isMock = false }: Readonly<{ isMock?: boolean }>) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -60,9 +61,7 @@ export function LoginForm() {
           <ShieldCheck size={20} className="text-white" />
         </span>
         <h1 className="mt-3 text-[18px] font-semibold text-gray-900">Masuk ke KasirMu</h1>
-        <p className="mt-1 text-[12.5px] text-gray-500">
-          Gunakan email & password akun Anda.
-        </p>
+        <p className="mt-1 text-[12.5px] text-gray-500">Gunakan email & password akun Anda.</p>
       </div>
 
       {serverError && (
@@ -132,11 +131,13 @@ export function LoginForm() {
         </Link>
       </p>
 
-      <div className="mt-2 rounded-md border border-dashed border-gray-200 px-3 py-2 text-[11px] text-gray-500">
-        <div className="font-medium text-gray-600">Demo credentials:</div>
-        <div>Owner: owner@kasirmu.id / owner123</div>
-        <div>Super Admin: admin@kasirmu.id / admin123</div>
-      </div>
+      {isMock ? (
+        <div className="mt-2 rounded-md border border-dashed border-gray-200 px-3 py-2 text-[11px] text-gray-500">
+          <div className="font-medium text-gray-600">Demo credentials:</div>
+          <div>Owner: owner@kasirmu.id / owner123</div>
+          <div>Super Admin: admin@kasirmu.id / admin123</div>
+        </div>
+      ) : null}
     </form>
   );
 }

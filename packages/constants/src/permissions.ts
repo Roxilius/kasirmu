@@ -12,12 +12,9 @@ export const KASIR_PERMISSIONS = {
   canManageMembers: "canManageMembers",
 } as const;
 
-export type KasirPermissionKey =
-  (typeof KASIR_PERMISSIONS)[keyof typeof KASIR_PERMISSIONS];
+export type KasirPermissionKey = (typeof KASIR_PERMISSIONS)[keyof typeof KASIR_PERMISSIONS];
 
-export const KASIR_PERMISSION_KEYS = Object.values(
-  KASIR_PERMISSIONS,
-) as KasirPermissionKey[];
+export const KASIR_PERMISSION_KEYS = Object.values(KASIR_PERMISSIONS) as KasirPermissionKey[];
 
 /** Map flag permission seorang kasir (sumber tunggal: @kasirmu/types). */
 export type { KasirPermissions };

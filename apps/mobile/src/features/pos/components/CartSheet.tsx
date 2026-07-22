@@ -27,7 +27,16 @@ export default function CartSheet({ visible, onClose, onPay, onHold }: Props) {
   const discounts = useDiscounts();
   const members = useMembers();
   const pos = usePosStore();
-  const { cart, clearCart, updateCartQty, removeFromCart, discountConfig, setDiscountConfig, isCredit, setIsCredit } = pos;
+  const {
+    cart,
+    clearCart,
+    updateCartQty,
+    removeFromCart,
+    discountConfig,
+    setDiscountConfig,
+    isCredit,
+    setIsCredit,
+  } = pos;
   const totals = pos.totals();
   const selectedMember = pos.selectedMember ?? members.find((m) => m.name === "Umum") ?? null;
   const availDiscounts = discounts.filter((d) => d.isActive && totals.subtotal >= d.minPurchase);
@@ -67,7 +76,10 @@ export default function CartSheet({ visible, onClose, onPay, onHold }: Props) {
           </View>
           <View className="flex-row items-center gap-3">
             {cart.length > 0 && (
-              <Pressable className="flex-row items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1.5" onPress={clearCart}>
+              <Pressable
+                className="flex-row items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1.5"
+                onPress={clearCart}
+              >
                 <Ionicons name="trash-outline" size={16} color={Colors.error} />
                 <Text className="text-xs font-semibold text-danger">Kosongkan</Text>
               </Pressable>
@@ -89,7 +101,9 @@ export default function CartSheet({ visible, onClose, onPay, onHold }: Props) {
                   <Ionicons name="close" size={24} color={Colors.textPrimary} />
                 </Pressable>
               </View>
-              <Text className="text-xs text-neutral-500">Tambahkan catatan agar mudah dikenali (opsional)</Text>
+              <Text className="text-xs text-neutral-500">
+                Tambahkan catatan agar mudah dikenali (opsional)
+              </Text>
               <TextInput
                 className="mt-3 rounded-md border-[1.5px] border-border bg-white p-3 text-base font-semibold text-foreground"
                 value={note}
@@ -97,7 +111,10 @@ export default function CartSheet({ visible, onClose, onPay, onHold }: Props) {
                 placeholder="Mis: Pak Budi · ambil dompet"
                 placeholderTextColor={Colors.textLight}
               />
-              <Pressable className="mt-3 items-center rounded-md bg-warning py-3.5 active:opacity-90" onPress={confirmHold}>
+              <Pressable
+                className="mt-3 items-center rounded-md bg-warning py-3.5 active:opacity-90"
+                onPress={confirmHold}
+              >
                 <Text className="text-base font-extrabold text-white">Simpan ke Hold</Text>
               </Pressable>
             </View>
@@ -106,45 +123,111 @@ export default function CartSheet({ visible, onClose, onPay, onHold }: Props) {
       }
       footer={
         cart.length > 0 ? (
-          <View className="border-t border-neutral-100" style={{ paddingBottom: Math.max(8, insets.bottom) }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-4 pt-2 gap-1.5">
-              <Pressable className={`rounded-full border-[1.5px] px-3 py-1.5 ${!discountConfig ? "border-secondary bg-secondary" : "border-border bg-white"}`} onPress={() => setDiscountConfig(null)}>
-                <Text className={`text-xs font-bold ${!discountConfig ? "text-white" : "text-neutral-500"}`}>Tanpa Diskon</Text>
+          <View
+            className="border-t border-neutral-100"
+            style={{ paddingBottom: Math.max(8, insets.bottom) }}
+          >
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="px-4 pt-2 gap-1.5"
+            >
+              <Pressable
+                className={`rounded-full border-[1.5px] px-3 py-1.5 ${!discountConfig ? "border-secondary bg-secondary" : "border-border bg-white"}`}
+                onPress={() => setDiscountConfig(null)}
+              >
+                <Text
+                  className={`text-xs font-bold ${!discountConfig ? "text-white" : "text-neutral-500"}`}
+                >
+                  Tanpa Diskon
+                </Text>
               </Pressable>
               {availDiscounts.map((d) => {
                 const on = discountConfig?.id === d.id;
                 return (
-                  <Pressable key={d.id} className={`rounded-full border-[1.5px] px-3 py-1.5 ${on ? "border-secondary bg-secondary" : "border-border bg-white"}`} onPress={() => setDiscountConfig(d)}>
-                    <Text className={`text-xs font-bold ${on ? "text-white" : "text-neutral-500"}`}>{d.name}</Text>
+                  <Pressable
+                    key={d.id}
+                    className={`rounded-full border-[1.5px] px-3 py-1.5 ${on ? "border-secondary bg-secondary" : "border-border bg-white"}`}
+                    onPress={() => setDiscountConfig(d)}
+                  >
+                    <Text className={`text-xs font-bold ${on ? "text-white" : "text-neutral-500"}`}>
+                      {d.name}
+                    </Text>
                   </Pressable>
                 );
               })}
             </ScrollView>
 
             {selectedMember?.canCredit && (
-              <Pressable className={`mx-4 mt-2 flex-row items-center gap-2 rounded-md p-2 ${isCredit ? "bg-secondary-soft" : "bg-background"}`} onPress={() => setIsCredit(!isCredit)}>
-                <Ionicons name={isCredit ? "checkbox" : "square-outline"} size={20} color={isCredit ? Colors.secondary : Colors.textSecondary} />
-                <Text className="flex-1 text-xs font-semibold text-foreground">Bayar nanti (utang) — {selectedMember.name}</Text>
+              <Pressable
+                className={`mx-4 mt-2 flex-row items-center gap-2 rounded-md p-2 ${isCredit ? "bg-secondary-soft" : "bg-background"}`}
+                onPress={() => setIsCredit(!isCredit)}
+              >
+                <Ionicons
+                  name={isCredit ? "checkbox" : "square-outline"}
+                  size={20}
+                  color={isCredit ? Colors.secondary : Colors.textSecondary}
+                />
+                <Text className="flex-1 text-xs font-semibold text-foreground">
+                  Bayar nanti (utang) — {selectedMember.name}
+                </Text>
               </Pressable>
             )}
 
             <View className="px-4 pt-3">
               <SummaryLine label="Subtotal" val={formatCurrency(totals.subtotal)} />
-              {totals.discount > 0 && <SummaryLine label="Diskon" val={`-${formatCurrency(totals.discount)}`} valClass="text-success" />}
-              {tax.ppnEnabled && <SummaryLine label={tax.ppnMode === "fixed" ? "PPN" : `PPN ${tax.ppnRate}%`} val={formatCurrency(totals.tax)} />}
+              {totals.discount > 0 && (
+                <SummaryLine
+                  label="Diskon"
+                  val={`-${formatCurrency(totals.discount)}`}
+                  valClass="text-success"
+                />
+              )}
+              {tax.ppnEnabled && (
+                <SummaryLine
+                  label={tax.ppnMode === "fixed" ? "PPN" : `PPN ${tax.ppnRate}%`}
+                  val={formatCurrency(totals.tax)}
+                />
+              )}
               <View className="mb-3 mt-1 flex-row justify-between border-t-[1.5px] border-border pt-2">
                 <Text className="text-lg font-extrabold text-foreground">Total Bayar</Text>
-                <Text className="text-lg font-extrabold text-primary">{formatCurrency(totals.total)}</Text>
+                <Text className="text-lg font-extrabold text-primary">
+                  {formatCurrency(totals.total)}
+                </Text>
               </View>
               <View className="flex-row gap-2">
-                <Pressable className="min-w-[110px] flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-warning bg-warning-soft px-3 py-3.5" onPress={() => setNoteVisible(true)}>
+                <Pressable
+                  className="min-w-[110px] flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-warning bg-warning-soft px-3 py-3.5"
+                  onPress={() => setNoteVisible(true)}
+                >
                   <Ionicons name="pause" size={18} color={Colors.warning} />
                   <Text className="text-xs font-extrabold text-warning">Simpan Transaksi</Text>
                 </Pressable>
-                <Pressable className={`flex-1 overflow-hidden rounded-md ${hasInvalidQty ? "opacity-70" : ""}`} onPress={onPay} disabled={hasInvalidQty}>
-                  <LinearGradient colors={hasInvalidQty ? [Colors.textLight, Colors.border] : [Colors.secondary, Colors.secondaryLight]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: 15, gap: 8 }}>
+                <Pressable
+                  className={`flex-1 overflow-hidden rounded-md ${hasInvalidQty ? "opacity-70" : ""}`}
+                  onPress={onPay}
+                  disabled={hasInvalidQty}
+                >
+                  <LinearGradient
+                    colors={
+                      hasInvalidQty
+                        ? [Colors.textLight, Colors.border]
+                        : [Colors.secondary, Colors.secondaryLight]
+                    }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingVertical: 15,
+                      gap: 8,
+                    }}
+                  >
                     <Ionicons name="card-outline" size={20} color={Colors.white} />
-                    <Text className="text-base font-extrabold text-white">{isCredit ? "Catat Utang" : "Bayar"}</Text>
+                    <Text className="text-base font-extrabold text-white">
+                      {isCredit ? "Catat Utang" : "Bayar"}
+                    </Text>
                   </LinearGradient>
                 </Pressable>
               </View>
@@ -161,19 +244,22 @@ export default function CartSheet({ visible, onClose, onPay, onHold }: Props) {
       ) : (
         <View className="px-4">
           {cart.map((item) => {
-              const product = products.find((p) => p.id === item.productId);
-              const wholesale = isWholesale(product, { uomConversionId: item.uomConversionId, qty: item.qty });
-              return (
-                <CartItemRow
-                  key={item.lineId}
-                  item={item}
-                  wholesale={wholesale}
-                  onChangeQty={updateCartQty}
-                  onDelete={removeFromCart}
-                  onInvalidChange={reportInvalidQty}
-                />
-              );
-            })}
+            const product = products.find((p) => p.id === item.productId);
+            const wholesale = isWholesale(product, {
+              uomConversionId: item.uomConversionId,
+              qty: item.qty,
+            });
+            return (
+              <CartItemRow
+                key={item.lineId}
+                item={item}
+                wholesale={wholesale}
+                onChangeQty={updateCartQty}
+                onDelete={removeFromCart}
+                onInvalidChange={reportInvalidQty}
+              />
+            );
+          })}
         </View>
       )}
     </AppBottomSheet>
@@ -250,10 +336,17 @@ function CartItemRow({
             {item.name}
           </Text>
           <Text className="mt-0.5 text-xs text-neutral-500">
-            {formatCurrency(item.unitPrice)} {wholesale && <Text className="font-bold text-secondary">· Grosir</Text>}
+            {formatCurrency(item.unitPrice)}{" "}
+            {wholesale && <Text className="font-bold text-secondary">· Grosir</Text>}
           </Text>
-          {item.note ? <Text className="mt-px text-[10px] italic text-neutral-400">“{item.note}”</Text> : null}
-          {qtyInvalid && <Text className="mt-0.5 text-[10px] font-bold text-danger">Jumlah tidak boleh kosong atau 0</Text>}
+          {item.note ? (
+            <Text className="mt-px text-[10px] italic text-neutral-400">“{item.note}”</Text>
+          ) : null}
+          {qtyInvalid && (
+            <Text className="mt-0.5 text-[10px] font-bold text-danger">
+              Jumlah tidak boleh kosong atau 0
+            </Text>
+          )}
         </View>
         <View className="flex-row items-center gap-1.5">
           <Pressable
@@ -261,7 +354,11 @@ function CartItemRow({
             disabled={item.qty <= 1}
             onPress={() => onChangeQty(item.lineId, item.qty - 1)}
           >
-            <Ionicons name="remove" size={15} color={item.qty <= 1 ? Colors.border : Colors.primary} />
+            <Ionicons
+              name="remove"
+              size={15}
+              color={item.qty <= 1 ? Colors.border : Colors.primary}
+            />
           </Pressable>
           <TextInput
             className={`min-w-10 rounded-sm border-[1.5px] px-0.5 py-1 text-center text-base font-extrabold text-foreground ${qtyInvalid ? "border-danger bg-danger-soft" : "border-border bg-white"}`}
@@ -272,11 +369,16 @@ function CartItemRow({
             selectTextOnFocus
             maxLength={4}
           />
-          <Pressable className="h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-primary bg-primary" onPress={() => onChangeQty(item.lineId, item.qty + 1)}>
+          <Pressable
+            className="h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-primary bg-primary"
+            onPress={() => onChangeQty(item.lineId, item.qty + 1)}
+          >
             <Ionicons name="add" size={15} color={Colors.white} />
           </Pressable>
         </View>
-        <Text className="min-w-[70px] text-right text-xs font-extrabold text-primary">{formatCurrency(item.subtotal)}</Text>
+        <Text className="min-w-[70px] text-right text-xs font-extrabold text-primary">
+          {formatCurrency(item.subtotal)}
+        </Text>
       </View>
     </ReanimatedSwipeable>
   );

@@ -122,7 +122,10 @@ export function PendingActionCard({ action, compact = false }: PendingActionCard
                     Bukti transfer · upload {action.requestedAt}
                   </div>
                 </div>
-                <button type="button" className="px-2 py-1 text-[11px] border border-gray-200 rounded bg-white">
+                <button
+                  type="button"
+                  className="px-2 py-1 text-[11px] border border-gray-200 rounded bg-white"
+                >
                   Buka
                 </button>
               </div>

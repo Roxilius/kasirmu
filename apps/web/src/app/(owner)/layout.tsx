@@ -18,8 +18,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
         style={{
           background: COLORS.gray50,
           minHeight: "100vh",
-          fontFamily:
-            'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+          fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
         }}
       >
         <OwnerSidebar user={user} />

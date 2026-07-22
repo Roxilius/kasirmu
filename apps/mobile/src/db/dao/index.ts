@@ -8,3 +8,4 @@ export { debtDao, toDebtRecord, type PayDebtResult } from "./debt.dao";
 export { transactionsDao, toTransaction } from "./transactions.dao";
 export { cartDao } from "./cart.dao";
 export { syncMetaDao } from "./sync-meta.dao";
+export { documentSequenceDao } from "./document-sequence.dao";

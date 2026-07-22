@@ -13,10 +13,11 @@ export async function GET(req: Request) {
   const name = searchParams.get("name") ?? "";
 
   const words = name.trim().toUpperCase().split(/\s+/).filter(Boolean);
-  const prefix = words
-    .slice(0, 3)
-    .map((w) => w[0])
-    .join("") || "PRD";
+  const prefix =
+    words
+      .slice(0, 3)
+      .map((w) => w[0])
+      .join("") || "PRD";
 
   const products = await getProducts();
   // SKU di level varian → scan seluruh SKU varian.

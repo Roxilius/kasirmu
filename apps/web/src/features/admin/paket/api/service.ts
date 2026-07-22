@@ -36,8 +36,16 @@ export async function upsertPaket(input: PaketUpsertInput): Promise<Paket> {
     const idx = pakets.findIndex((p) => p.id === input.id);
     if (idx !== -1) {
       // Preserve existing code (candidate key) unless explicitly provided.
-      const updated: Paket = { ...pakets[idx], ...input, id: input.id, code: input.code ?? pakets[idx].code };
-      setAll(pakets, pakets.map((p) => (p.id === input.id ? updated : p)));
+      const updated: Paket = {
+        ...pakets[idx],
+        ...input,
+        id: input.id,
+        code: input.code ?? pakets[idx].code,
+      };
+      setAll(
+        pakets,
+        pakets.map((p) => (p.id === input.id ? updated : p)),
+      );
       return updated;
     }
   }
@@ -55,6 +63,9 @@ export async function upsertPaket(input: PaketUpsertInput): Promise<Paket> {
 
 export async function deletePaket(id: string): Promise<boolean> {
   const before = pakets.length;
-  setAll(pakets, pakets.filter((p) => p.id !== id));
+  setAll(
+    pakets,
+    pakets.filter((p) => p.id !== id),
+  );
   return pakets.length < before;
 }

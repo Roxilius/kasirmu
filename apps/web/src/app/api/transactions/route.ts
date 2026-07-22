@@ -6,12 +6,12 @@ function readQuery(url: URL): TransactionQuery {
   const p = url.searchParams;
   return {
     outletId: p.get("outletId") ?? undefined,
-    kasirId:  p.get("kasirId")  ?? undefined,
-    method:   p.get("method")   ?? undefined,
-    status:   p.get("status")   ?? undefined,
-    q:        p.get("q")        ?? undefined,
-    from:     p.get("from")     ?? undefined,
-    to:       p.get("to")       ?? undefined,
+    kasirId: p.get("kasirId") ?? undefined,
+    method: p.get("method") ?? undefined,
+    status: p.get("status") ?? undefined,
+    q: p.get("q") ?? undefined,
+    from: p.get("from") ?? undefined,
+    to: p.get("to") ?? undefined,
   };
 }
 

@@ -54,7 +54,7 @@ export function PendingQueue({ actions, counts, total, filter }: PendingQueuePro
     <div>
       <div className="flex items-center gap-1.5 mb-3 flex-wrap">
         {TYPES.map((t) => {
-          const count = t.id === "all" ? total : counts[t.id] ?? 0;
+          const count = t.id === "all" ? total : (counts[t.id] ?? 0);
           return (
             <button
               key={t.id}

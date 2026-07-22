@@ -1,4 +1,3 @@
-
 export interface MemberTypeFormValues {
   name: string;
   canCredit: boolean;

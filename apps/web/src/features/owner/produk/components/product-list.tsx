@@ -15,8 +15,8 @@ import type { PageResponse } from "@/shared/api/response";
 import { ProductForm } from "./product-form";
 
 const STATUS_META = {
-  active:   { label: "Aktif",    bg: BRAND_LIGHT, color: BRAND_DARK },
-  inactive: { label: "Nonaktif", bg: COLORS.gray100,   color: COLORS.gray500  },
+  active: { label: "Aktif", bg: BRAND_LIGHT, color: BRAND_DARK },
+  inactive: { label: "Nonaktif", bg: COLORS.gray100, color: COLORS.gray500 },
 };
 
 /** SKU tampilan: produk 1 varian → SKU-nya; banyak varian → label jumlah. */
@@ -66,7 +66,9 @@ export function ProductList({
         else next.set(k, v);
       }
       if (!("page" in updates)) next.delete("page");
-      startTransition(() => { router.push(next.toString() ? `${pathname}?${next}` : pathname); });
+      startTransition(() => {
+        router.push(next.toString() ? `${pathname}?${next}` : pathname);
+      });
     },
     [params, pathname, router],
   );
@@ -96,15 +98,22 @@ export function ProductList({
       <div className="flex flex-col sm:flex-row gap-2 mb-4 flex-wrap">
         <div className="relative flex-1 max-w-xs">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input type="text" placeholder="Cari nama atau SKU..." value={search}
+          <input
+            type="text"
+            placeholder="Cari nama atau SKU..."
+            value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 pr-3 py-1.5 text-[12px] border border-gray-200 rounded-md w-full focus:outline-none focus:border-gray-400" />
+            className="pl-8 pr-3 py-1.5 text-[12px] border border-gray-200 rounded-md w-full focus:outline-none focus:border-gray-400"
+          />
         </div>
         <SearchableSelect
           className="min-w-36"
           value={filter.cat ?? ""}
           onChange={(v) => setParams({ cat: v || undefined })}
-          options={[{ value: "", label: "Semua Kategori" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+          options={[
+            { value: "", label: "Semua Kategori" },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+          ]}
         />
         <SearchableSelect
           className="min-w-36"
@@ -135,8 +144,12 @@ export function ProductList({
         <div className="bg-white border border-gray-200 rounded-lg flex flex-col items-center justify-center py-14 text-center">
           <Package size={32} className="text-gray-300 mb-2" />
           <div className="text-[13px] text-gray-500">Belum ada produk</div>
-          <button type="button" onClick={() => setModal({ type: "add" })}
-            className="mt-3 text-[12px] font-medium" style={{ color: BRAND }}>
+          <button
+            type="button"
+            onClick={() => setModal({ type: "add" })}
+            className="mt-3 text-[12px] font-medium"
+            style={{ color: BRAND }}
+          >
             + Tambah produk pertama
           </button>
         </div>
@@ -146,11 +159,21 @@ export function ProductList({
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">SKU</th>
-                  <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">Nama Produk</th>
-                  <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">Kategori</th>
-                  <th className="text-right px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">Harga Jual</th>
-                  <th className="text-center px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">Status</th>
+                  <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">
+                    SKU
+                  </th>
+                  <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">
+                    Nama Produk
+                  </th>
+                  <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">
+                    Kategori
+                  </th>
+                  <th className="text-right px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">
+                    Harga Jual
+                  </th>
+                  <th className="text-center px-4 py-3 text-[10px] uppercase tracking-wider text-gray-400 font-medium">
+                    Status
+                  </th>
                   <th className="px-4 py-3 w-20" />
                 </tr>
               </thead>
@@ -163,27 +186,37 @@ export function ProductList({
                       <td className="px-4 py-3">
                         <div className="font-medium text-gray-900">{p.name}</div>
                         {p.variants.length > 1 && (
-                          <div className="text-[10px] text-gray-400">{p.variants.length} varian</div>
+                          <div className="text-[10px] text-gray-400">
+                            {p.variants.length} varian
+                          </div>
                         )}
                       </td>
                       <td className="px-4 py-3 text-gray-600">{p.categoryName}</td>
-                      <td className="px-4 py-3 text-right font-medium text-gray-900">{priceDisplay(p)}</td>
+                      <td className="px-4 py-3 text-right font-medium text-gray-900">
+                        {priceDisplay(p)}
+                      </td>
                       <td className="px-4 py-3 text-center">
-                        <span className="inline-flex text-[10px] font-medium px-2 py-0.5 rounded-full"
-                          style={{ background: stm.bg, color: stm.color }}>
+                        <span
+                          className="inline-flex text-[10px] font-medium px-2 py-0.5 rounded-full"
+                          style={{ background: stm.bg, color: stm.color }}
+                        >
                           {stm.label}
                         </span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1 justify-end">
-                          <button type="button"
+                          <button
+                            type="button"
                             onClick={() => setModal({ type: "edit", product: p })}
-                            className="p-1.5 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700">
+                            className="p-1.5 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+                          >
                             <Edit2 size={13} />
                           </button>
-                          <button type="button"
+                          <button
+                            type="button"
                             onClick={() => setConfirmDelete(p.id)}
-                            className="p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500">
+                            className="p-1.5 rounded hover:bg-red-50 text-gray-400 hover:text-red-500"
+                          >
                             <Trash2 size={13} />
                           </button>
                         </div>
@@ -231,13 +264,19 @@ export function ProductList({
               Produk yang dihapus tidak bisa dikembalikan.
             </p>
             <div className="flex gap-2">
-              <button type="button" onClick={() => handleDelete(confirmDelete)}
+              <button
+                type="button"
+                onClick={() => handleDelete(confirmDelete)}
                 className="flex-1 py-2 text-[13px] font-medium text-white rounded-lg"
-                style={{ background: ERR }}>
+                style={{ background: ERR }}
+              >
                 Hapus
               </button>
-              <button type="button" onClick={() => setConfirmDelete(null)}
-                className="flex-1 py-2 text-[13px] border border-gray-200 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="flex-1 py-2 text-[13px] border border-gray-200 rounded-lg hover:bg-gray-50"
+              >
                 Batal
               </button>
             </div>

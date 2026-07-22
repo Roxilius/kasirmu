@@ -14,10 +14,18 @@ const EMPTY: FinanceData = {
   expenses: [],
   incomes: [],
   pl: {
-    period: "", startDate: "", endDate: "",
-    omzetPenjualan: 0, totalPendapatanLain: 0, totalPendapatan: 0,
-    hpp: 0, labaKotor: 0, expensesByCategory: [], totalBeban: 0,
-    labaBersih: 0, marginPersen: 0,
+    period: "",
+    startDate: "",
+    endDate: "",
+    omzetPenjualan: 0,
+    totalPendapatanLain: 0,
+    totalPendapatan: 0,
+    hpp: 0,
+    labaKotor: 0,
+    expensesByCategory: [],
+    totalBeban: 0,
+    labaBersih: 0,
+    marginPersen: 0,
   },
 };
 

@@ -29,7 +29,7 @@ export function CloseShiftScreen() {
     const list = transactions.filter(
       (t) => (t.shiftId === shift?.id || t.shiftId === "active") && t.status !== "cancelled",
     );
-    const byMethod: Record<PaymentMethodKey, number> = { tunai: 0, qris: 0, kartu: 0, transfer: 0 };
+    const byMethod: Record<PaymentMethodKey, number> = { tunai: 0, qris: 0, transfer: 0 };
     let sales = 0;
     let discount = 0;
     let tax = 0;
@@ -56,16 +56,29 @@ export function CloseShiftScreen() {
         "Selesaikan dulu semua transaksi tersimpan (hold) dan pastikan semua transaksi tersinkron ke server.",
       );
     }
-    Alert.alert("Tutup Shift", `Kas akhir ${formatCurrency(kasAkhir)} (selisih ${formatCurrency(selisih)}). Tutup shift?`, [
-      { text: "Batal", style: "cancel" },
-      { text: "Tutup Shift", onPress: () => { close(); router.replace("/"); } },
-    ]);
+    Alert.alert(
+      "Tutup Shift",
+      `Kas akhir ${formatCurrency(kasAkhir)} (selisih ${formatCurrency(selisih)}). Tutup shift?`,
+      [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Tutup Shift",
+          onPress: () => {
+            close();
+            router.replace("/");
+          },
+        },
+      ],
+    );
   };
 
   return (
     <View className="flex-1 bg-background">
       <StatusBar barStyle="light-content" />
-      <LinearGradient colors={gradients.mint} style={{ paddingTop: insets.top + 8, paddingBottom: 20, paddingHorizontal: 16 }}>
+      <LinearGradient
+        colors={gradients.mint}
+        style={{ paddingTop: insets.top + 8, paddingBottom: 20, paddingHorizontal: 16 }}
+      >
         <Text className="text-2xl font-extrabold text-white">Tutup Shift</Text>
         <Text className="mt-1 text-sm text-white/80">Laporan Z & rekonsiliasi kas</Text>
       </LinearGradient>
@@ -78,21 +91,31 @@ export function CloseShiftScreen() {
               <View className="flex-1">
                 <Text className="font-bold text-warning">Belum bisa tutup shift</Text>
                 <Text variant="muted" className="mt-0.5">
-                  {heldCount > 0 ? `${heldCount} transaksi tersimpan (hold) belum diselesaikan. ` : ""}
-                  {unsyncedCount > 0 ? `${unsyncedCount} transaksi belum tersinkron ke server. ` : ""}
+                  {heldCount > 0
+                    ? `${heldCount} transaksi tersimpan (hold) belum diselesaikan. `
+                    : ""}
+                  {unsyncedCount > 0
+                    ? `${unsyncedCount} transaksi belum tersinkron ke server. `
+                    : ""}
                   Selesaikan dulu sebelum menutup shift.
                 </Text>
               </View>
             </View>
             <View className="flex-row gap-2">
               {heldCount > 0 && (
-                <Pressable className="flex-1 flex-row items-center justify-center gap-1.5 rounded-md border border-warning bg-card py-2.5" onPress={() => router.push("/hold")}>
+                <Pressable
+                  className="flex-1 flex-row items-center justify-center gap-1.5 rounded-md border border-warning bg-card py-2.5"
+                  onPress={() => router.push("/hold")}
+                >
                   <Ionicons name="clipboard-outline" size={16} color={Colors.warning} />
                   <Text className="text-xs font-bold text-warning">Lihat Tersimpan</Text>
                 </Pressable>
               )}
               {unsyncedCount > 0 && (
-                <Pressable className="flex-1 flex-row items-center justify-center gap-1.5 rounded-md border border-warning bg-card py-2.5" onPress={() => router.push("/sync")}>
+                <Pressable
+                  className="flex-1 flex-row items-center justify-center gap-1.5 rounded-md border border-warning bg-card py-2.5"
+                  onPress={() => router.push("/sync")}
+                >
                   <Ionicons name="sync-outline" size={16} color={Colors.warning} />
                   <Text className="text-xs font-bold text-warning">Sinkronkan</Text>
                 </Pressable>
@@ -112,7 +135,7 @@ export function CloseShiftScreen() {
 
         <Card className="gap-2">
           <Text variant="label">Per metode</Text>
-          {(["tunai", "qris", "kartu", "transfer"] as const).map((m) => (
+          {(["tunai", "qris", "transfer"] as const).map((m) => (
             <Row key={m} label={m.toUpperCase()} value={formatCurrency(report.byMethod[m])} />
           ))}
         </Card>
@@ -138,8 +161,16 @@ export function CloseShiftScreen() {
         </Card>
       </ScrollView>
 
-      <View className="border-t border-border bg-card p-4" style={{ paddingBottom: 16 + insets.bottom }}>
-        <GradientButton label="Tutup Shift Sekarang" icon="lock-closed" onPress={onClose} disabled={blocked} />
+      <View
+        className="border-t border-border bg-card p-4"
+        style={{ paddingBottom: 16 + insets.bottom }}
+      >
+        <GradientButton
+          label="Tutup Shift Sekarang"
+          icon="lock-closed"
+          onPress={onClose}
+          disabled={blocked}
+        />
       </View>
     </View>
   );

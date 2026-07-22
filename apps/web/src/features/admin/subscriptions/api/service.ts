@@ -1,5 +1,10 @@
 import "server-only";
-import type { BillingHistoryItem, ChangeLogItem, Subscription, SubscriptionStats } from "@kasirmu/types";
+import type {
+  BillingHistoryItem,
+  ChangeLogItem,
+  Subscription,
+  SubscriptionStats,
+} from "@kasirmu/types";
 import {
   MOCK_BILLING_HISTORY_BY_SUB,
   MOCK_CHANGE_LOG_BY_SUB,

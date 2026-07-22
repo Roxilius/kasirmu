@@ -11,10 +11,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ memb
   if (auth instanceof Response) return auth;
   try {
     const { memberId } = await params;
-    const [member, all] = await Promise.all([
-      getMemberById(memberId),
-      getDebtRecords(memberId),
-    ]);
+    const [member, all] = await Promise.all([getMemberById(memberId), getDebtRecords(memberId)]);
     // Halaman pertama riwayat; halaman berikutnya via GET /debtor/{memberId}/records.
     const records = pageOf(all.slice(0, RECORDS_SIZE), 0, RECORDS_SIZE, all.length);
     return apiSuccess({ member, records });

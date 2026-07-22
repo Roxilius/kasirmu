@@ -24,7 +24,9 @@ export function DebtorScreen() {
     () =>
       active
         ? debtRecords
-            .filter((r) => r.memberId === active.id && r.type === "debt" && (r.outstanding ?? 0) > 0)
+            .filter(
+              (r) => r.memberId === active.id && r.type === "debt" && (r.outstanding ?? 0) > 0,
+            )
             .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
         : [],
     [active, debtRecords],
@@ -47,9 +49,17 @@ export function DebtorScreen() {
         data={debtors}
         keyExtractor={(m) => m.id}
         contentContainerClassName="gap-2 p-4"
-        ListEmptyComponent={<Text variant="muted" className="p-8 text-center">Tidak ada piutang.</Text>}
+        ListEmptyComponent={
+          <Text variant="muted" className="p-8 text-center">
+            Tidak ada piutang.
+          </Text>
+        }
         renderItem={({ item }) => (
-          <Pressable onPress={() => setActive(item)} style={Shadow.sm} className="flex-row items-center justify-between rounded-2xl bg-card p-3">
+          <Pressable
+            onPress={() => setActive(item)}
+            style={Shadow.sm}
+            className="flex-row items-center justify-between rounded-2xl bg-card p-3"
+          >
             <View>
               <Text className="font-semibold">{item.name}</Text>
               <Text variant="muted">{item.phone}</Text>
@@ -59,23 +69,39 @@ export function DebtorScreen() {
         )}
       />
 
-      <Modal visible={!!active} transparent animationType="slide" onRequestClose={() => setActive(null)}>
+      <Modal
+        visible={!!active}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setActive(null)}
+      >
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setActive(null)}>
-          <Pressable className="max-h-[85%] gap-3 rounded-t-2xl bg-card p-4" onPress={(e) => e.stopPropagation()}>
+          <Pressable
+            className="max-h-[85%] gap-3 rounded-t-2xl bg-card p-4"
+            onPress={(e) => e.stopPropagation()}
+          >
             {active ? (
               <>
                 <Text variant="title">{active.name}</Text>
-                <Text className="font-bold text-danger">Total piutang {formatCurrency(active.totalDebt)}</Text>
+                <Text className="font-bold text-danger">
+                  Total piutang {formatCurrency(active.totalDebt)}
+                </Text>
                 <ScrollView className="max-h-52">
                   {records.map((r) => (
-                    <View key={r.id} className="flex-row items-center justify-between border-b border-border py-2">
+                    <View
+                      key={r.id}
+                      className="flex-row items-center justify-between border-b border-border py-2"
+                    >
                       <View className="flex-1">
                         <Text>{r.note ?? "Hutang"}</Text>
                         <Text variant="muted">
-                          {r.dueDate ? `Jatuh tempo ${formatDate(r.dueDate)}` : ""} · {agingBucket(r.createdAt)} hari
+                          {r.dueDate ? `Jatuh tempo ${formatDate(r.dueDate)}` : ""} ·{" "}
+                          {agingBucket(r.createdAt)} hari
                         </Text>
                       </View>
-                      <Text className="font-semibold text-danger">{formatCurrency(r.outstanding ?? 0)}</Text>
+                      <Text className="font-semibold text-danger">
+                        {formatCurrency(r.outstanding ?? 0)}
+                      </Text>
                     </View>
                   ))}
                 </ScrollView>
@@ -90,12 +116,20 @@ export function DebtorScreen() {
                 />
                 <View className="flex-row flex-wrap gap-2">
                   {payMethods.map((m) => (
-                    <Pressable key={m.key} onPress={() => setMethod(m.key)} className={`rounded-lg border px-3 py-2 ${method === m.key ? "border-primary bg-primary-100" : "border-border"}`}>
+                    <Pressable
+                      key={m.key}
+                      onPress={() => setMethod(m.key)}
+                      className={`rounded-lg border px-3 py-2 ${method === m.key ? "border-primary bg-primary-100" : "border-border"}`}
+                    >
                       <Text className="text-xs">{m.label}</Text>
                     </Pressable>
                   ))}
                 </View>
-                <GradientButton label="Catat Pembayaran" colors={[Colors.primary, Colors.primaryLight]} onPress={pay} />
+                <GradientButton
+                  label="Catat Pembayaran"
+                  colors={[Colors.primary, Colors.primaryLight]}
+                  onPress={pay}
+                />
               </>
             ) : null}
           </Pressable>

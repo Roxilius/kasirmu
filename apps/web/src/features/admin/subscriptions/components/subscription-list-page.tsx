@@ -104,11 +104,7 @@ export function SubscriptionListPage({
         </div>
       </div>
 
-      <SubscriptionListTable
-        subscriptions={page.content}
-        meta={page.metadata}
-        filter={filter}
-      />
+      <SubscriptionListTable subscriptions={page.content} meta={page.metadata} filter={filter} />
     </div>
   );
 }

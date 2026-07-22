@@ -1,13 +1,6 @@
 export * from "./tokens";
 
-import {
-  palette,
-  radii,
-  spacing,
-  fontSizes,
-  fontWeights,
-  semanticColors,
-} from "./tokens";
+import { palette, radii, spacing, fontSizes, fontWeights, semanticColors } from "./tokens";
 
 /**
  * Bentuk `theme.extend` Tailwind dari token. Dipakai kedua app:

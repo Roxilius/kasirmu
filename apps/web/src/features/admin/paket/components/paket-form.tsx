@@ -32,8 +32,16 @@ export interface FormValues {
 }
 
 // Daftar nilai enum = @kasirmu/constants (kontrak); label = presentasi FE.
-const TIER_LABEL: Record<PaketTier, string> = { starter: "Starter", pro: "Pro", enterprise: "Enterprise" };
-const STATUS_LABEL: Record<PaketStatus, string> = { active: "Active", draft: "Draft", archived: "Archived" };
+const TIER_LABEL: Record<PaketTier, string> = {
+  starter: "Starter",
+  pro: "Pro",
+  enterprise: "Enterprise",
+};
+const STATUS_LABEL: Record<PaketStatus, string> = {
+  active: "Active",
+  draft: "Draft",
+  archived: "Archived",
+};
 
 const TIER_OPTIONS = PAKET_TIERS.map((value) => ({ value, label: TIER_LABEL[value] }));
 const STATUS_OPTIONS = PAKET_STATUSES.map((value) => ({ value, label: STATUS_LABEL[value] }));
@@ -116,7 +124,9 @@ export function PaketForm({ paket, features, onSave, onDelete }: PaketFormProps)
           )}
           <button
             type="submit"
-            disabled={isPending || (!isDirty && enabledFeatures.size === (paket?.features.length ?? -1))}
+            disabled={
+              isPending || (!isDirty && enabledFeatures.size === (paket?.features.length ?? -1))
+            }
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] text-white rounded-md disabled:opacity-60"
             style={{ background: BRAND }}
           >
@@ -233,7 +243,9 @@ export function PaketForm({ paket, features, onSave, onDelete }: PaketFormProps)
         <div className="text-[11px] uppercase tracking-wider text-gray-400 font-medium mb-3">
           Batas Penggunaan
         </div>
-        <p className="text-[11px] text-gray-500 mb-3">Gunakan nilai <strong>-1</strong> untuk unlimited.</p>
+        <p className="text-[11px] text-gray-500 mb-3">
+          Gunakan nilai <strong>-1</strong> untuk unlimited.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Field label="Max Outlet">
             <input
@@ -281,7 +293,9 @@ export function PaketForm({ paket, features, onSave, onDelete }: PaketFormProps)
                     <label
                       key={f.key}
                       className="flex items-start gap-2.5 p-2.5 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-50"
-                      style={checked ? { borderColor: BRAND, background: COLORS.mintBg } : undefined}
+                      style={
+                        checked ? { borderColor: BRAND, background: COLORS.mintBg } : undefined
+                      }
                     >
                       <input
                         type="checkbox"
@@ -317,7 +331,9 @@ interface FieldProps {
 function Field({ label, hint, error, className, children }: FieldProps) {
   return (
     <div className={className}>
-      <label className="block text-[11px] uppercase tracking-wider text-gray-500 mb-1">{label}</label>
+      <label className="block text-[11px] uppercase tracking-wider text-gray-500 mb-1">
+        {label}
+      </label>
       {children}
       {hint && !error && <div className="text-[10.5px] text-gray-400 mt-1">{hint}</div>}
       {error && (

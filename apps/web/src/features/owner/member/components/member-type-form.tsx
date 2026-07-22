@@ -12,19 +12,27 @@ interface Props {
 }
 
 export function MemberTypeForm({ initial, onSubmit, onClose }: Props) {
-  const [name, setName]             = useState(initial?.name ?? "");
-  const [canCredit, setCanCredit]   = useState(initial?.canCredit ?? false);
-  const [tenorDays, setTenorDays]   = useState(initial?.tenorDays?.toString() ?? "0");
+  const [name, setName] = useState(initial?.name ?? "");
+  const [canCredit, setCanCredit] = useState(initial?.canCredit ?? false);
+  const [tenorDays, setTenorDays] = useState(initial?.tenorDays?.toString() ?? "0");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [saving, setSaving]         = useState(false);
-  const [err, setErr]               = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) { setErr("Nama tipe member wajib diisi"); return; }
+    if (!name.trim()) {
+      setErr("Nama tipe member wajib diisi");
+      return;
+    }
     setSaving(true);
     try {
-      await onSubmit({ name: name.trim(), canCredit, tenorDays: parseInt(tenorDays) || 0, description: description.trim() || undefined });
+      await onSubmit({
+        name: name.trim(),
+        canCredit,
+        tenorDays: parseInt(tenorDays) || 0,
+        description: description.trim() || undefined,
+      });
       onClose();
     } catch (ex) {
       setErr((ex as Error).message);
@@ -77,7 +85,9 @@ export function MemberTypeForm({ initial, onSubmit, onClose }: Props) {
         </div>
         <div>
           <div className="text-[13px] font-medium text-gray-800">Boleh Kredit / Utang</div>
-          <div className="text-[11px] text-gray-500">Member tipe ini diizinkan berbelanja dengan kredit</div>
+          <div className="text-[11px] text-gray-500">
+            Member tipe ini diizinkan berbelanja dengan kredit
+          </div>
         </div>
       </label>
 

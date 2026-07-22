@@ -27,7 +27,8 @@ const STATUS_MAP = {
 export type StatusKey = keyof typeof STATUS_MAP;
 
 export function StatusBadge({ status }: { status: string }) {
-  const s = (STATUS_MAP as Record<string, (typeof STATUS_MAP)[StatusKey]>)[status] ?? STATUS_MAP.active;
+  const s =
+    (STATUS_MAP as Record<string, (typeof STATUS_MAP)[StatusKey]>)[status] ?? STATUS_MAP.active;
   return (
     <span
       className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium"

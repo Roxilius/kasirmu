@@ -14,7 +14,13 @@ export async function GET(req: Request) {
   const status = url.searchParams.get("status");
 
   let list = await getStockEntries(outletId);
-  if (q) list = list.filter((s) => s.productName.toLowerCase().includes(q) || s.variantName.toLowerCase().includes(q) || s.variantSku.toLowerCase().includes(q));
+  if (q)
+    list = list.filter(
+      (s) =>
+        s.productName.toLowerCase().includes(q) ||
+        s.variantName.toLowerCase().includes(q) ||
+        s.variantSku.toLowerCase().includes(q),
+    );
   if (status) list = list.filter((s) => s.status === status);
 
   const content = list.slice(page * size, page * size + size);

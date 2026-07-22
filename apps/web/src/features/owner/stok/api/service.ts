@@ -18,7 +18,12 @@ export async function getStockEntries(outletId?: string): Promise<StockEntry[]> 
   return stock;
 }
 
-export async function getStockMovements(params?: { outletId?: string; productId?: string; variantId?: string; type?: string }): Promise<StockMovement[]> {
+export async function getStockMovements(params?: {
+  outletId?: string;
+  productId?: string;
+  variantId?: string;
+  type?: string;
+}): Promise<StockMovement[]> {
   let result = movements;
   if (params?.outletId) result = result.filter((m) => m.outletId === params.outletId);
   if (params?.productId) result = result.filter((m) => m.productId === params.productId);
@@ -27,18 +32,29 @@ export async function getStockMovements(params?: { outletId?: string; productId?
   return result.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function createStockIn(outletId: string, items: StockInItem[], note?: string): Promise<StockMovement[]> {
+export async function createStockIn(
+  outletId: string,
+  items: StockInItem[],
+  note?: string,
+): Promise<StockMovement[]> {
   const now = new Date().toISOString();
   const created: StockMovement[] = items.map((item) => {
     const entry = stock.find((s) => s.variantId === item.variantId && s.outletId === outletId);
     const before = entry?.stokSaat ?? 0;
     const after = before + item.qty;
     if (entry) {
-      setAll(stock, stock.map((s) =>
-        s.variantId === item.variantId && s.outletId === outletId
-          ? { ...s, stokSaat: after, status: after <= 0 ? "empty" : after <= s.stokMinimum ? "low" : "ok" }
-          : s
-      ));
+      setAll(
+        stock,
+        stock.map((s) =>
+          s.variantId === item.variantId && s.outletId === outletId
+            ? {
+                ...s,
+                stokSaat: after,
+                status: after <= 0 ? "empty" : after <= s.stokMinimum ? "low" : "ok",
+              }
+            : s,
+        ),
+      );
     }
     return {
       id: crypto.randomUUID(),
@@ -62,18 +78,29 @@ export async function createStockIn(outletId: string, items: StockInItem[], note
   return created;
 }
 
-export async function createStockOut(outletId: string, items: StockOutItem[], note?: string): Promise<StockMovement[]> {
+export async function createStockOut(
+  outletId: string,
+  items: StockOutItem[],
+  note?: string,
+): Promise<StockMovement[]> {
   const now = new Date().toISOString();
   const created: StockMovement[] = items.map((item) => {
     const entry = stock.find((s) => s.variantId === item.variantId && s.outletId === outletId);
     const before = entry?.stokSaat ?? 0;
     const after = Math.max(0, before - item.qty);
     if (entry) {
-      setAll(stock, stock.map((s) =>
-        s.variantId === item.variantId && s.outletId === outletId
-          ? { ...s, stokSaat: after, status: after <= 0 ? "empty" : after <= s.stokMinimum ? "low" : "ok" }
-          : s
-      ));
+      setAll(
+        stock,
+        stock.map((s) =>
+          s.variantId === item.variantId && s.outletId === outletId
+            ? {
+                ...s,
+                stokSaat: after,
+                status: after <= 0 ? "empty" : after <= s.stokMinimum ? "low" : "ok",
+              }
+            : s,
+        ),
+      );
     }
     return {
       id: crypto.randomUUID(),
@@ -126,14 +153,23 @@ export async function submitStockOpname(opname: StockOpname): Promise<StockOpnam
   // Apply adjustments for items with diff != 0
   opname.items.forEach((item) => {
     if (item.diff !== 0) {
-      const entry = stock.find((s) => s.variantId === item.variantId && s.outletId === opname.outletId);
+      const entry = stock.find(
+        (s) => s.variantId === item.variantId && s.outletId === opname.outletId,
+      );
       if (entry) {
         const after = item.physicalQty;
-        setAll(stock, stock.map((s) =>
-          s.variantId === item.variantId && s.outletId === opname.outletId
-            ? { ...s, stokSaat: after, status: after <= 0 ? "empty" : after <= s.stokMinimum ? "low" : "ok" }
-            : s
-        ));
+        setAll(
+          stock,
+          stock.map((s) =>
+            s.variantId === item.variantId && s.outletId === opname.outletId
+              ? {
+                  ...s,
+                  stokSaat: after,
+                  status: after <= 0 ? "empty" : after <= s.stokMinimum ? "low" : "ok",
+                }
+              : s,
+          ),
+        );
         setAll(movements, [
           {
             id: crypto.randomUUID(),

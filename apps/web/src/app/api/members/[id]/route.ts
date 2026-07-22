@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
 import { getMemberById, updateMember, deleteMember } from "@/features/owner/member/api/service";
-import { apiSuccess, apiNoContent, apiBadRequest, apiNotFound, apiError } from "@/shared/api/response";
+import {
+  apiSuccess,
+  apiNoContent,
+  apiBadRequest,
+  apiNotFound,
+  apiError,
+} from "@/shared/api/response";
 import { requireRole } from "@/features/auth/api/guard";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

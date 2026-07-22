@@ -12,8 +12,11 @@ import type { ActiveKasir } from "@/features/owner/kasir/types";
 import type { LiveTransaction } from "@/features/owner/transaksi/types";
 import type { StockAlertItem } from "@/features/owner/stok/types";
 import {
-  ID_KASIR_AHMAD, ID_KASIR_RIZKY, ID_KASIR_SITI,
-  ID_OUTLET_MENTENG, ID_OUTLET_TEBET,
+  ID_KASIR_AHMAD,
+  ID_KASIR_RIZKY,
+  ID_KASIR_SITI,
+  ID_OUTLET_MENTENG,
+  ID_OUTLET_TEBET,
 } from "@/features/owner/shared/_ids";
 
 // ---- Shared sub-data ----
@@ -160,14 +163,78 @@ export const SALES_TREND: OwnerSalesTrend = {
 };
 
 const LIVE_TRANSACTIONS: LiveTransaction[] = [
-  { id: "txn-001", outlet: "Menteng", kasir: "Rina W.", itemCount: 3, total: 52_000, method: "qris", time: "14:32" },
-  { id: "txn-002", outlet: "Tebet", kasir: "Siti R.", itemCount: 1, total: 25_000, method: "tunai", time: "14:28" },
-  { id: "txn-003", outlet: "Menteng", kasir: "Dedi K.", itemCount: 2, total: 38_000, method: "kartu", time: "14:25" },
-  { id: "txn-004", outlet: "Menteng", kasir: "Rina W.", itemCount: 4, total: 74_000, method: "qris", time: "14:19" },
-  { id: "txn-005", outlet: "Tebet", kasir: "Siti R.", itemCount: 2, total: 47_000, method: "tunai", time: "14:14" },
-  { id: "txn-006", outlet: "Menteng", kasir: "Dedi K.", itemCount: 1, total: 15_000, method: "tunai", time: "14:08" },
-  { id: "txn-007", outlet: "Menteng", kasir: "Rina W.", itemCount: 3, total: 61_000, method: "qris", time: "14:01" },
-  { id: "txn-008", outlet: "Tebet", kasir: "Siti R.", itemCount: 5, total: 93_000, method: "transfer", time: "13:55" },
+  {
+    id: "txn-001",
+    outlet: "Menteng",
+    kasir: "Rina W.",
+    itemCount: 3,
+    total: 52_000,
+    method: "qris",
+    time: "14:32",
+  },
+  {
+    id: "txn-002",
+    outlet: "Tebet",
+    kasir: "Siti R.",
+    itemCount: 1,
+    total: 25_000,
+    method: "tunai",
+    time: "14:28",
+  },
+  {
+    id: "txn-003",
+    outlet: "Menteng",
+    kasir: "Dedi K.",
+    itemCount: 2,
+    total: 38_000,
+    method: "transfer",
+    time: "14:25",
+  },
+  {
+    id: "txn-004",
+    outlet: "Menteng",
+    kasir: "Rina W.",
+    itemCount: 4,
+    total: 74_000,
+    method: "qris",
+    time: "14:19",
+  },
+  {
+    id: "txn-005",
+    outlet: "Tebet",
+    kasir: "Siti R.",
+    itemCount: 2,
+    total: 47_000,
+    method: "tunai",
+    time: "14:14",
+  },
+  {
+    id: "txn-006",
+    outlet: "Menteng",
+    kasir: "Dedi K.",
+    itemCount: 1,
+    total: 15_000,
+    method: "tunai",
+    time: "14:08",
+  },
+  {
+    id: "txn-007",
+    outlet: "Menteng",
+    kasir: "Rina W.",
+    itemCount: 3,
+    total: 61_000,
+    method: "qris",
+    time: "14:01",
+  },
+  {
+    id: "txn-008",
+    outlet: "Tebet",
+    kasir: "Siti R.",
+    itemCount: 5,
+    total: 93_000,
+    method: "transfer",
+    time: "13:55",
+  },
 ];
 
 export const LIVE_ACTIVITY: OwnerLiveActivity = {

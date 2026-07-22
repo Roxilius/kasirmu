@@ -1,5 +1,10 @@
 import "server-only";
-import type { PlatformInvoice as Invoice, PaymentTransaction, Refund, PaymentStats } from "@kasirmu/types";
+import type {
+  PlatformInvoice as Invoice,
+  PaymentTransaction,
+  Refund,
+  PaymentStats,
+} from "@kasirmu/types";
 import { MOCK_INVOICES, MOCK_PAYMENT_TRANSACTIONS, MOCK_REFUNDS } from "./_mock/payments";
 import { mockStore, setAll } from "@/server/mock-store";
 
@@ -27,9 +32,7 @@ export async function getInvoiceById(id: string): Promise<Invoice | null> {
   return invoices.find((i) => i.id === id) ?? null;
 }
 
-export async function getPaymentByInvoiceId(
-  invoiceId: string,
-): Promise<PaymentTransaction | null> {
+export async function getPaymentByInvoiceId(invoiceId: string): Promise<PaymentTransaction | null> {
   return transactions.find((p) => p.invoiceId === invoiceId) ?? null;
 }
 
@@ -68,9 +71,14 @@ export async function getPaymentStats(): Promise<PaymentStats> {
 export async function retryPaymentCharge(paymentId: string): Promise<{ ok: boolean }> {
   const idx = transactions.findIndex((p) => p.id === paymentId);
   if (idx === -1) return { ok: false };
-  setAll(transactions, transactions.map((p) =>
-    p.id === paymentId ? { ...p, status: "pending" as const, attempts: (p.attempts ?? 0) + 1 } : p,
-  ));
+  setAll(
+    transactions,
+    transactions.map((p) =>
+      p.id === paymentId
+        ? { ...p, status: "pending" as const, attempts: (p.attempts ?? 0) + 1 }
+        : p,
+    ),
+  );
   return { ok: true };
 }
 

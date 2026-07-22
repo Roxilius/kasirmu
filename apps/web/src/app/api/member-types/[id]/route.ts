@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
 import { updateMemberType, deleteMemberType } from "@/features/owner/member/api/service";
-import { apiSuccess, apiNoContent, apiBadRequest, apiNotFound, apiError } from "@/shared/api/response";
+import {
+  apiSuccess,
+  apiNoContent,
+  apiBadRequest,
+  apiNotFound,
+  apiError,
+} from "@/shared/api/response";
 import { requireRole } from "@/features/auth/api/guard";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -32,7 +38,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     return apiNoContent();
   } catch (e) {
     if (e instanceof Error && e.message.includes("tidak ditemukan")) return apiNotFound(e.message);
-    if (e instanceof Error && e.message.includes("masih digunakan")) return apiBadRequest(e.message);
+    if (e instanceof Error && e.message.includes("masih digunakan"))
+      return apiBadRequest(e.message);
     return apiError(e instanceof Error ? e.message : "Gagal menghapus tipe member");
   }
 }

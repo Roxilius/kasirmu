@@ -3,10 +3,7 @@ import { deleteOtherIncome, updateOtherIncome } from "@/features/owner/keuangan/
 import { apiNoContent, apiNotFound, apiSuccess } from "@/shared/api/response";
 import { requireRole } from "@/features/auth/api/guard";
 
-export async function PUT(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireRole(req, "OWNER");
   if (auth instanceof Response) return auth;
   const { id } = await params;
@@ -16,10 +13,7 @@ export async function PUT(
   return apiSuccess(updated, req);
 }
 
-export async function DELETE(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireRole(req, "OWNER");
   if (auth instanceof Response) return auth;
   const { id } = await params;

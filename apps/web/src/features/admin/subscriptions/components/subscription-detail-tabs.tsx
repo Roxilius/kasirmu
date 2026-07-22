@@ -18,11 +18,7 @@ export interface SubscriptionDetailTabsProps {
   pending: PendingAction[];
 }
 
-export function SubscriptionDetailTabs({
-  billing,
-  changes,
-  pending,
-}: SubscriptionDetailTabsProps) {
+export function SubscriptionDetailTabs({ billing, changes, pending }: SubscriptionDetailTabsProps) {
   const [tab, setTab] = useUrlTab<TabId>(TAB_IDS, "billing");
 
   const tabs: { id: TabId; label: string; icon: LucideIcon; badge?: boolean }[] = [
@@ -104,8 +100,13 @@ function BillingTab({ billing }: { billing: BillingHistoryItem[] }) {
         </thead>
         <tbody>
           {billing.map((b, i) => (
-            <tr key={`${b.invoiceNo ?? b.invoiceId ?? "-"}-${i}`} className="border-t border-gray-100 hover:bg-gray-50">
-              <td className="px-4 py-2.5 text-[12px] font-mono text-gray-700">{b.invoiceNo ?? "—"}</td>
+            <tr
+              key={`${b.invoiceNo ?? b.invoiceId ?? "-"}-${i}`}
+              className="border-t border-gray-100 hover:bg-gray-50"
+            >
+              <td className="px-4 py-2.5 text-[12px] font-mono text-gray-700">
+                {b.invoiceNo ?? "—"}
+              </td>
               <td className="px-4 py-2.5 text-[12.5px] text-gray-900">{b.period}</td>
               <td className="px-4 py-2.5 text-right text-[12.5px] text-gray-900 font-mono">
                 {fmtRp(b.amount)}

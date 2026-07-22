@@ -27,12 +27,24 @@ export interface KasirScreenView {
 export async function getKasirScreen(filter: KasirFilter): Promise<KasirScreenView> {
   if (filter.tab === "shift") {
     const status = filter.stab === "history" ? "closed" : "active";
-    const qs = new URLSearchParams({ page: String(filter.page), size: String(filter.size), status });
+    const qs = new URLSearchParams({
+      page: String(filter.page),
+      size: String(filter.size),
+      status,
+    });
     const [shifts, shiftStats] = await Promise.all([
       serverApiGet<PageResponse<Shift>>(`/api/shifts?${qs}`),
       serverApiGet<ShiftStats>(`/api/shifts/stats`),
     ]);
-    return { filter, outlets: [], kasirs: null, kasirStats: null, shifts: shifts ?? null, shiftStats: shiftStats ?? null, activePaket: null };
+    return {
+      filter,
+      outlets: [],
+      kasirs: null,
+      kasirStats: null,
+      shifts: shifts ?? null,
+      shiftStats: shiftStats ?? null,
+      activePaket: null,
+    };
   }
 
   const qs = new URLSearchParams({ page: String(filter.page), size: String(filter.size) });
@@ -42,5 +54,13 @@ export async function getKasirScreen(filter: KasirFilter): Promise<KasirScreenVi
     serverApiGet<Outlet[]>(`/api/outlets/options`),
     serverApiGet<Paket>(`/api/subscription/active-paket`),
   ]);
-  return { filter, outlets: outlets ?? [], kasirs: kasirs ?? null, kasirStats: kasirStats ?? null, shifts: null, shiftStats: null, activePaket };
+  return {
+    filter,
+    outlets: outlets ?? [],
+    kasirs: kasirs ?? null,
+    kasirStats: kasirStats ?? null,
+    shifts: null,
+    shiftStats: null,
+    activePaket,
+  };
 }

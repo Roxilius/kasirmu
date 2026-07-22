@@ -9,9 +9,7 @@ import { debtDao, toDebtRecord } from "@/src/db/dao";
 export type { PayDebtResult } from "@/src/db/dao";
 
 export function useDebtRecords(): DebtRecord[] {
-  const records = useLiveQuery(
-    db.select().from(debtRecords).orderBy(desc(debtRecords.createdAt)),
-  );
+  const records = useLiveQuery(db.select().from(debtRecords).orderBy(desc(debtRecords.createdAt)));
   const allocs = useLiveQuery(db.select().from(debtAllocations));
   return useMemo(() => {
     const byPayment = new Map<string, DebtAllocationRow[]>();

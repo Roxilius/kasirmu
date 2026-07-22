@@ -1,5 +1,13 @@
 import "server-only";
-import type { BillingHistoryItem, ChangeLogItem, PendingAction, PendingActionType, Subscription, SubscriptionStats, PendingActionStats } from "@kasirmu/types";
+import type {
+  BillingHistoryItem,
+  ChangeLogItem,
+  PendingAction,
+  PendingActionType,
+  Subscription,
+  SubscriptionStats,
+  PendingActionStats,
+} from "@kasirmu/types";
 import type { PageResponse } from "@/shared/api/response";
 import { serverApiGet } from "@/server/server-client";
 
@@ -36,7 +44,15 @@ export interface SubscriptionsListView {
 
 const EMPTY_SUB_PAGE: PageResponse<Subscription> = {
   content: [],
-  metadata: { page: 0, size: 15, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 15,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 
 function buildSubsQs(filter: SubscriptionsListFilter): string {
@@ -44,9 +60,9 @@ function buildSubsQs(filter: SubscriptionsListFilter): string {
   qs.set("page", String(filter.page));
   qs.set("size", String(filter.size));
   if (filter.status) qs.set("status", filter.status);
-  if (filter.paket)  qs.set("paket", filter.paket);
-  if (filter.cycle)  qs.set("cycle", filter.cycle);
-  if (filter.q)      qs.set("q", filter.q);
+  if (filter.paket) qs.set("paket", filter.paket);
+  if (filter.cycle) qs.set("cycle", filter.cycle);
+  if (filter.q) qs.set("q", filter.q);
   return qs.toString();
 }
 

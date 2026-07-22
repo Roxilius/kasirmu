@@ -15,6 +15,7 @@ Mengubah brand color cukup di `@kasirmu/theme` → berubah di kedua app.
 **Struktur token warna (`@kasirmu/theme`):** `palette` (brand Mint Breeze + feedback `success/warning/danger/info`
 dengan `soft`), `gray` (skala netral abu-abu untuk UI non-brand web), `hues` (palet hue lebar untuk
 chart/badge/tag kategori), `semanticColors` (light/dark), `gradients`, `brandExtra`. Konsumen:
+
 - **Web:** `apps/web/src/shared/lib/theme.ts` mengekspor alias (`BRAND`, `ERR`, …) + objek **`COLORS`**
   (semua nilai value-preserving dari token). Pakai `COLORS.gray500`, `COLORS.skyBright`, dst. di
   inline-style/recharts; `bg-primary`/`text-gray-500` untuk className. **Jangan hardcode hex di komponen.**
@@ -23,13 +24,13 @@ chart/badge/tag kategori), `semanticColors` (light/dark), `gradients`, `brandExt
 
 ## 2. Library komponen
 
-| | Web (`apps/web`) | Mobile (`apps/mobile`) |
-|---|---|---|
-| Komponen | **shadcn/ui** (Radix + Tailwind) | **react-native-reusables (rnr)** + **NativeWind** |
-| Lokasi | `src/components/ui` | `src/shared/ui` |
-| Styling | class Tailwind | class NativeWind (Tailwind untuk RN) |
-| Ikon | `lucide-react` | `@expo/vector-icons` (+ `lucide-react-native` bila perlu) |
-| Grafik | `recharts` | `victory-native` / `react-native-chart-kit` |
+|          | Web (`apps/web`)                 | Mobile (`apps/mobile`)                                    |
+| -------- | -------------------------------- | --------------------------------------------------------- |
+| Komponen | **shadcn/ui** (Radix + Tailwind) | **react-native-reusables (rnr)** + **NativeWind**         |
+| Lokasi   | `src/components/ui`              | `src/shared/ui`                                           |
+| Styling  | class Tailwind                   | class NativeWind (Tailwind untuk RN)                      |
+| Ikon     | `lucide-react`                   | `@expo/vector-icons` (+ `lucide-react-native` bila perlu) |
+| Grafik   | `recharts`                       | `victory-native` / `react-native-chart-kit`               |
 
 Komponen di-**copy** ke dalam repo (bukan dependency black-box) sehingga bisa dikustomisasi
 sesuai token KasirMu — filosofi sama untuk shadcn/ui dan rnr.

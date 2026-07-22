@@ -19,6 +19,7 @@ import type { LucideIcon } from "lucide-react";
 import { useSidebar } from "@/features/admin/shared/components/sidebar-context";
 import { UserMenu } from "@/features/auth";
 import type { PublicUser } from "@/features/auth/types";
+import type { SidebarCounts } from "@/features/admin/shared/api/views";
 import { COLORS, BRAND, BRAND_DARK, BRAND_LIGHT, ERR } from "@/shared/lib/theme";
 
 interface SidebarItem {
@@ -27,24 +28,66 @@ interface SidebarItem {
   label: string;
   icon: LucideIcon;
   enabled: boolean;
-  count?: number;
-  badge?: number;
   badgeColor?: string;
 }
 
+// Angka count/badge TIDAK hardcode di sini — datang dari endpoint stats via
+// `getSidebarCounts()` (shared/api/views.ts), dioper layout server sebagai prop.
 const ITEMS: SidebarItem[] = [
-  { id: "dashboard", href: "/admin/dashboard", label: "Dashboard SaaS", icon: LayoutDashboard, enabled: true },
-  { id: "users", href: "/admin/users", label: "User Management", icon: Users, enabled: true, count: 376 },
-  { id: "subscriptions", href: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard, enabled: true, badge: 6, badgeColor: ERR },
-  { id: "paket", href: "/admin/paket", label: "Paket & Pricing", icon: Package, enabled: true, count: 4 },
-  { id: "payments", href: "/admin/payments", label: "Payment Monitoring", icon: Receipt, enabled: true, badge: 3, badgeColor: ERR },
-  { id: "features", href: "/admin/features", label: "Feature Toggle", icon: ToggleRight, enabled: false },
-  { id: "support", href: "/admin/support", label: "Support", icon: MessageCircle, enabled: false, count: 12 },
+  {
+    id: "dashboard",
+    href: "/admin/dashboard",
+    label: "Dashboard SaaS",
+    icon: LayoutDashboard,
+    enabled: true,
+  },
+  { id: "users", href: "/admin/users", label: "User Management", icon: Users, enabled: true },
+  {
+    id: "subscriptions",
+    href: "/admin/subscriptions",
+    label: "Subscriptions",
+    icon: CreditCard,
+    enabled: true,
+    badgeColor: ERR,
+  },
+  { id: "paket", href: "/admin/paket", label: "Paket & Pricing", icon: Package, enabled: true },
+  {
+    id: "payments",
+    href: "/admin/payments",
+    label: "Payment Monitoring",
+    icon: Receipt,
+    enabled: true,
+    badgeColor: ERR,
+  },
+  {
+    id: "features",
+    href: "/admin/features",
+    label: "Feature Toggle",
+    icon: ToggleRight,
+    enabled: false,
+  },
+  { id: "support", href: "/admin/support", label: "Support", icon: MessageCircle, enabled: false },
   { id: "config", href: "/admin/config", label: "Global Config", icon: Settings, enabled: true },
   { id: "campaign", href: "/admin/campaign", label: "Campaign", icon: Megaphone, enabled: false },
 ];
 
-export function AdminSidebar({ user }: { user: PublicUser }) {
+/** Count informasional (0 tetap tampil). */
+function pickCount(id: string, c?: SidebarCounts): number | undefined {
+  if (id === "users") return c?.users;
+  if (id === "paket") return c?.paket;
+  return undefined;
+}
+
+/** Badge antrian butuh perhatian — sembunyikan bila 0 (tidak ada yang perlu ditindak). */
+function pickBadge(id: string, c?: SidebarCounts): number | undefined {
+  const v = id === "subscriptions" ? c?.subscriptions : id === "payments" ? c?.payments : undefined;
+  return v ? v : undefined;
+}
+
+export function AdminSidebar({
+  user,
+  counts,
+}: Readonly<{ user: PublicUser; counts?: SidebarCounts }>) {
   const pathname = usePathname();
   const { open, setOpen } = useSidebar();
 
@@ -96,6 +139,8 @@ export function AdminSidebar({ user }: { user: PublicUser }) {
           {ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname?.startsWith(item.href);
+            const count = pickCount(item.id, counts);
+            const badge = pickBadge(item.id, counts);
             const baseCls =
               "w-full flex items-center gap-2.5 px-3 py-2 rounded-md mb-0.5 text-[13px] text-left transition";
             const stateCls = isActive ? "font-medium" : "hover:bg-gray-50";
@@ -105,7 +150,7 @@ export function AdminSidebar({ user }: { user: PublicUser }) {
               <>
                 <Icon size={16} style={{ color: isActive ? BRAND : COLORS.gray500 }} />
                 <span className="flex-1">{item.label}</span>
-                {item.count != null && (
+                {count != null && (
                   <span
                     className="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
                     style={
@@ -114,15 +159,15 @@ export function AdminSidebar({ user }: { user: PublicUser }) {
                         : { background: COLORS.gray100, color: COLORS.gray500 }
                     }
                   >
-                    {item.count}
+                    {count}
                   </span>
                 )}
-                {item.badge != null && (
+                {badge != null && (
                   <span
                     className="text-[10px] px-1.5 py-0.5 rounded-full font-medium text-white"
                     style={{ background: item.badgeColor || BRAND }}
                   >
-                    {item.badge}
+                    {badge}
                   </span>
                 )}
                 {!item.enabled && (
@@ -137,11 +182,7 @@ export function AdminSidebar({ user }: { user: PublicUser }) {
 
             if (!item.enabled) {
               return (
-                <div
-                  key={item.id}
-                  className={`${baseCls} ${stateCls} ${enabledCls}`}
-                  style={style}
-                >
+                <div key={item.id} className={`${baseCls} ${stateCls} ${enabledCls}`} style={style}>
                   {content}
                 </div>
               );

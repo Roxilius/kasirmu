@@ -13,9 +13,8 @@ import type {
   MidtransPaymentStatus,
 } from "@kasirmu/types";
 
-/** Kredensial sandbox bawaan (fallback bila env kosong). */
+/** Client key sandbox bawaan (fallback bila env kosong) — client key memang publik. */
 const SANDBOX_CLIENT_KEY = "SB-Mid-client-GXKrdiSx4Xw0qFfA";
-const SANDBOX_SERVER_KEY = "SB-Mid-server-5NN02Pdb1_ABosk7RlmNEEnb";
 
 /** Akses `process.env` aman lintas-runtime (web/node vs RN tanpa process). */
 function envVar(name: string): string | undefined {
@@ -28,22 +27,28 @@ export const MOCK_MIDTRANS_SANDBOX = {
   get clientKey(): string {
     return envVar("MIDTRANS_CLIENT_KEY") ?? SANDBOX_CLIENT_KEY;
   },
-  /** SERVER-ONLY — jangan akses dari kode client. */
+  /**
+   * SERVER-ONLY — jangan akses dari kode client. TANPA default tertanam (rahasia
+   * tidak boleh di repo): kosong → gateway langsung memakai simulator mock;
+   * isi `MIDTRANS_SERVER_KEY` untuk memanggil sandbox Midtrans sungguhan.
+   */
   get serverKey(): string {
-    return envVar("MIDTRANS_SERVER_KEY") ?? SANDBOX_SERVER_KEY;
+    return envVar("MIDTRANS_SERVER_KEY") ?? "";
   },
 };
 
 /** Base URL Core API Midtrans (endpoint Midtrans, bukan BE kita). Dipakai gateway server saat mock. */
 export function midtransApiBase(environment: "sandbox" | "production"): string {
-  return environment === "production" ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
+  return environment === "production"
+    ? "https://api.midtrans.com"
+    : "https://api.sandbox.midtrans.com";
 }
 
 // ── Pemetaan method domain → perilaku channel (pengetahuan BE/Midtrans) ──
 type Behavior = "card" | "va" | "qr";
 function behaviorOf(method: string): Behavior {
   const m = method.toLowerCase();
-  if (m === "card" || m === "kartu" || m === "credit_card") return "card";
+  if (m === "card" || m === "credit_card") return "card";
   if (m === "bank_transfer" || m === "transfer" || m === "va") return "va";
   return "qr"; // qris, ewallet, gopay, shopeepay, dll.
 }

@@ -155,9 +155,7 @@ export function SubscriptionDetailView({
         <div className="bg-white border border-gray-200 rounded-lg p-4">
           <div className="text-[11px] text-gray-500 mb-1">Lifetime Value</div>
           <div className="text-[16px] font-medium text-gray-900">{fmtRp(sub.totalPaid)}</div>
-          <div className="text-[11px] text-gray-400 mt-1">
-            {sub.monthsActive} bulan akumulasi
-          </div>
+          <div className="text-[11px] text-gray-400 mt-1">{sub.monthsActive} bulan akumulasi</div>
         </div>
       </div>
 

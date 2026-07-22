@@ -41,10 +41,10 @@ Detail tabel & kolom: [DB-SCHEMA.md](DB-SCHEMA.md) dan `db/migration/{master,own
 
 ## 3. Autentikasi
 
-| Platform | Mekanisme | Role |
-|----------|-----------|------|
-| Web | Cookie httpOnly (opaque session) | super_admin, owner |
-| Mobile | JWT Bearer (access 15m + refresh 30d) | kasir, owner (R1) |
+| Platform | Mekanisme                             | Role               |
+| -------- | ------------------------------------- | ------------------ |
+| Web      | Cookie httpOnly (opaque session)      | super_admin, owner |
+| Mobile   | JWT Bearer (access 15m + refresh 30d) | kasir, owner (R1)  |
 
 Satu identitas (`master.accounts`), dua mekanisme token. Mobile menyimpan token di
 `expo-secure-store`.

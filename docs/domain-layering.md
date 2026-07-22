@@ -42,24 +42,26 @@ ke dalam yang seharusnya "base".
 
 BASE = ikut tabel DB + audit + denormalisasi DTO. Kolom "FE-only" = yang BUKAN dari DB.
 
-| Entity | BASE (@kasirmu/types, ikut DB) | Web view (FE-only) | Mobile view (FE-only) |
-|---|---|---|---|
-| **Outlet** | id, name, address?, city?, phone?, openTime, closeTime, imageUrl?, status, createdAt, updatedAt | OutletStats, OutletFormValues | — (Pick) |
-| **Category** | id, name, **productCount** (BE komputasi, krn FE paginasi) | — (Pick) | — (tanpa icon/color) |
-| **Uom** | id, name, **productCount** | — | — |
-| **MemberType** | id, name, canCredit, tenorDays, description?, createdAt, updatedAt | FormValues | — |
-| **Member** | id, name, phone, email?, address?, memberTypeId, memberTypeName, canCredit, status, totalDebt, createdAt, updatedAt | FormValues, *Stats | clientMemberId (offline-created) |
-| **Kasir** | id, accountId, name, email, phone?, outletIds, status, **permissions** (object `KasirPermissions`: canCancel, canDiscount, canViewShiftReport, canViewCostPrice, canManageMembers), avatar?, avatarBg?, createdAt, updatedAt | FormValues (+password write-only), ActiveKasir | — |
-| **Shift** | id, kasirId, kasirName, outletId, outletName, openedAt, closedAt?, kasAwal, kasAkhir?, selisih?, txnCount, totalOmzet, status, createdAt | ShiftStats | — |
-| **Transaction** | id, code, createdAt, outletId, outletName, kasirId, kasirName, shiftId, memberId?, memberName?, discountId?, discountName?, items[], subtotal, discount, tax, total, method, status, cancelReason?, cancelledAt? | LiveTransaction, *Stats | clientTxnId, synced, credit, change, cashReceived, cashier |
-| **TransactionItem** | productId, variantId, variantName?, productName, unit, qty, hargaJual, hargaBeli, subtotal, uomConversionId?, note? | — | — (image produk TIDAK disnapshot ke transaksi) |
-| **Product** (sudah base) | variant-centric + imageUrl + createdAt/updatedAt | — (Pick) | — (gambar = `imageUrl`; null → ikon Ionicons di UI) |
+| Entity                   | BASE (@kasirmu/types, ikut DB)                                                                                                                                                                                               | Web view (FE-only)                             | Mobile view (FE-only)                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| **Outlet**               | id, name, address?, city?, phone?, openTime, closeTime, imageUrl?, status, createdAt, updatedAt                                                                                                                              | OutletStats, OutletFormValues                  | — (Pick)                                                   |
+| **Category**             | id, name, **productCount** (BE komputasi, krn FE paginasi)                                                                                                                                                                   | — (Pick)                                       | — (tanpa icon/color)                                       |
+| **Uom**                  | id, name, **productCount**                                                                                                                                                                                                   | —                                              | —                                                          |
+| **MemberType**           | id, name, canCredit, tenorDays, description?, createdAt, updatedAt                                                                                                                                                           | FormValues                                     | —                                                          |
+| **Member**               | id, name, phone, email?, address?, memberTypeId, memberTypeName, canCredit, status, totalDebt, createdAt, updatedAt                                                                                                          | FormValues, \*Stats                            | clientMemberId (offline-created)                           |
+| **Kasir**                | id, accountId, name, email, phone?, outletIds, status, **permissions** (object `KasirPermissions`: canCancel, canDiscount, canViewShiftReport, canViewCostPrice, canManageMembers), avatar?, avatarBg?, createdAt, updatedAt | FormValues (+password write-only), ActiveKasir | —                                                          |
+| **Shift**                | id, kasirId, kasirName, outletId, outletName, openedAt, closedAt?, kasAwal, kasAkhir?, selisih?, txnCount, totalOmzet, status, createdAt                                                                                     | ShiftStats                                     | —                                                          |
+| **Transaction**          | id, code, createdAt, outletId, outletName, kasirId, kasirName, shiftId, memberId?, memberName?, discountId?, discountName?, items[], subtotal, discount, tax, total, method, status, cancelReason?, cancelledAt?             | LiveTransaction, \*Stats                       | clientTxnId, synced, credit, change, cashReceived, cashier |
+| **TransactionItem**      | productId, variantId, variantName?, productName, unit, qty, hargaJual, hargaBeli, subtotal, uomConversionId?, note?                                                                                                          | —                                              | — (image produk TIDAK disnapshot ke transaksi)             |
+| **Product** (sudah base) | variant-centric + imageUrl + createdAt/updatedAt                                                                                                                                                                             | — (Pick)                                       | — (gambar = `imageUrl`; null → ikon Ionicons di UI)        |
 
 ## Yang sudah selaras (langsung bisa dibagikan)
+
 - **Product** (variant-centric + `imageUrl` + audit) sudah base → data produk web bisa dipakai mobile.
 - **Category/Uom** base `{id,name}`.
 
 ## Urutan implementasi (incremental; tiap langkah verifikasi `pnpm typecheck` + run app)
+
 1. **Katalog** (paling bernilai, "web↔mobile nyambung"): base `Category={id,name,productCount}` /
    `Uom={id,name,productCount}` (productCount dari BE); kategori **tanpa** icon/color; web Pick langsung.
    `MOCK_PRODUCTS/CATEGORIES/UOMS` di `@kasirmu/mock`; mobile seed pakai sumber bersama. ✅
@@ -70,6 +72,7 @@ BASE = ikut tabel DB + audit + denormalisasi DTO. Kolom "FE-only" = yang BUKAN d
 5. **Finance/Laporan/Dashboard** (web-only, komputasi/random): TETAP di web (bukan data base statik).
 
 ## Catatan
+
 - `transaction.ts` mock pakai tanggal relatif → factory `createMockTransactions(now)`.
 - `derive.ts` (dashboard live) & sebagian `laporan.ts` (random) BUKAN data base → tetap di web.
 - Mapping base→view: satu tempat per entity (`features/*/api/*` web; `db/dao` mobile).

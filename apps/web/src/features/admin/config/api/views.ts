@@ -9,7 +9,14 @@ export interface ConfigScreenView {
 
 const EMPTY: PaymentConfig = {
   methods: [],
-  midtrans: { enabled: false, environment: "sandbox", serverKey: "", clientKey: "", merchantId: "", serverKeySet: false },
+  midtrans: {
+    enabled: false,
+    environment: "sandbox",
+    serverKey: "",
+    clientKey: "",
+    merchantId: "",
+    serverKeySet: false,
+  },
 };
 
 export async function getConfigScreen(): Promise<ConfigScreenView> {

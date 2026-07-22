@@ -17,18 +17,28 @@ import {
 import type { KeuanganScreenView } from "../api/views";
 import type { ExpenseFormValues, OtherIncomeFormValues } from "@/features/owner/keuangan/types";
 import { TabExpense } from "./tab-expense";
-import { TabIncome }  from "./tab-income";
-import { TabPL }      from "./tab-pl";
+import { TabIncome } from "./tab-income";
+import { TabPL } from "./tab-pl";
 
 const TABS = [
-  { id: "expense", label: "Pengeluaran",    icon: MinusCircle  },
-  { id: "income",  label: "Pendapatan Lain", icon: ArrowUpCircle },
-  { id: "pl",      label: "Laba Rugi",      icon: TrendingUp   },
+  { id: "expense", label: "Pengeluaran", icon: MinusCircle },
+  { id: "income", label: "Pendapatan Lain", icon: ArrowUpCircle },
+  { id: "pl", label: "Laba Rugi", icon: TrendingUp },
 ] as const;
 
 const MONTH_NAMES = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
 
 type Tab = (typeof TABS)[number]["id"];
@@ -61,7 +71,9 @@ export function KeuanganView({ initialData }: { initialData: KeuanganScreenView 
         if (v === undefined || v === "") next.delete(k);
         else next.set(k, v);
       }
-      startTransition(() => { router.push(next.toString() ? `${pathname}?${next}` : pathname); });
+      startTransition(() => {
+        router.push(next.toString() ? `${pathname}?${next}` : pathname);
+      });
     },
     [pathname, router],
   );
@@ -73,12 +85,30 @@ export function KeuanganView({ initialData }: { initialData: KeuanganScreenView 
   };
 
   const refresh = () => router.refresh();
-  const createExpense = async (v: ExpenseFormValues) => { await createExpenseAction(v); refresh(); };
-  const updateExpense = async (id: string, v: Partial<ExpenseFormValues>) => { await updateExpenseAction(id, v); refresh(); };
-  const deleteExpense = async (id: string) => { await deleteExpenseAction(id); refresh(); };
-  const createIncome = async (v: OtherIncomeFormValues) => { await createIncomeAction(v); refresh(); };
-  const updateIncome = async (id: string, v: Partial<OtherIncomeFormValues>) => { await updateIncomeAction(id, v); refresh(); };
-  const deleteIncome = async (id: string) => { await deleteIncomeAction(id); refresh(); };
+  const createExpense = async (v: ExpenseFormValues) => {
+    await createExpenseAction(v);
+    refresh();
+  };
+  const updateExpense = async (id: string, v: Partial<ExpenseFormValues>) => {
+    await updateExpenseAction(id, v);
+    refresh();
+  };
+  const deleteExpense = async (id: string) => {
+    await deleteExpenseAction(id);
+    refresh();
+  };
+  const createIncome = async (v: OtherIncomeFormValues) => {
+    await createIncomeAction(v);
+    refresh();
+  };
+  const updateIncome = async (id: string, v: Partial<OtherIncomeFormValues>) => {
+    await updateIncomeAction(id, v);
+    refresh();
+  };
+  const deleteIncome = async (id: string) => {
+    await deleteIncomeAction(id);
+    refresh();
+  };
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -99,7 +129,11 @@ export function KeuanganView({ initialData }: { initialData: KeuanganScreenView 
                 type="button"
                 onClick={() => setParams({ mode: m === "month" ? undefined : "range" })}
                 className="px-3 py-1.5 font-medium transition flex items-center gap-1"
-                style={mode === m ? { background: COLORS.brand, color: "white" } : { color: COLORS.gray500 }}
+                style={
+                  mode === m
+                    ? { background: COLORS.brand, color: "white" }
+                    : { color: COLORS.gray500 }
+                }
               >
                 {m === "range" && <CalendarRange size={12} />}
                 {m === "month" ? "Bulanan" : "Range"}
@@ -159,9 +193,16 @@ export function KeuanganView({ initialData }: { initialData: KeuanganScreenView 
             type="button"
             onClick={() => setTab(id)}
             className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition whitespace-nowrap"
-            style={tab === id
-              ? { borderColor: COLORS.brand, color: BRAND_DARK, background: BRAND_LIGHT, borderRadius: "6px 6px 0 0" }
-              : { borderColor: "transparent", color: COLORS.gray500 }}
+            style={
+              tab === id
+                ? {
+                    borderColor: COLORS.brand,
+                    color: BRAND_DARK,
+                    background: BRAND_LIGHT,
+                    borderRadius: "6px 6px 0 0",
+                  }
+                : { borderColor: "transparent", color: COLORS.gray500 }
+            }
           >
             <Icon size={14} />
             {label}

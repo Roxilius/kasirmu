@@ -4,7 +4,11 @@ import { useState } from "react";
 import { COLORS } from "@/shared/lib/theme";
 import type { DebtorSummary } from "@/features/owner/debtor/types";
 
-const IDR = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
+const IDR = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  minimumFractionDigits: 0,
+});
 
 interface Props {
   debtor: DebtorSummary;
@@ -14,15 +18,21 @@ interface Props {
 
 export function PaymentModal({ debtor, onSubmit, onClose }: Props) {
   const [amount, setAmount] = useState("");
-  const [note, setNote]     = useState("");
+  const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
-  const [err, setErr]       = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const num = Number(amount.replace(/\D/g, ""));
-    if (!num || num <= 0) { setErr("Masukkan jumlah pembayaran yang valid"); return; }
-    if (num > debtor.totalDebt) { setErr(`Jumlah melebihi total piutang (${IDR.format(debtor.totalDebt)})`); return; }
+    if (!num || num <= 0) {
+      setErr("Masukkan jumlah pembayaran yang valid");
+      return;
+    }
+    if (num > debtor.totalDebt) {
+      setErr(`Jumlah melebihi total piutang (${IDR.format(debtor.totalDebt)})`);
+      return;
+    }
     setSaving(true);
     try {
       await onSubmit(num, note.trim() || undefined);
@@ -53,7 +63,9 @@ export function PaymentModal({ debtor, onSubmit, onClose }: Props) {
           Jumlah Pembayaran <span className="text-red-500">*</span>
         </label>
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400">Rp</span>
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400">
+            Rp
+          </span>
           <input
             value={amount}
             onChange={(e) => handleAmountChange(e.target.value)}
@@ -83,10 +95,19 @@ export function PaymentModal({ debtor, onSubmit, onClose }: Props) {
       {err && <p className="text-[12px] text-red-500">{err}</p>}
 
       <div className="flex gap-2 pt-1">
-        <button type="button" onClick={onClose} className="flex-1 px-4 py-2 text-[13px] border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition">
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex-1 px-4 py-2 text-[13px] border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition"
+        >
           Batal
         </button>
-        <button type="submit" disabled={saving} className="flex-1 px-4 py-2 text-[13px] rounded-lg text-white font-medium transition disabled:opacity-60" style={{ background: COLORS.brand }}>
+        <button
+          type="submit"
+          disabled={saving}
+          className="flex-1 px-4 py-2 text-[13px] rounded-lg text-white font-medium transition disabled:opacity-60"
+          style={{ background: COLORS.brand }}
+        >
           {saving ? "Menyimpan..." : "Catat Pembayaran"}
         </button>
       </div>

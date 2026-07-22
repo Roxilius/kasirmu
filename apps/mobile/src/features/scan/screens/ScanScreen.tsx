@@ -66,7 +66,10 @@ export function ScanScreen() {
         </Text>
       </View>
       <View className="absolute inset-x-0 items-center" style={{ bottom: insets.bottom + 24 }}>
-        <Pressable onPress={() => router.back()} className="h-14 w-14 items-center justify-center rounded-full bg-white">
+        <Pressable
+          onPress={() => router.back()}
+          className="h-14 w-14 items-center justify-center rounded-full bg-white"
+        >
           <Ionicons name="close" size={28} color={Colors.textPrimary} />
         </Pressable>
       </View>

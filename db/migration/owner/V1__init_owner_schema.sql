@@ -214,9 +214,27 @@ CREATE TABLE discounts (
   deleted_at   TIMESTAMPTZ                          -- soft-delete: NULL=aktif (§2)
 );
 
+-- 18b. terminals (registrasi DEVICE per outlet untuk kode dokumen) ----
+-- Tiap DEVICE fisik = satu terminal di sebuah outlet (BUKAN per kasir; 1 device bisa
+-- dipakai banyak kasir, 1 kasir bisa pindah device). `code` urut per outlet ("01","02")
+-- dipakai sbg segmen pembeda di kode dokumen device (SH-/TRX-) agar unik lintas-device.
+-- Device meng-claim via fingerprint (idempoten): fingerprint sama → terminal sama.
+CREATE TABLE terminals (
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  outlet_id          UUID NOT NULL REFERENCES outlets(id),
+  code               VARCHAR(8) NOT NULL,             -- "01","02",… urut per outlet (via document_sequences doc_type='terminal', period_key=outlet_id)
+  device_fingerprint VARCHAR(128) NOT NULL,           -- id instalasi device (stabil per-app-install)
+  label              VARCHAR(60),                     -- opsional, mis. "Kasir Depan"
+  registered_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at       TIMESTAMPTZ,
+  UNIQUE (outlet_id, code),
+  UNIQUE (outlet_id, device_fingerprint)
+);
+
 -- 19. shifts ---------------------------------------------------------
 CREATE TABLE shifts (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code       VARCHAR(40) NOT NULL UNIQUE,          -- "SH-01-160626-001"; device-authoritative (terminal+seq lokal), BE simpan apa adanya
   kasir_id   UUID NOT NULL REFERENCES kasirs(id),
   outlet_id  UUID NOT NULL REFERENCES outlets(id),
   opened_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -231,7 +249,7 @@ CREATE TABLE shifts (
 -- 20. transactions ---------------------------------------------------
 CREATE TABLE transactions (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  code            VARCHAR(40) NOT NULL UNIQUE,     -- "TRX-20260524-001"
+  code            VARCHAR(40) NOT NULL UNIQUE,     -- "TRX-01-20260524-001"; device-authoritative (terminal+seq lokal), BE simpan apa adanya
   outlet_id       UUID NOT NULL REFERENCES outlets(id),
   kasir_id        UUID NOT NULL REFERENCES kasirs(id),
   shift_id        UUID NOT NULL REFERENCES shifts(id),
@@ -241,7 +259,7 @@ CREATE TABLE transactions (
   discount        BIGINT NOT NULL DEFAULT 0,
   tax             BIGINT NOT NULL DEFAULT 0,
   total           BIGINT NOT NULL,
-  method          VARCHAR(16) NOT NULL CHECK (method IN ('tunai','qris','kartu','transfer')), -- enum tetap; konfig/ketersediaan per tenant di payment_methods (sengaja BUKAN FK)
+  method          VARCHAR(16) NOT NULL CHECK (method IN ('tunai','qris','transfer')), -- enum tetap; konfig/ketersediaan per tenant di payment_methods (sengaja BUKAN FK)
   status          VARCHAR(20) NOT NULL DEFAULT 'completed' CHECK (status IN ('completed','cancel_requested','cancelled')),
   cancel_reason   TEXT,
   idempotency_key UUID UNIQUE,                      -- dedup transaksi offline
@@ -298,17 +316,15 @@ CREATE TABLE other_incomes (
 );
 
 -- 25. payment_methods (konfigurasi metode bayar per tenant) ----------
+-- Semua metode diproses MANUAL (tanpa gateway online). `qris_image_url` = gambar QRIS statis;
+-- `transfer_accounts` = JSON array rekening tujuan [{bankName,accountNumber,accountHolder}, ...].
 CREATE TABLE payment_methods (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  method            VARCHAR(16) NOT NULL CHECK (method IN ('tunai','qris','kartu','transfer')),
+  method            VARCHAR(16) NOT NULL CHECK (method IN ('tunai','qris','transfer')),
   label             VARCHAR(60) NOT NULL,
   is_enabled        BOOLEAN NOT NULL DEFAULT true,
-  mode              VARCHAR(12) NOT NULL DEFAULT 'manual' CHECK (mode IN ('manual','midtrans')),
   qris_image_url    TEXT,
-  transfer_bank     VARCHAR(60),
-  transfer_account  VARCHAR(60),
-  transfer_holder   VARCHAR(120),
-  midtrans_va_banks TEXT                             -- CSV: bca,bni,...
+  transfer_accounts JSONB NOT NULL DEFAULT '[]'::jsonb
 );
 
 -- 26. business_settings (singleton per tenant) -----------------------
@@ -327,19 +343,20 @@ CREATE TABLE business_settings (
   ppn_rate             NUMERIC(5,2) NOT NULL DEFAULT 0,   -- mode=percentage (%)
   ppn_amount           BIGINT NOT NULL DEFAULT 0,         -- mode=fixed (Rp/transaksi)
   ppn_included         BOOLEAN NOT NULL DEFAULT false,
-  midtrans_enabled     BOOLEAN NOT NULL DEFAULT false,
-  midtrans_environment VARCHAR(12) CHECK (midtrans_environment IS NULL OR midtrans_environment IN ('sandbox','production')),
-  midtrans_server_key  VARCHAR(255),
-  midtrans_client_key  VARCHAR(255),
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- 27. document_sequences (nomor dokumen operasional) -----------------
+-- 27. document_sequences (nomor dokumen sisi-server) -----------------
+-- Melayani dokumen yang dibuat SERVER (mis. sku, stock_opname). Kode operasional
+-- device (transaction/shift) BUKAN dari sini — device-authoritative (lihat catatan
+-- shifts.code & transactions.code): device generate + BE simpan apa adanya.
 CREATE TABLE document_sequences (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  doc_type   VARCHAR(24) NOT NULL,                 -- transaction|sku|stock_opname|...
+  doc_type   VARCHAR(24) NOT NULL,                 -- sku|stock_opname|...
+  prefix     VARCHAR(20),                          -- prefix kode (mis. 'SKU','OPN'); pola boleh memakainya
   period_key VARCHAR(24) NOT NULL,                 -- '20260524' / '2026' / 'all'
   last_no    BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (doc_type, period_key)
 );

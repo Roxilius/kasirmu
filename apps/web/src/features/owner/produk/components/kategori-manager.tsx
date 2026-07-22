@@ -128,7 +128,10 @@ export function KategoriManager({ categories }: { categories: Category[] }) {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => { setEditId(cat.id); setEditName(cat.name); }}
+                    onClick={() => {
+                      setEditId(cat.id);
+                      setEditName(cat.name);
+                    }}
                     className="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600"
                   >
                     <Edit2 size={13} />
@@ -153,7 +156,8 @@ export function KategoriManager({ categories }: { categories: Category[] }) {
           <div className="bg-white rounded-xl p-6 w-80 shadow-xl">
             <div className="text-[15px] font-medium text-gray-900 mb-2">Hapus Kategori?</div>
             <p className="text-[13px] text-gray-500 mb-4">
-              Produk yang menggunakan kategori ini tidak akan terhapus, tapi kategorinya jadi kosong.
+              Produk yang menggunakan kategori ini tidak akan terhapus, tapi kategorinya jadi
+              kosong.
             </p>
             <div className="flex gap-2">
               <button

@@ -13,13 +13,22 @@ interface ModalProps {
   children: React.ReactNode;
 }
 
-export function Modal({ open, onClose, title, subtitle, size = "max-w-2xl", children }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  subtitle,
+  size = "max-w-2xl",
+  children,
+}: ModalProps) {
   // Lock body scroll & handle ESC
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
@@ -32,16 +41,14 @@ export function Modal({ open, onClose, title, subtitle, size = "max-w-2xl", chil
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4">
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/40"
-        onClick={onClose}
-        aria-hidden
-      />
+      <div className="fixed inset-0 bg-black/40" onClick={onClose} aria-hidden />
 
       {/* Panel */}
       <div
         className={`relative w-full ${size} bg-white rounded-xl shadow-xl`}
-        style={{ fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }}
+        style={{
+          fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        }}
       >
         {/* Header */}
         <div className="flex items-start justify-between px-5 py-4 border-b border-gray-100">

@@ -33,18 +33,42 @@ interface SidebarItem {
 }
 
 const ITEMS: SidebarItem[] = [
-  { id: "dashboard", href: "/owner/dashboard", label: "Dashboard Bisnis",    icon: LayoutDashboard, enabled: true  },
-  { id: "transaksi", href: "/owner/transaksi", label: "Transaksi",           icon: Receipt,         enabled: true  },
-  { id: "produk",    href: "/owner/produk",    label: "Produk & Stok",       icon: Package,         enabled: true  },
-  { id: "laporan",   href: "/owner/laporan",   label: "Laporan & Analitik",  icon: BarChart2,       enabled: true  },
-  { id: "keuangan",  href: "/owner/keuangan",  label: "Keuangan",            icon: Wallet,          enabled: true  },
-  { id: "promo",     href: "/owner/promo",     label: "Diskon & Promo",      icon: Tag,             enabled: true  },
-  { id: "member",    href: "/owner/member",    label: "Member",              icon: UserRound,       enabled: true  },
-  { id: "debtor",    href: "/owner/debtor",    label: "Piutang",             icon: CreditCard,      enabled: true  },
-  { id: "kasir",     href: "/owner/kasir",     label: "Manajemen Kasir",     icon: Users,           enabled: true  },
-  { id: "outlet",     href: "/owner/outlet",     label: "Pengaturan Outlet",  icon: Settings,        enabled: true  },
-  { id: "langganan",  href: "/owner/langganan",  label: "Langganan & Tagihan", icon: Zap,            enabled: true  },
-  { id: "setting",    href: "/owner/setting",    label: "Pengaturan",         icon: Cog,             enabled: true  },
+  {
+    id: "dashboard",
+    href: "/owner/dashboard",
+    label: "Dashboard Bisnis",
+    icon: LayoutDashboard,
+    enabled: true,
+  },
+  { id: "transaksi", href: "/owner/transaksi", label: "Transaksi", icon: Receipt, enabled: true },
+  { id: "produk", href: "/owner/produk", label: "Produk & Stok", icon: Package, enabled: true },
+  {
+    id: "laporan",
+    href: "/owner/laporan",
+    label: "Laporan & Analitik",
+    icon: BarChart2,
+    enabled: true,
+  },
+  { id: "keuangan", href: "/owner/keuangan", label: "Keuangan", icon: Wallet, enabled: true },
+  { id: "promo", href: "/owner/promo", label: "Diskon & Promo", icon: Tag, enabled: true },
+  { id: "member", href: "/owner/member", label: "Member", icon: UserRound, enabled: true },
+  { id: "debtor", href: "/owner/debtor", label: "Piutang", icon: CreditCard, enabled: true },
+  { id: "kasir", href: "/owner/kasir", label: "Manajemen Kasir", icon: Users, enabled: true },
+  {
+    id: "outlet",
+    href: "/owner/outlet",
+    label: "Pengaturan Outlet",
+    icon: Settings,
+    enabled: true,
+  },
+  {
+    id: "langganan",
+    href: "/owner/langganan",
+    label: "Langganan & Tagihan",
+    icon: Zap,
+    enabled: true,
+  },
+  { id: "setting", href: "/owner/setting", label: "Pengaturan", icon: Cog, enabled: true },
 ];
 
 export function OwnerSidebar({ user }: { user: PublicUser }) {
@@ -100,7 +124,8 @@ export function OwnerSidebar({ user }: { user: PublicUser }) {
           {ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = pathname?.startsWith(item.href);
-            const base = "w-full flex items-center gap-2.5 px-3 py-2 rounded-md mb-0.5 text-[13px] text-left transition";
+            const base =
+              "w-full flex items-center gap-2.5 px-3 py-2 rounded-md mb-0.5 text-[13px] text-left transition";
             const style = isActive
               ? { background: BRAND_LIGHT, color: BRAND_DARK, fontWeight: 500 }
               : { color: COLORS.gray600 };
@@ -117,14 +142,23 @@ export function OwnerSidebar({ user }: { user: PublicUser }) {
 
             if (!item.enabled) {
               return (
-                <div key={item.id} className={`${base} opacity-50 cursor-not-allowed`} style={style}>
+                <div
+                  key={item.id}
+                  className={`${base} opacity-50 cursor-not-allowed`}
+                  style={style}
+                >
                   {content}
                 </div>
               );
             }
 
             return (
-              <Link key={item.id} href={item.href} className={`${base} hover:bg-gray-50`} style={style}>
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`${base} hover:bg-gray-50`}
+                style={style}
+              >
                 {content}
               </Link>
             );

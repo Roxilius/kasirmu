@@ -28,7 +28,11 @@ export function pageOf<T>(
 
 function buildPath(req?: Request): string {
   if (!req) return "";
-  try { return new URL(req.url).pathname; } catch { return ""; }
+  try {
+    return new URL(req.url).pathname;
+  } catch {
+    return "";
+  }
 }
 
 function build<T>(
@@ -88,11 +92,6 @@ export function apiConflict(message: string, req?: Request): Response {
   return build(false, message, null, null, 409, req);
 }
 
-export function apiError(
-  message: string,
-  req?: Request,
-  errors?: unknown,
-  status = 500,
-): Response {
+export function apiError(message: string, req?: Request, errors?: unknown, status = 500): Response {
   return build(false, message, null, errors ?? null, status, req);
 }

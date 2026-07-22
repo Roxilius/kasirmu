@@ -1,7 +1,13 @@
 import { useMemo } from "react";
 import type {
-  Discount, MidtransPublicConfig, MidtransVaBank, PaymentMethod, PaymentMethodConfig, PaymentMethodKey,
-  Product, Rupiah, TaxConfig,
+  Discount,
+  PaymentMethod,
+  PaymentMethodConfig,
+  PaymentMethodKey,
+  PaymentMethodTransferInfo,
+  Product,
+  Rupiah,
+  TaxConfig,
 } from "@kasirmu/types";
 import { db } from "@/src/db/client";
 import { useLiveQuery } from "@/src/db/reactive";
@@ -16,13 +22,18 @@ import {
   uoms,
   discounts,
   paymentMethods,
-  midtransConfig,
   taxConfig,
 } from "@/src/db/schema";
 import { catalogDao, toProduct } from "@/src/db/dao";
 import { PAYMENT_METHOD_ICON } from "@/src/shared/lib/payment-config";
 
-const DEFAULT_TAX: TaxConfig = { ppnEnabled: false, ppnMode: "percentage", ppnRate: 0, ppnAmount: 0, ppnIncluded: false };
+const DEFAULT_TAX: TaxConfig = {
+  ppnEnabled: false,
+  ppnMode: "percentage",
+  ppnRate: 0,
+  ppnAmount: 0,
+  ppnIncluded: false,
+};
 
 /**
  * Produk + field tampilan POS yang dihitung dari model variant-centric:
@@ -116,12 +127,13 @@ export function useDiscounts(): Discount[] {
 }
 
 /**
- * Metode bayar POS + setting owner (mode manual/midtrans + bank VA). Semua nilai berasal dari
- * cache DB (di-seed dari @kasirmu/mock; nanti dari sync BE) — tidak ada nilai hardcode di sini.
+ * Metode bayar POS (setting owner). Semua nilai berasal dari cache DB (di-seed dari @kasirmu/mock;
+ * nanti dari sync BE) — tidak ada nilai hardcode di sini. Seluruh metode dikonfirmasi manual;
+ * `qrisImageUrl` (QRIS statis) & `transferAccounts` (rekening tujuan) ditampilkan kasir apa adanya.
  */
 export interface PosPaymentMethod extends PaymentMethod {
-  mode: PaymentMethodConfig["mode"];
-  midtransVaBanks: MidtransVaBank[];
+  qrisImageUrl?: string;
+  transferAccounts: PaymentMethodTransferInfo[];
 }
 
 export function usePaymentMethods(): PosPaymentMethod[] {
@@ -134,18 +146,13 @@ export function usePaymentMethods(): PosPaymentMethod[] {
         label: m.label,
         icon: PAYMENT_METHOD_ICON[m.key as PaymentMethodKey],
         isEnabled: m.isEnabled,
-        mode: m.mode,
-        midtransVaBanks: m.midtransVaBanks ? (JSON.parse(m.midtransVaBanks) as MidtransVaBank[]) : [],
+        qrisImageUrl: m.qrisImageUrl ?? undefined,
+        transferAccounts: m.transferAccounts
+          ? ((JSON.parse(m.transferAccounts) as PaymentMethodConfig["transferAccounts"]) ?? [])
+          : [],
       })),
     [data],
   );
-}
-
-/** Kredensial publik Midtrans owner (single-row dari cache, di-seed dari mock). null bila belum ada. */
-export function useMidtransConfig(): MidtransPublicConfig | null {
-  const { data } = useLiveQuery(db.select().from(midtransConfig));
-  const row = data[0];
-  return row ? { enabled: row.enabled, apiBaseUrl: row.apiBaseUrl, clientKey: row.clientKey } : null;
 }
 
 export function useTax(): TaxConfig {

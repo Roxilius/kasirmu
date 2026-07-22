@@ -12,7 +12,10 @@ export async function createExpenseAction(values: ExpenseFormValues): Promise<vo
   revalidatePath(SCREEN_PATH);
 }
 
-export async function updateExpenseAction(id: string, values: Partial<ExpenseFormValues>): Promise<void> {
+export async function updateExpenseAction(
+  id: string,
+  values: Partial<ExpenseFormValues>,
+): Promise<void> {
   const resp = await serverApiSend(`/api/finance/expenses/${id}`, "PUT", values);
   if (!resp.success) throw new Error(resp.message);
   revalidatePath(SCREEN_PATH);
@@ -30,7 +33,10 @@ export async function createIncomeAction(values: OtherIncomeFormValues): Promise
   revalidatePath(SCREEN_PATH);
 }
 
-export async function updateIncomeAction(id: string, values: Partial<OtherIncomeFormValues>): Promise<void> {
+export async function updateIncomeAction(
+  id: string,
+  values: Partial<OtherIncomeFormValues>,
+): Promise<void> {
   const resp = await serverApiSend(`/api/finance/incomes/${id}`, "PUT", values);
   if (!resp.success) throw new Error(resp.message);
   revalidatePath(SCREEN_PATH);

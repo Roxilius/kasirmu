@@ -1,4 +1,15 @@
-import { COLORS, BRAND, BRAND_DARK, BRAND_LIGHT, ERR, ERR_BG, INFO, INFO_BG, WARN, WARN_BG } from "@/shared/lib/theme";
+import {
+  COLORS,
+  BRAND,
+  BRAND_DARK,
+  BRAND_LIGHT,
+  ERR,
+  ERR_BG,
+  INFO,
+  INFO_BG,
+  WARN,
+  WARN_BG,
+} from "@/shared/lib/theme";
 
 export const PRIORITY_META = {
   high: { label: "Tinggi", bg: ERR_BG, color: ERR, dot: COLORS.roseBright },

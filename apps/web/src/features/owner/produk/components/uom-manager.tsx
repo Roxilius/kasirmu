@@ -4,11 +4,7 @@ import { Check, Edit2, Plus, Ruler, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND, BRAND_LIGHT, ERR } from "@/shared/lib/theme";
-import {
-  createUomAction,
-  deleteUomAction,
-  updateUomAction,
-} from "@/features/owner/produk/actions";
+import { createUomAction, deleteUomAction, updateUomAction } from "@/features/owner/produk/actions";
 import type { Uom } from "@kasirmu/types";
 
 export function UomManager({ uoms }: { uoms: Uom[] }) {
@@ -128,7 +124,10 @@ export function UomManager({ uoms }: { uoms: Uom[] }) {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => { setEditId(uom.id); setEditName(uom.name); }}
+                    onClick={() => {
+                      setEditId(uom.id);
+                      setEditName(uom.name);
+                    }}
                     className="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600"
                   >
                     <Edit2 size={13} />
@@ -153,7 +152,8 @@ export function UomManager({ uoms }: { uoms: Uom[] }) {
           <div className="bg-white rounded-xl p-6 w-80 shadow-xl">
             <div className="text-[15px] font-medium text-gray-900 mb-2">Hapus Satuan?</div>
             <p className="text-[13px] text-gray-500 mb-4">
-              Produk yang menggunakan satuan ini tidak akan terhapus, tapi satuannya perlu diperbarui secara manual.
+              Produk yang menggunakan satuan ini tidak akan terhapus, tapi satuannya perlu
+              diperbarui secara manual.
             </p>
             <div className="flex gap-2">
               <button

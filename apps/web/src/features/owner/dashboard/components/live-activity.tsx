@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, RefreshCw, Smartphone, Wallet, Zap } from "lucide-react";
+import { RefreshCw, Smartphone, Wallet, Zap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { COLORS, BRAND_DARK, BRAND_LIGHT, ERR_BG, WARN, WARN_BG } from "@/shared/lib/theme";
 import { fmtRp } from "@/shared/lib/format";
@@ -8,10 +8,12 @@ import { useOwnerLiveActivity } from "@/features/owner/dashboard/hooks/use-owner
 import type { KasirStatus } from "@/features/owner/kasir/types";
 import type { TransactionMethod } from "@/features/owner/transaksi/types";
 
-const METHOD_META: Record<TransactionMethod, { label: string; icon: LucideIcon; bg: string; color: string }> = {
+const METHOD_META: Record<
+  TransactionMethod,
+  { label: string; icon: LucideIcon; bg: string; color: string }
+> = {
   tunai: { label: "Tunai", icon: Wallet, bg: BRAND_LIGHT, color: BRAND_DARK },
   qris: { label: "QRIS", icon: Smartphone, bg: COLORS.skyBg, color: COLORS.skyFg },
-  kartu: { label: "Kartu", icon: CreditCard, bg: WARN_BG, color: WARN },
   transfer: { label: "Transfer", icon: Zap, bg: COLORS.gray100, color: COLORS.gray600 },
 };
 
@@ -42,13 +44,8 @@ export function LiveActivity() {
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <span
-            className="w-2 h-2 rounded-full animate-pulse"
-            style={{ background: BRAND_DARK }}
-          />
-          <span className="text-[13px] text-gray-600">
-            Update otomatis setiap 30 detik
-          </span>
+          <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: BRAND_DARK }} />
+          <span className="text-[13px] text-gray-600">Update otomatis setiap 30 detik</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-[11px] text-gray-400">

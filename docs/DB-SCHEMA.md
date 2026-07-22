@@ -66,11 +66,11 @@ sequenceDiagram
 - Profil **operasional** kasir (permission, outlet) tetap di **DB Owner** (`kasirs`), ditautkan via `account_id`.
 - **JWT** membawa `tenantDb`/`ownerId` → tiap request berikutnya backend me-route ke DB Owner yang benar + menerapkan RBAC/scope dari token.
 
-| Role | Lookup login | tenant di JWT | Konteks data |
-|---|---|---|---|
-| `super_admin` | `master.accounts` | — | DB `master` |
-| `owner` | `master.accounts` → `owners` | `owners.db_name` | DB Owner-nya |
-| `kasir` | `master.accounts` (email/HP unik global) | `owners.db_name` (via `owner_id`) | DB Owner pemiliknya |
+| Role          | Lookup login                             | tenant di JWT                     | Konteks data        |
+| ------------- | ---------------------------------------- | --------------------------------- | ------------------- |
+| `super_admin` | `master.accounts`                        | —                                 | DB `master`         |
+| `owner`       | `master.accounts` → `owners`             | `owners.db_name`                  | DB Owner-nya        |
+| `kasir`       | `master.accounts` (email/HP unik global) | `owners.db_name` (via `owner_id`) | DB Owner pemiliknya |
 
 ---
 
@@ -89,6 +89,7 @@ sequenceDiagram
 ## 3. DB `master` (Platform/Admin + Identitas)
 
 ### 3.1 `accounts` — identitas & login terpusat (semua role)
+
 ```sql
 CREATE TABLE accounts (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -107,6 +108,7 @@ CREATE TABLE accounts (
 ```
 
 ### 3.2 `owners` — tenant (owner sebagai pelanggan) + locator DB
+
 ```sql
 CREATE TABLE owners (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -130,10 +132,12 @@ CREATE TABLE owners (
   deleted_at      TIMESTAMPTZ                        -- soft-delete: NULL=aktif (lihat §2)
 );
 ```
+
 > Kredensial login owner ada di `accounts` (role `owner`, `owner_id` → baris ini). `owners` =
 > rekam **bisnis/pelanggan + locator `db_name`**, bukan tempat password.
 
 ### 3.3 `pakets` & katalog fitur
+
 ```sql
 CREATE TABLE pakets (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -168,9 +172,11 @@ CREATE TABLE paket_features (                      -- M:N paket ↔ fitur
   UNIQUE (paket_id, feature_id)
 );
 ```
+
 > `subscriber_count` per paket = **derivasi** dari `subscriptions` (jangan disimpan; hitung/cache).
 
 ### 3.4 `subscriptions` + riwayat
+
 ```sql
 CREATE TABLE subscriptions (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -220,6 +226,7 @@ CREATE TABLE billing_history (                    -- dibuat SETELAH invoices (li
 
 > **Mekanisme trial (tanpa paket "Free").** Trial bukan paket, melainkan **state** subscription yang
 > menunjuk paket nyata. Pembelian pertama owner = **trial paket Starter**:
+>
 > 1. **Signup** → buat `subscriptions` (`paket_id`=Starter, `status='trial'`, `cycle='trial'`,
 >    `trial_ends = today + pakets.trial_days`, `mrr=0`, `total_paid=0`) + `owners.status='trial'`,
 >    `owners.current_paket_id`=Starter, `owners.trial_ends`. **Belum** ada `invoices`/`payment_transactions`.
@@ -230,6 +237,7 @@ CREATE TABLE billing_history (                    -- dibuat SETELAH invoices (li
 >    trial (Starter=14); paket lain `trial_days=0` (langsung bayar).
 
 ### 3.5 `invoices`
+
 ```sql
 CREATE TABLE invoices (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -249,6 +257,7 @@ CREATE TABLE invoices (
 ```
 
 ### 3.6 `payment_transactions` + `refunds`
+
 ```sql
 CREATE TABLE payment_transactions (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -284,6 +293,7 @@ CREATE TABLE refunds (
 ```
 
 ### 3.7 `pending_actions`
+
 ```sql
 CREATE TABLE pending_actions (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -346,6 +356,7 @@ CREATE TABLE endpoint_permissions (          -- ENDPOINT → permission yang dib
 ```
 
 **Cara kerja otorisasi (runtime):**
+
 1. Request masuk → cari `endpoint_permissions(method, path_pattern)` → **permission yang dibutuhkan**.
 2. Hitung **effective permissions** principal: `role_permissions(account.role_id)` **±** override per-kasir
    (`kasir_permissions`, §4.1) bila role = kasir.
@@ -361,14 +372,17 @@ CREATE TABLE endpoint_permissions (          -- ENDPOINT → permission yang dib
 
 Penghasil nomor berformat untuk **dokumen platform**: `SUB-2026-0001`, `INV-2026-0598`, `PAY-…`,
 `RFD-…`, `PA-…`. Native `SEQUENCE` tak cocok (perlu reset per periode + format) → pakai tabel counter
-+ upsert atomik. *(DB Owner punya tabel `document_sequences` **tersendiri** untuk dokumen operasional — §4.7.)*
+
+- upsert atomik. _(DB Owner punya tabel `document_sequences` **tersendiri** untuk dokumen operasional — §4.7.)_
 
 ```sql
 CREATE TABLE document_sequences (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   doc_type   VARCHAR(24) NOT NULL,           -- subscription|invoice|payment|refund|pending_action
+  prefix     VARCHAR(20),                    -- prefix kode (mis. 'INV','SUB'); pola boleh memakainya
   period_key VARCHAR(24) NOT NULL,           -- '2026' (tahunan)
   last_no    BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (doc_type, period_key)
 );
@@ -450,6 +464,7 @@ dapat dideklarasikan **inline** (tak perlu `ALTER TABLE ADD CONSTRAINT` susulan)
 > isolasi sudah di tingkat DB (per-tenant).
 
 ### 4.1 Identitas & akses
+
 ```sql
 -- Kasir (anak dari owner). Profil operasional; KREDENSIAL login ada di master.accounts (Opsi B).
 CREATE TABLE kasirs (
@@ -507,6 +522,7 @@ CREATE TABLE outlets (
 ```
 
 ### 4.2 Katalog produk
+
 ```sql
 CREATE TABLE categories (
   id   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -574,6 +590,7 @@ CREATE TABLE wholesale_prices (                    -- tier grosir per VARIAN
 ```
 
 ### 4.3 Stok (per VARIAN × outlet)
+
 ```sql
 CREATE TABLE product_stock (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -622,6 +639,7 @@ CREATE TABLE stock_opname_items (
 ```
 
 ### 4.4 Member & hutang
+
 ```sql
 CREATE TABLE member_types (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -665,9 +683,29 @@ CREATE TABLE debt_records (
 ```
 
 ### 4.5 Shift & transaksi (POS)
+
+**`terminals`** — registrasi **device** per outlet untuk segmen pembeda kode dokumen. Tiap **device
+fisik** = satu terminal di sebuah outlet (**bukan** per kasir: 1 device bisa dipakai banyak kasir,
+1 kasir bisa pindah device). `code` urut per outlet (`"01"`,`"02"`) jadi segmen di `SH-`/`TRX-` agar
+unik lintas-device (§4.7). Device meng-_claim_ via **fingerprint** (idempoten): fingerprint sama →
+terminal sama. Lihat `POST /terminals/claim` (API_CONTRACT §kasir).
+
 ```sql
+CREATE TABLE terminals (
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  outlet_id          UUID NOT NULL REFERENCES outlets(id),
+  code               VARCHAR(8) NOT NULL,             -- "01","02" urut per outlet (document_sequences doc_type='terminal', period_key=outlet_id)
+  device_fingerprint VARCHAR(128) NOT NULL,           -- id instalasi device (stabil per-app-install)
+  label              VARCHAR(60),                     -- opsional ("Kasir Depan")
+  registered_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at       TIMESTAMPTZ,
+  UNIQUE (outlet_id, code),
+  UNIQUE (outlet_id, device_fingerprint)
+);
+
 CREATE TABLE shifts (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code         VARCHAR(40) NOT NULL UNIQUE,          -- "SH-01-160626-001"; device-authoritative (§4.7), BE simpan apa adanya
   kasir_id     UUID NOT NULL REFERENCES kasirs(id),
   outlet_id    UUID NOT NULL REFERENCES outlets(id),
   opened_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -682,7 +720,7 @@ CREATE TABLE shifts (
 
 CREATE TABLE transactions (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  code          VARCHAR(40) NOT NULL UNIQUE,      -- "TRX-20260524-001"
+  code          VARCHAR(40) NOT NULL UNIQUE,      -- "TRX-01-20260524-001"; device-authoritative (§4.7), BE simpan apa adanya
   outlet_id     UUID NOT NULL REFERENCES outlets(id),
   kasir_id      UUID NOT NULL REFERENCES kasirs(id),
   shift_id      UUID NOT NULL REFERENCES shifts(id),
@@ -692,7 +730,7 @@ CREATE TABLE transactions (
   discount      BIGINT NOT NULL DEFAULT 0,
   tax           BIGINT NOT NULL DEFAULT 0,
   total         BIGINT NOT NULL,
-  method        VARCHAR(16) NOT NULL,             -- tunai|qris|kartu|transfer (konfig per tenant di payment_methods; bukan FK)
+  method        VARCHAR(16) NOT NULL,             -- tunai|qris|transfer (konfig per tenant di payment_methods; bukan FK)
   status        VARCHAR(20) NOT NULL DEFAULT 'completed', -- completed|cancel_requested|cancelled
   cancel_reason TEXT,
   cancelled_at  TIMESTAMPTZ,                       -- waktu final pembatalan (status cancelled)
@@ -718,6 +756,7 @@ CREATE TABLE transaction_items (
 ```
 
 ### 4.6 Keuangan, promo, setting
+
 ```sql
 CREATE TABLE expenses (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -767,64 +806,65 @@ CREATE TABLE business_settings (
   ppn_rate      NUMERIC(5,2) NOT NULL DEFAULT 0,           -- dipakai saat mode=percentage (%)
   ppn_amount    BIGINT NOT NULL DEFAULT 0,                 -- dipakai saat mode=fixed (Rp/transaksi)
   ppn_included  BOOLEAN NOT NULL DEFAULT false,            -- harga sudah termasuk PPN?
-  -- midtrans POS in-store (akun Midtrans milik OWNER; terpisah dari gateway langganan platform §3.10)
-  midtrans_enabled     BOOLEAN NOT NULL DEFAULT false,
-  midtrans_environment VARCHAR(12),               -- sandbox|production
-  midtrans_server_key  VARCHAR(255),
-  midtrans_client_key  VARCHAR(255),
-  midtrans_merchant_id VARCHAR(60),               -- informasional (akun owner sendiri)
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE payment_methods (                     -- konfigurasi metode bayar per tenant
+CREATE TABLE payment_methods (                     -- konfigurasi metode bayar per tenant (semua MANUAL)
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  method       VARCHAR(16) NOT NULL,              -- tunai|qris|kartu|transfer
+  method       VARCHAR(16) NOT NULL,              -- tunai|qris|transfer
   label        VARCHAR(60) NOT NULL,
   is_enabled   BOOLEAN NOT NULL DEFAULT true,
-  mode         VARCHAR(12) NOT NULL DEFAULT 'manual', -- manual|midtrans
-  qris_image_url   TEXT,
-  transfer_bank    VARCHAR(60),
-  transfer_account VARCHAR(60),
-  transfer_holder  VARCHAR(120),
-  midtrans_va_banks TEXT                            -- CSV: bca,bni,... (opsional)
+  qris_image_url    TEXT,                          -- gambar QRIS statis
+  transfer_accounts JSONB NOT NULL DEFAULT '[]'    -- [{bankName,accountNumber,accountHolder}, ...]
 );
 ```
 
-### 4.7 `document_sequences` — nomor dokumen operasional (per DB Owner)
+### 4.7 `document_sequences` — nomor dokumen sisi-server (per DB Owner)
 
-**Tiap DB Owner punya tabel ini sendiri** → nomor **terisolasi per-owner** (mis. `TRX`/`SKU` owner A
-tak tercampur owner B). Melayani **semua dokumen operasional** owner — bukan hanya transaksi.
+**Tiap DB Owner punya tabel ini sendiri** → nomor **terisolasi per-owner** (mis. `SKU` owner A
+tak tercampur owner B). Melayani dokumen yang **dibuat di server** (online), mis. `sku`, `stock_opname`.
+
+> **Penting — kode operasional device (`transactions.code`, `shifts.code`) BUKAN dari tabel ini.**
+> Karena kasir **online-first + fallback offline** dan struk dicetak saat offline, kode operasional
+> bersifat **device-authoritative**: device membuat kode FINAL dari `document_sequences` **lokal
+> (SQLite)** lalu BE **menyimpannya apa adanya** (dedup via `Idempotency-Key`), **tidak renumber** —
+> agar kode di struk tak pernah berubah. Keunikan lintas-device dijamin **segmen terminal/kasir**.
+> Format: `{PREFIX}-{terminal}-{periode}-{NNN}` → `TRX-01-20260524-001`, `SH-01-240526-001`.
 
 ```sql
 CREATE TABLE document_sequences (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  doc_type   VARCHAR(24) NOT NULL,           -- transaction|sku|stock_opname|... (milik owner ini)
+  doc_type   VARCHAR(24) NOT NULL,           -- sku|stock_opname|... (dibuat server; milik owner ini)
+  prefix     VARCHAR(20),                    -- prefix kode (mis. 'SKU','OPN'); pola boleh memakainya
   period_key VARCHAR(24) NOT NULL,           -- '20260524' (harian) / '2026' (tahunan) / 'all' (running, mis. SKU)
   last_no    BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (doc_type, period_key)
 );
 ```
 
-| `doc_type` | Kode | `period_key` | Reset |
-|---|---|---|---|
-| `transaction` | `TRX-YYYYMMDD-NNN` | `'YYYYMMDD'` | harian |
-| `sku` | `SKU-00001` | `'all'` (atau kode kategori) | tidak (running) |
-| `stock_opname` | `OPN-2026-001` | `'2026'` | tahunan |
-| *(dokumen lain)* | … | sesuai kebutuhan | … |
+| `doc_type`       | Kode                          | `period_key`                 | Reset           | Sumber             |
+| ---------------- | ----------------------------- | ---------------------------- | --------------- | ------------------ |
+| `sku`            | `SKU-00001`                   | `'all'` (atau kode kategori) | tidak (running) | server             |
+| `stock_opname`   | `OPN-2026-001`                | `'2026'`                     | tahunan         | server             |
+| _(dokumen lain)_ | …                             | sesuai kebutuhan             | …               | server             |
+| `transaction`    | `TRX-{terminal}-YYYYMMDD-NNN` | —                            | harian          | **device** (lokal) |
+| `shift`          | `SH-{terminal}-DDMMYY-NNN`    | —                            | harian          | **device** (lokal) |
 
 ```sql
 -- Pola ambil nomor (atomik, aman konkuren) — ganti doc_type & period_key sesuai dokumen:
 INSERT INTO document_sequences (doc_type, period_key, last_no)
-VALUES ('transaction', to_char(now(),'YYYYMMDD'), 1)
+VALUES ('sku', 'all', 1)
 ON CONFLICT (doc_type, period_key)
 DO UPDATE SET last_no = document_sequences.last_no + 1, updated_at = now()
 RETURNING last_no;
--- TRX → 'TRX-'||period_key||'-'||lpad(last_no::text,3,'0')  → "TRX-20260524-001"
 -- SKU → ('sku','all') → 'SKU-'||lpad(last_no::text,5,'0')   → "SKU-00001"  (endpoint generate-sku)
 ```
-> `transactions.code` (§4.5) & `products.sku` (§4.2) diisi dari tabel ini. Bila perlu sequence
-> **per-outlet**, sertakan outlet di `period_key` (mis. `'<outlet_id>-20260524'`).
+
+> `products.sku` (§4.2) & dokumen server lain diisi dari tabel ini. `transactions.code` (§4.5) &
+> `shifts.code` = **device-authoritative** (lihat catatan di atas; BE simpan apa adanya). Bila perlu
+> sequence **per-outlet** di sisi server, sertakan outlet di `period_key` (mis. `'<outlet_id>-20260524'`).
 
 ### 4.8 Urutan pembuatan tabel (DB Owner)
 
@@ -850,6 +890,7 @@ adalah referensi **logis** lintas-DB ke `master.permissions.id`, jadi tak ikut m
 16. stock_opname_items    → stock_opnames, products
 17. members               → member_types
 18. discounts             -- tanpa dependensi (dibuat sebelum transactions; di-FK dari sana)
+18b. terminals            → outlets
 19. shifts                → kasirs, outlets
 20. transactions          → outlets, kasirs, shifts, members, discounts
 21. transaction_items     → transactions, products, product_variants
@@ -867,17 +908,17 @@ adalah referensi **logis** lintas-DB ke `master.permissions.id`, jadi tak ikut m
 
 **master → Owner DB:**
 
-| Dari (master) | Ke (Owner DB) | Sifat |
-|---|---|---|
-| `accounts.owner_id` → `owners.db_name` | seluruh DB Owner | routing koneksi dari JWT; **bukan FK** |
-| `accounts.kasir_ref` | `<owner_db>.kasirs.id` | tautan akun↔profil kasir; referensi **logis** lintas-DB |
+| Dari (master)                                        | Ke (Owner DB)                        | Sifat                                                      |
+| ---------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| `accounts.owner_id` → `owners.db_name`               | seluruh DB Owner                     | routing koneksi dari JWT; **bukan FK**                     |
+| `accounts.kasir_ref`                                 | `<owner_db>.kasirs.id`               | tautan akun↔profil kasir; referensi **logis** lintas-DB    |
 | `subscriptions.owner_id` + `owners.current_paket_id` | batas paket (`max_kasir/outlet/sku`) | divalidasi **application layer** saat provisioning/operasi |
 
 **Owner DB → master** (kolom UUID **tanpa FK fisik**, di-resolve di application layer):
 
-| Dari (Owner DB) | Ke (master) | Sifat |
-|---|---|---|
-| `kasirs.account_id` | `master.accounts.id` | identitas/login kasir; **bukan FK** |
+| Dari (Owner DB)                   | Ke (master)             | Sifat                                   |
+| --------------------------------- | ----------------------- | --------------------------------------- |
+| `kasirs.account_id`               | `master.accounts.id`    | identitas/login kasir; **bukan FK**     |
 | `kasir_permissions.permission_id` | `master.permissions.id` | katalog permission global; **bukan FK** |
 
 > Penegakan batas paket (mis. jumlah kasir/outlet/SKU) terjadi di **application layer** Spring Boot
@@ -891,6 +932,7 @@ adalah referensi **logis** lintas-DB ke `master.permissions.id`, jadi tak ikut m
 > `barcode`, `*_no`, `idempotency_key`). Daftar di bawah = **indeks tambahan** untuk FK & kolom filter.
 
 ### 6.1 DB `master`
+
 ```sql
 -- accounts
 CREATE INDEX idx_accounts_owner_id   ON accounts(owner_id);
@@ -921,6 +963,7 @@ CREATE INDEX idx_pa_type_priority    ON pending_actions(type, priority);
 ```
 
 ### 6.2 DB Owner (per-tenant)
+
 ```sql
 -- identitas & outlet
 CREATE INDEX idx_kasirs_account      ON kasirs(account_id);
@@ -967,6 +1010,7 @@ CREATE INDEX idx_discounts_active    ON discounts(is_active);
 ### 6.3 Optimasi pencarian & query cepat
 
 **Pencarian teks (nama produk/member, autocomplete)** — ekstensi `pg_trgm` + GIN (cepat untuk `ILIKE '%kata%'`):
+
 ```sql
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE INDEX idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
@@ -976,6 +1020,7 @@ CREATE INDEX idx_members_phone      ON members (phone);
 ```
 
 **Partial index (subset "panas" yang sering difilter)** — index lebih kecil & cepat:
+
 ```sql
 CREATE INDEX idx_products_active    ON products (category_id, name) WHERE status = 'active' AND deleted_at IS NULL;
 CREATE INDEX idx_stock_low          ON product_stock (outlet_id)    WHERE stok_saat <= stok_minimum;
@@ -986,6 +1031,7 @@ CREATE INDEX idx_txn_pending_cancel ON transactions (created_at DESC) WHERE stat
 **Soft-delete (`deleted_at`)** — karena semua query list menyaring `deleted_at IS NULL` (§2), tambahkan
 predikat itu pada partial index daftar tabel ber-soft-delete. Untuk `UNIQUE` yang harus tetap berlaku
 hanya pada baris aktif (mis. agar nama/SKU bekas terhapus bisa dipakai ulang), gunakan **partial unique index**:
+
 ```sql
 -- contoh: nama kategori unik hanya di antara baris aktif
 CREATE UNIQUE INDEX idx_categories_name_active ON categories (name) WHERE deleted_at IS NULL;
@@ -993,6 +1039,7 @@ CREATE UNIQUE INDEX idx_categories_name_active ON categories (name) WHERE delete
 ```
 
 **Composite untuk list + filter + sort (pagination)** — urutan kolom cocokkan dengan query:
+
 ```sql
 CREATE INDEX idx_txn_outlet_status_created ON transactions (outlet_id, status, created_at DESC);
 CREATE INDEX idx_txn_shift_created         ON transactions (shift_id, created_at DESC);
@@ -1002,12 +1049,14 @@ CREATE INDEX idx_products_list ON products (status, category_id) INCLUDE (name);
 ```
 
 **Tabel append-only besar (riwayat)** — **BRIN** pada `created_at` (index sangat kecil, ideal rentang waktu):
+
 ```sql
 CREATE INDEX idx_txn_created_brin      ON transactions    USING brin (created_at);
 CREATE INDEX idx_stockmov_created_brin ON stock_movements USING brin (created_at);
 ```
 
 **Catatan performa:**
+
 - **Per-tenant DB = dataset kecil per owner** → pencarian inheren cepat. Pakai **connection pool per tenant** (mis. HikariCP per `db_name` / pool router) agar koneksi efisien.
 - Agregat berat (omzet/laporan, MRR platform) → **materialized view** + refresh terjadwal, bukan query mentah tiap request.
 - `autovacuum` aktif + `ANALYZE` rutin; verifikasi rencana dengan `EXPLAIN (ANALYZE, BUFFERS)`.
@@ -1017,13 +1066,13 @@ CREATE INDEX idx_stockmov_created_brin ON stock_movements USING brin (created_at
 
 ## 7. Tipe enum: ENUM Postgres vs `VARCHAR` + `CHECK`
 
-| Aspek | Native `ENUM` | `VARCHAR` + `CHECK` (rekomendasi) |
-|---|---|---|
-| Type-safety | kuat (di DB) | via constraint |
-| Ubah nilai | sulit — `ADD VALUE` hanya menambah di akhir; **hapus/urut-ulang** butuh migrasi berat | mudah — drop/replace `CHECK` |
-| Per-tenant DB | tipe harus dibuat **di tiap DB Owner** → lebih banyak migrasi | tak ada tipe global; cukup constraint |
-| ORM (JPA/Hibernate) | perlu mapping khusus | map langsung ke `String`/`@Enumerated` |
-| Penyimpanan | sangat ringkas | sedikit lebih besar |
+| Aspek               | Native `ENUM`                                                                         | `VARCHAR` + `CHECK` (rekomendasi)      |
+| ------------------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
+| Type-safety         | kuat (di DB)                                                                          | via constraint                         |
+| Ubah nilai          | sulit — `ADD VALUE` hanya menambah di akhir; **hapus/urut-ulang** butuh migrasi berat | mudah — drop/replace `CHECK`           |
+| Per-tenant DB       | tipe harus dibuat **di tiap DB Owner** → lebih banyak migrasi                         | tak ada tipe global; cukup constraint  |
+| ORM (JPA/Hibernate) | perlu mapping khusus                                                                  | map langsung ke `String`/`@Enumerated` |
+| Penyimpanan         | sangat ringkas                                                                        | sedikit lebih besar                    |
 
 **Keputusan: `VARCHAR` + `CHECK`** untuk semua enum (status, type, method, dll.) — karena nilai
 **berkembang** seiring produk dan kita pakai **database-per-tenant** (native ENUM = beban migrasi di
@@ -1038,6 +1087,7 @@ status VARCHAR(20) NOT NULL DEFAULT 'completed'
 CREATE TYPE transaction_status AS ENUM ('completed','cancel_requested','cancelled');
 -- ... status transaction_status NOT NULL DEFAULT 'completed'
 ```
+
 > Komentar `-- a|b|c` di tiap kolom enum pada §3–§4 dimaksudkan menjadi `CHECK (... IN (...))` saat DDL final.
 
 ---
@@ -1048,6 +1098,7 @@ Aturan: `db_name = slug(nama_owner) + "_" + slug(nama_bisnis)`. Karena dipakai l
 `CREATE DATABASE`, **wajib divalidasi ketat** (whitelist) untuk cegah SQL injection & nama tak valid.
 
 **Aturan slug:**
+
 1. lowercase + transliterasi ke ASCII (buang aksen: `é→e`, `&→_`).
 2. ganti semua non-`[a-z0-9]` jadi `_`; rapatkan `_` beruntun; trim `_` di ujung.
 3. pastikan **diawali huruf** (prefix `t_` bila perlu — identifier Postgres tak boleh diawali angka).
@@ -1061,9 +1112,10 @@ Aturan: `db_name = slug(nama_owner) + "_" + slug(nama_bisnis)`. Karena dipakai l
 | Siti Aminah | Warung Maju Jaya | `siti_aminah_warung_maju_jaya` |
 | José Ramírez | Tokó & Café | `jose_ramirez_toko_cafe` |
 | (nama sangat panjang >63) | … | `…dipotong…_a1b2c3` |
-| Budi Santoso | Toko Berkah *(duplikat)* | `budi_santoso_toko_berkah_2` |
+| Budi Santoso | Toko Berkah _(duplikat)_ | `budi_santoso_toko_berkah_2` |
 
 **Contoh implementasi (Java/Spring):**
+
 ```java
 static String slugify(String s) {
   String ascii = Normalizer.normalize(s, Normalizer.Form.NFD)
@@ -1084,7 +1136,8 @@ static String ownerDbName(String owner, String business) {
   return base;                                      // cek unik vs owners.db_name → tambah sufiks bila perlu
 }
 ```
+
 > **Keamanan:** sebelum `CREATE DATABASE`, validasi ulang `db_name` dengan regex `^[a-z][a-z0-9_]{0,62}$`.
-> Identifier tak bisa di-*parameterize* di SQL — hanya boleh dari whitelist ini.
+> Identifier tak bisa di-_parameterize_ di SQL — hanya boleh dari whitelist ini.
 
 ---

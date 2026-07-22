@@ -23,7 +23,11 @@ export default function SyncBadge({ onPress }: { onPress?: () => void }) {
   const m = MAP[color];
 
   return (
-    <Pressable className="relative h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: m.bg }} onPress={onPress}>
+    <Pressable
+      className="relative h-9 w-9 items-center justify-center rounded-full"
+      style={{ backgroundColor: m.bg }}
+      onPress={onPress}
+    >
       <Ionicons name={m.icon} size={14} color={Colors.white} />
       {count > 0 && (
         <View className="absolute -right-0.5 -top-0.5 h-4 min-w-4 items-center justify-center rounded-lg bg-danger px-0.5">

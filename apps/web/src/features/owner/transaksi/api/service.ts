@@ -14,7 +14,7 @@ export interface TransactionQuery {
   status?: string;
   q?: string;
   from?: string; // "YYYY-MM-DD" inklusif
-  to?: string;   // "YYYY-MM-DD" inklusif
+  to?: string; // "YYYY-MM-DD" inklusif
 }
 
 function matches(t: Transaction, query: TransactionQuery): boolean {
@@ -61,7 +61,10 @@ export async function approveCancel(id: string): Promise<Transaction | null> {
   const idx = transactions.findIndex((t) => t.id === id);
   if (idx === -1 || transactions[idx].status !== "cancel_requested") return null;
   const updated: Transaction = { ...transactions[idx], status: "cancelled" };
-  setAll(transactions, transactions.map((t) => (t.id === id ? updated : t)));
+  setAll(
+    transactions,
+    transactions.map((t) => (t.id === id ? updated : t)),
+  );
   return updated;
 }
 
@@ -69,6 +72,9 @@ export async function rejectCancel(id: string): Promise<Transaction | null> {
   const idx = transactions.findIndex((t) => t.id === id);
   if (idx === -1 || transactions[idx].status !== "cancel_requested") return null;
   const updated: Transaction = { ...transactions[idx], status: "completed" };
-  setAll(transactions, transactions.map((t) => (t.id === id ? updated : t)));
+  setAll(
+    transactions,
+    transactions.map((t) => (t.id === id ? updated : t)),
+  );
   return updated;
 }

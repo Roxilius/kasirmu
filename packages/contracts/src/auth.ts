@@ -35,3 +35,26 @@ export const loginResponseSchema = z.object({
 });
 
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+
+/**
+ * Refresh sesi (mobile-only, SDD-MOBILE §9.1): tukar refreshToken dengan access
+ * token baru saat 401. Web TIDAK memakai ini (pola opaque session — sesi diurus BE).
+ */
+export const refreshRequestSchema = z.object({
+  refreshToken: z.string().min(1, "Refresh token wajib diisi"),
+});
+
+export type RefreshRequest = z.infer<typeof refreshRequestSchema>;
+
+/**
+ * Sesuai API_CONTRACT.md "POST /auth/refresh": refresh token DIROTASI; `*ExpiresIn`
+ * dalam detik (opsional di sisi klien — mobile belum menjadwalkan refresh proaktif).
+ */
+export const refreshResponseSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+  accessTokenExpiresIn: z.number().optional(),
+  refreshTokenExpiresIn: z.number().optional(),
+});
+
+export type RefreshResponse = z.infer<typeof refreshResponseSchema>;

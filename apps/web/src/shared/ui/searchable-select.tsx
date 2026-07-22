@@ -41,7 +41,10 @@ export function SearchableSelect({
   const showSearch = options.length > searchThreshold;
   const selected = options.find((o) => o.value === value);
 
-  const close = () => { setOpen(false); setQuery(""); };
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -59,9 +62,10 @@ export function SearchableSelect({
     if (open && showSearch) inputRef.current?.focus();
   }, [open, showSearch]);
 
-  const filtered = showSearch && query.trim()
-    ? options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()))
-    : options;
+  const filtered =
+    showSearch && query.trim()
+      ? options.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()))
+      : options;
 
   return (
     <div ref={rootRef} className="relative">
@@ -82,7 +86,10 @@ export function SearchableSelect({
           {showSearch && (
             <div className="p-2 border-b border-gray-100">
               <div className="relative">
-                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <Search
+                  size={13}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                />
                 <input
                   ref={inputRef}
                   value={query}
@@ -101,12 +108,21 @@ export function SearchableSelect({
                 <button
                   key={o.value}
                   type="button"
-                  onClick={() => { onChange(o.value); close(); }}
+                  onClick={() => {
+                    onChange(o.value);
+                    close();
+                  }}
                   className="w-full text-left px-3 py-2 text-[12px] text-gray-700 hover:bg-gray-100 flex items-center justify-between gap-2 whitespace-nowrap"
-                  style={o.value === value ? { background: COLORS.brandBg, color: COLORS.brandDark } : undefined}
+                  style={
+                    o.value === value
+                      ? { background: COLORS.brandBg, color: COLORS.brandDark }
+                      : undefined
+                  }
                 >
                   <span className="truncate">{o.label}</span>
-                  {o.value === value && <Check size={13} className="shrink-0" style={{ color: COLORS.brand }} />}
+                  {o.value === value && (
+                    <Check size={13} className="shrink-0" style={{ color: COLORS.brand }} />
+                  )}
                 </button>
               ))
             )}

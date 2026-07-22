@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Colors } from "@/src/shared/theme";
-import { View, Text, Pressable, FlatList, TextInput, ScrollView, StatusBar, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  FlatList,
+  TextInput,
+  ScrollView,
+  StatusBar,
+  useWindowDimensions,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -56,7 +65,8 @@ export function PosScreen() {
 
   // "item" = jumlah produk (baris) di keranjang, bukan total qty.
   const totalItems = cart.length;
-  const getCartQty = (id: string) => cart.filter((i) => i.productId === id).reduce((s, i) => s + i.qty, 0);
+  const getCartQty = (id: string) =>
+    cart.filter((i) => i.productId === id).reduce((s, i) => s + i.qty, 0);
 
   const filtered = products.filter((p) => {
     const matchCat = activeCat === "all" || p.categoryId === activeCat;
@@ -102,24 +112,43 @@ export function PosScreen() {
       >
         <View className="mb-2 flex-row items-center gap-2">
           <View className="flex-1">
-            <Text className="text-xl font-extrabold text-white" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            <Text
+              className="text-xl font-extrabold text-white"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+            >
               Kasir
             </Text>
             <View className="mt-1 flex-row items-center gap-1">
               <Ionicons name="storefront-outline" size={12} color="rgba(255,255,255,0.85)" />
-              <Text className="flex-shrink text-[11px] font-semibold text-white/85" numberOfLines={1} maxFontSizeMultiplier={1.2}>
+              <Text
+                className="flex-shrink text-[11px] font-semibold text-white/85"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
                 {activeOutlet?.name?.replace("Wijaya Mart — ", "") || "Outlet"}
               </Text>
               <Text className="mx-0.5 text-[11px] text-white/50">·</Text>
-              <Text className="text-[11px] font-semibold text-white/85" numberOfLines={1} maxFontSizeMultiplier={1.2}>
-                Shift {activeShift?.id?.slice(-6) || "-"}
+              <Text
+                className="text-[11px] font-semibold text-white/85"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
+                Shift {activeShift?.code || "-"}
               </Text>
             </View>
           </View>
           <SyncBadge onPress={() => router.push("/sync")} />
-          <Pressable className="max-w-[130px] flex-row items-center gap-1 rounded-full bg-white/20 px-2.5 py-1.5" onPress={() => setMemberModal(true)}>
+          <Pressable
+            className="max-w-[130px] flex-row items-center gap-1 rounded-full bg-white/20 px-2.5 py-1.5"
+            onPress={() => setMemberModal(true)}
+          >
             <Ionicons name="person-circle-outline" size={18} color={Colors.white} />
-            <Text className="flex-1 text-xs font-semibold text-white" numberOfLines={1} maxFontSizeMultiplier={1.2}>
+            <Text
+              className="flex-1 text-xs font-semibold text-white"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+            >
               {selectedMember?.name}
             </Text>
             <Ionicons name="chevron-down" size={14} color="rgba(255,255,255,0.7)" />
@@ -129,37 +158,79 @@ export function PosScreen() {
         <View className="flex-row gap-2">
           <View className="h-11 flex-1 flex-row items-center gap-2 rounded-md bg-white px-3">
             <Ionicons name="search-outline" size={18} color={Colors.textLight} />
-            <TextInput className="flex-1 text-xs text-foreground" placeholder="Cari produk / barcode..." placeholderTextColor={Colors.textLight} value={search} onChangeText={setSearch} />
+            <TextInput
+              className="flex-1 text-xs text-foreground"
+              placeholder="Cari produk / barcode..."
+              placeholderTextColor={Colors.textLight}
+              value={search}
+              onChangeText={setSearch}
+            />
             {search.length > 0 && (
               <Pressable onPress={() => setSearch("")}>
                 <Ionicons name="close-circle" size={18} color={Colors.textLight} />
               </Pressable>
             )}
           </View>
-          <Pressable className="h-11 w-11 items-center justify-center rounded-md bg-secondary" onPress={() => setScanModal(true)}>
+          <Pressable
+            className="h-11 w-11 items-center justify-center rounded-md bg-secondary"
+            onPress={() => setScanModal(true)}
+          >
             <Ionicons name="scan" size={20} color={Colors.white} />
           </Pressable>
         </View>
       </LinearGradient>
 
       <View className="flex-row border-b border-neutral-100 bg-white py-2">
-        <QuickItem icon="clipboard-outline" color={Colors.warning} label="Tersimpan" badge={heldOrders.length} onPress={() => router.navigate("/hold")} />
+        <QuickItem
+          icon="clipboard-outline"
+          color={Colors.warning}
+          label="Tersimpan"
+          badge={heldOrders.length}
+          onPress={() => router.navigate("/hold")}
+        />
         <View className="my-1 w-px bg-neutral-100" />
-        <QuickItem icon="people-outline" color={Colors.info} label="Member" onPress={() => router.push("/members")} />
+        <QuickItem
+          icon="people-outline"
+          color={Colors.info}
+          label="Member"
+          onPress={() => router.push("/members")}
+        />
         <View className="my-1 w-px bg-neutral-100" />
-        <QuickItem icon="stop-circle-outline" color={Colors.error} label="Tutup" onPress={() => router.push("/close-shift")} />
+        <QuickItem
+          icon="stop-circle-outline"
+          color={Colors.error}
+          label="Tutup"
+          onPress={() => router.push("/close-shift")}
+        />
       </View>
 
       <View className="border-b border-border bg-white">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-4 py-2.5 gap-2">
-          <Pressable className={`rounded-full border-[1.5px] px-3.5 py-1.5 ${activeCat === "all" ? "border-primary bg-primary" : "border-border bg-white"}`} onPress={() => setActiveCat("all")}>
-            <Text className={`text-xs font-semibold ${activeCat === "all" ? "text-white" : "text-neutral-500"}`}>Semua</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerClassName="px-4 py-2.5 gap-2"
+        >
+          <Pressable
+            className={`rounded-full border-[1.5px] px-3.5 py-1.5 ${activeCat === "all" ? "border-primary bg-primary" : "border-border bg-white"}`}
+            onPress={() => setActiveCat("all")}
+          >
+            <Text
+              className={`text-xs font-semibold ${activeCat === "all" ? "text-white" : "text-neutral-500"}`}
+            >
+              Semua
+            </Text>
           </Pressable>
           {categories.map((cat) => {
             const on = activeCat === cat.id;
             return (
-              <Pressable key={cat.id} className={`flex-row items-center rounded-full border-[1.5px] px-3.5 py-1.5 ${on ? "border-primary bg-primary" : "border-border bg-white"}`} onPress={() => setActiveCat(cat.id)}>
-                <Text className={`text-xs font-semibold ${on ? "text-white" : "text-neutral-500"}`}>{cat.name}</Text>
+              <Pressable
+                key={cat.id}
+                className={`flex-row items-center rounded-full border-[1.5px] px-3.5 py-1.5 ${on ? "border-primary bg-primary" : "border-border bg-white"}`}
+                onPress={() => setActiveCat(cat.id)}
+              >
+                <Text className={`text-xs font-semibold ${on ? "text-white" : "text-neutral-500"}`}>
+                  {cat.name}
+                </Text>
               </Pressable>
             );
           })}
@@ -174,7 +245,14 @@ export function PosScreen() {
         columnWrapperStyle={{ gap: 8, paddingHorizontal: 16 }}
         contentContainerStyle={{ paddingTop: 12, paddingBottom: 130 + insets.bottom, gap: 8 }}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => <ProductCard product={item} qty={getCartQty(item.id)} width={cardWidth} onPress={openProduct} />}
+        renderItem={({ item }) => (
+          <ProductCard
+            product={item}
+            qty={getCartQty(item.id)}
+            width={cardWidth}
+            onPress={openProduct}
+          />
+        )}
         ListEmptyComponent={
           <View className="items-center p-8">
             <Ionicons name="cube-outline" size={52} color={Colors.border} />
@@ -184,15 +262,32 @@ export function PosScreen() {
       />
 
       {totalItems > 0 && (
-        <Pressable className="absolute left-4 right-4 overflow-hidden rounded-lg" style={{ bottom: 16 + insets.bottom }} onPress={() => setCartVisible(true)}>
-          <LinearGradient colors={[Colors.secondary, Colors.secondaryLight]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 14, paddingHorizontal: 16, gap: 8 }}>
+        <Pressable
+          className="absolute left-4 right-4 overflow-hidden rounded-lg"
+          style={{ bottom: 16 + insets.bottom }}
+          onPress={() => setCartVisible(true)}
+        >
+          <LinearGradient
+            colors={[Colors.secondary, Colors.secondaryLight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingVertical: 14,
+              paddingHorizontal: 16,
+              gap: 8,
+            }}
+          >
             <View className="flex-1 flex-row items-center gap-2">
               <View className="h-[26px] min-w-[26px] items-center justify-center rounded-full bg-white/25 px-1.5">
                 <Text className="text-xs font-extrabold text-white">{totalItems}</Text>
               </View>
               <Text className="text-base font-bold text-white">Lihat Keranjang</Text>
             </View>
-            <Text className="mr-1 text-base font-extrabold text-white">{formatCurrency(totals.total)}</Text>
+            <Text className="mr-1 text-base font-extrabold text-white">
+              {formatCurrency(totals.total)}
+            </Text>
             <Ionicons name="chevron-up" size={20} color={Colors.white} />
           </LinearGradient>
         </Pressable>
@@ -234,7 +329,19 @@ export function PosScreen() {
   );
 }
 
-function QuickItem({ icon, color, label, badge, onPress }: { icon: IconName; color: string; label: string; badge?: number; onPress: () => void }) {
+function QuickItem({
+  icon,
+  color,
+  label,
+  badge,
+  onPress,
+}: {
+  icon: IconName;
+  color: string;
+  label: string;
+  badge?: number;
+  onPress: () => void;
+}) {
   return (
     <Pressable className="flex-1 items-center gap-0.5" onPress={onPress}>
       <View className="relative">

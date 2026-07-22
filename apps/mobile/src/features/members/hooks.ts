@@ -44,7 +44,12 @@ function fromForm(
 }
 
 export function addMember(form: MemberForm): MemberRow {
-  const member: MemberRow = { id: uuid(), totalDebt: 0, clientMemberId: null, ...fromForm(form, allTypes()) };
+  const member: MemberRow = {
+    id: uuid(),
+    totalDebt: 0,
+    clientMemberId: null,
+    ...fromForm(form, allTypes()),
+  };
   membersDao.insert(member);
   return member;
 }

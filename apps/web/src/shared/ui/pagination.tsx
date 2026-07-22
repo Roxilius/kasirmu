@@ -5,7 +5,7 @@ import { COLORS, BRAND } from "@/shared/lib/theme";
 
 interface PaginationProps {
   total: number;
-  page: number;      // 1-based
+  page: number; // 1-based
   pageSize: number;
   onChange: (page: number) => void;
 }
@@ -22,13 +22,15 @@ export function Pagination({ total, page, pageSize, onChange }: PaginationProps)
   if (totalPages <= 1) return null;
 
   const from = (page - 1) * pageSize + 1;
-  const to   = Math.min(page * pageSize, total);
+  const to = Math.min(page * pageSize, total);
 
   const btnBase = "w-7 h-7 text-[12px] rounded font-medium transition";
 
   return (
     <div className="flex items-center justify-between px-4 py-2.5 border-t border-gray-100">
-      <span className="text-[11px] text-gray-400">{from}–{to} dari {total}</span>
+      <span className="text-[11px] text-gray-400">
+        {from}–{to} dari {total}
+      </span>
       <div className="flex items-center gap-0.5">
         <button
           type="button"
@@ -41,20 +43,20 @@ export function Pagination({ total, page, pageSize, onChange }: PaginationProps)
 
         {pageRange(page, totalPages).map((p, i) =>
           p === "…" ? (
-            <span key={`e${i}`} className="w-7 text-center text-[12px] text-gray-400">…</span>
+            <span key={`e${i}`} className="w-7 text-center text-[12px] text-gray-400">
+              …
+            </span>
           ) : (
             <button
               key={p}
               type="button"
               onClick={() => onChange(p as number)}
               className={btnBase}
-              style={p === page
-                ? { background: BRAND, color: "white" }
-                : { color: COLORS.gray500 }}
+              style={p === page ? { background: BRAND, color: "white" } : { color: COLORS.gray500 }}
             >
               {p}
             </button>
-          )
+          ),
         )}
 
         <button

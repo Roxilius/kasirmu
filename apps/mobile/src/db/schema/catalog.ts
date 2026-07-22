@@ -97,19 +97,10 @@ export const paymentMethods = sqliteTable("payment_methods", {
   key: text("key").notNull(),
   label: text("label").notNull(),
   isEnabled: integer("is_enabled", { mode: "boolean" }).notNull(),
-  // Owner setting: "manual" | "midtrans". Menentukan apakah UI pembayaran custom Midtrans dipakai.
-  mode: text("mode").$type<"manual" | "midtrans">().notNull().default("manual"),
-  // Daftar bank VA Midtrans (JSON array string, mis. ["bca","bni"]) — hanya untuk mode midtrans transfer.
-  midtransVaBanks: text("midtrans_va_banks"),
-});
-
-/** Kredensial publik Midtrans owner (single-row id "default"). TANPA serverKey (keamanan).
- *  `apiBaseUrl` = endpoint Midtrans dari BE/mock (FE tak menurunkan URL sendiri). */
-export const midtransConfig = sqliteTable("midtrans_config", {
-  id: text("id").primaryKey(),
-  enabled: integer("enabled", { mode: "boolean" }).notNull(),
-  apiBaseUrl: text("api_base_url").notNull(),
-  clientKey: text("client_key").notNull(),
+  // Konfig manual (owner setting) yang ditampilkan kasir: gambar QRIS statis & daftar rekening transfer.
+  qrisImageUrl: text("qris_image_url"),
+  // JSON array PaymentMethodTransferInfo, mis. [{"bankName":"BCA","accountNumber":"123","accountHolder":"Budi"}].
+  transferAccounts: text("transfer_accounts"),
 });
 
 /** Konfig pajak single-row (id tetap "default"). */
@@ -129,4 +120,3 @@ export type ProductUomConversionRow = typeof productUomConversions.$inferSelect;
 export type ProductWholesaleTierRow = typeof productWholesaleTiers.$inferSelect;
 export type ProductStockRow = typeof productStock.$inferSelect;
 export type PaymentMethodRow = typeof paymentMethods.$inferSelect;
-export type MidtransConfigRow = typeof midtransConfig.$inferSelect;

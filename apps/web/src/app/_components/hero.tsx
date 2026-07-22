@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  Check,
-  LineChart,
-  Package,
-  Receipt,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Check, LineChart, Package, Receipt, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { BRAND, BRAND_DARK, BRAND_LIGHT, INFO, INFO_BG, WARN, WARN_BG } from "@/shared/lib/theme";
@@ -45,9 +37,9 @@ export function Hero() {
           </h1>
 
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-gray-600 sm:text-base">
-            Kelola outlet, kasir, stok, dan laporan dari satu dashboard. Dipakai oleh{" "}
-            <strong className="text-gray-900">376+ owner</strong> dari Jakarta sampai Bali.
-            Mulai gratis, tanpa kartu kredit.
+            Kelola outlet, kasir, stok, dan laporan dari satu dashboard —{" "}
+            <strong className="text-gray-900">offline-first</strong> dan siap multi-cabang. Mulai
+            gratis, tanpa kartu kredit.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -140,7 +132,13 @@ function HeroMockup() {
 
           {/* KPI tiles */}
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <MockTile icon={Receipt} label="Transaksi" value="184" tint={BRAND_LIGHT} color={BRAND_DARK} />
+            <MockTile
+              icon={Receipt}
+              label="Transaksi"
+              value="184"
+              tint={BRAND_LIGHT}
+              color={BRAND_DARK}
+            />
             <MockTile icon={Users} label="Kasir Aktif" value="3" tint={INFO_BG} color={INFO} />
             <MockTile icon={Package} label="Stok Menipis" value="12" tint={WARN_BG} color={WARN} />
           </div>
@@ -186,7 +184,8 @@ function HeroMockup() {
           <LineChart size={16} style={{ color: BRAND }} />
         </span>
         <div className="leading-tight">
-          <div className="text-[11px] text-gray-500">MRR bulan ini</div>
+          {/* Ilustrasi (angka contoh); "MRR" = metrik platform, bukan milik owner → "Omzet". */}
+          <div className="text-[11px] text-gray-500">Omzet bulan ini</div>
           <div className="text-[14px] font-semibold text-gray-900">Rp 46,2 jt</div>
         </div>
       </div>

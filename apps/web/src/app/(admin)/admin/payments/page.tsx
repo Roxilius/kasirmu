@@ -29,8 +29,8 @@ export default async function PaymentsPage({
         <div>
           <h1 className="text-[22px] font-medium text-gray-900">Payment Monitoring</h1>
           <p className="text-[13px] text-gray-500">
-            Log seluruh transaksi pembayaran subscription — sukses, gagal, refund. Retry charge
-            atau refund manual dari sini.
+            Log seluruh transaksi pembayaran subscription — sukses, gagal, refund. Retry charge atau
+            refund manual dari sini.
           </p>
         </div>
         <button

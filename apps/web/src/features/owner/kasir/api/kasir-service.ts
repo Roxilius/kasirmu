@@ -5,13 +5,25 @@ import type { KasirStats, KasirOption } from "../types";
 import { MOCK_KASIRS } from "./_mock/kasir";
 import { mockStore, setAll } from "@/server/mock-store";
 
-const AVATAR_COLORS = [COLORS.green100, COLORS.amber100, COLORS.indigo100, COLORS.pink100, COLORS.red100, COLORS.blue100];
+const AVATAR_COLORS = [
+  COLORS.green100,
+  COLORS.amber100,
+  COLORS.indigo100,
+  COLORS.pink100,
+  COLORS.red100,
+  COLORS.blue100,
+];
 
 const store = mockStore("owner:kasir", () => ({ kasirs: [...MOCK_KASIRS] }));
 const kasirs = store.kasirs;
 
 function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
 }
 
 function pickColor(id: string) {
@@ -40,7 +52,7 @@ export async function getKasirById(id: string): Promise<Kasir | null> {
 }
 
 export async function createKasir(
-  data: Omit<Kasir, "id" | "avatar" | "avatarBg" | "createdAt" | "updatedAt">
+  data: Omit<Kasir, "id" | "avatar" | "avatarBg" | "createdAt" | "updatedAt">,
 ): Promise<Kasir> {
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
@@ -58,7 +70,7 @@ export async function createKasir(
 
 export async function updateKasir(
   id: string,
-  data: Partial<Omit<Kasir, "id" | "createdAt">>
+  data: Partial<Omit<Kasir, "id" | "createdAt">>,
 ): Promise<Kasir | null> {
   const idx = kasirs.findIndex((k) => k.id === id);
   if (idx === -1) return null;
@@ -68,12 +80,18 @@ export async function updateKasir(
     avatar: data.name ? initials(data.name) : kasirs[idx].avatar,
     updatedAt: new Date().toISOString(),
   };
-  setAll(kasirs, kasirs.map((k) => (k.id === id ? updated : k)));
+  setAll(
+    kasirs,
+    kasirs.map((k) => (k.id === id ? updated : k)),
+  );
   return updated;
 }
 
 export async function deleteKasir(id: string): Promise<boolean> {
   const before = kasirs.length;
-  setAll(kasirs, kasirs.filter((k) => k.id !== id));
+  setAll(
+    kasirs,
+    kasirs.filter((k) => k.id !== id),
+  );
   return kasirs.length < before;
 }

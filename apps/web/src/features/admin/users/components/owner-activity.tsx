@@ -1,12 +1,4 @@
-import {
-  ArrowUp,
-  CreditCard,
-  FileText,
-  Lock,
-  Package,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { ArrowUp, CreditCard, FileText, Lock, Package, Users, XCircle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { UserActivityItem } from "@kasirmu/types";
 

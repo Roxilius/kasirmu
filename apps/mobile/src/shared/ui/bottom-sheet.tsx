@@ -8,7 +8,7 @@ import {
   Platform,
   useWindowDimensions,
 } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -39,7 +39,15 @@ interface Props {
  * sheet & scroll dikoordinasikan (drag-turun saat scroll di paling atas → mengecil).
  * RN Modal + RNGH + reanimated (tanpa @gorhom/bottom-sheet — lihat memory).
  */
-export function AppBottomSheet({ visible, onClose, snapPoints = [0.5, 0.95], header, footer, overlay, children }: Props) {
+export function AppBottomSheet({
+  visible,
+  onClose,
+  snapPoints = [0.5, 0.95],
+  header,
+  footer,
+  overlay,
+  children,
+}: Props) {
   const { height: screenH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const collapsed = Math.round(screenH * snapPoints[0]);
@@ -90,37 +98,47 @@ export function AppBottomSheet({ visible, onClose, snapPoints = [0.5, 0.95], hea
   const sheetStyle = useAnimatedStyle(() => ({ height: sheetH.value }));
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onShow={reset} onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={{ flex: 1, paddingLeft: insets.left, paddingRight: insets.right }}
-        className="justify-end"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <Pressable style={StyleSheet.absoluteFill} className="bg-black/50" onPress={onClose} />
-        <GestureDetector gesture={pan}>
-          <Animated.View style={sheetStyle} className="overflow-hidden rounded-t-[24px] bg-white">
-            <View className="items-center pb-1 pt-2.5">
-              <View className="h-1 w-10 rounded bg-border" />
-            </View>
-            {header}
-            <GestureDetector gesture={nativeScroll}>
-              <Animated.ScrollView
-                onScroll={onScroll}
-                scrollEventThrottle={16}
-                scrollEnabled={scrollOn}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                style={{ flex: 1 }}
-                contentContainerStyle={{ flexGrow: 1 }}
-              >
-                {children}
-              </Animated.ScrollView>
-            </GestureDetector>
-            {footer}
-          </Animated.View>
-        </GestureDetector>
-        {overlay}
-      </KeyboardAvoidingView>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onShow={reset}
+      onRequestClose={onClose}
+    >
+      {/* GestureHandlerRootView WAJIB di dalam Modal: di Android konten Modal dirender di window
+          native terpisah, di luar GestureHandlerRootView root, sehingga RNGH tak menerima sentuhan. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <KeyboardAvoidingView
+          style={{ flex: 1, paddingLeft: insets.left, paddingRight: insets.right }}
+          className="justify-end"
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <Pressable style={StyleSheet.absoluteFill} className="bg-black/50" onPress={onClose} />
+          <GestureDetector gesture={pan}>
+            <Animated.View style={sheetStyle} className="overflow-hidden rounded-t-[24px] bg-white">
+              <View className="items-center pb-1 pt-2.5">
+                <View className="h-1 w-10 rounded bg-border" />
+              </View>
+              {header}
+              <GestureDetector gesture={nativeScroll}>
+                <Animated.ScrollView
+                  onScroll={onScroll}
+                  scrollEventThrottle={16}
+                  scrollEnabled={scrollOn}
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  style={{ flex: 1 }}
+                  contentContainerStyle={{ flexGrow: 1 }}
+                >
+                  {children}
+                </Animated.ScrollView>
+              </GestureDetector>
+              {footer}
+            </Animated.View>
+          </GestureDetector>
+          {overlay}
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

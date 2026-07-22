@@ -1,6 +1,14 @@
 "use client";
 
-import { CheckCircle2, Clock, Loader2, MoreVertical, RefreshCw, Search, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Loader2,
+  MoreVertical,
+  RefreshCw,
+  Search,
+  XCircle,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -195,7 +203,9 @@ export function PaymentLogTable({ transactions, meta, filter }: PaymentLogTableP
                         {meta.label}
                       </span>
                       {p.attempts > 1 && (
-                        <div className="text-[10px] text-gray-400 mt-0.5">{p.attempts}x percobaan</div>
+                        <div className="text-[10px] text-gray-400 mt-0.5">
+                          {p.attempts}x percobaan
+                        </div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-[12px] text-gray-600">{p.methodLabel}</td>

@@ -122,7 +122,12 @@ export function SelectOutletScreen() {
         className="border-t border-border bg-card p-4"
         style={{ paddingBottom: 16 + insets.bottom }}
       >
-        <GradientButton label="Lanjut" icon="arrow-forward" disabled={!selectedId} onPress={onContinue} />
+        <GradientButton
+          label="Lanjut"
+          icon="arrow-forward"
+          disabled={!selectedId}
+          onPress={onContinue}
+        />
       </View>
     </View>
   );

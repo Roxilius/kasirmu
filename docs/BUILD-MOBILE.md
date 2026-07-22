@@ -28,12 +28,12 @@ Build lokal tetap mungkin sebagai **fallback** (lihat §6).
 
 ## 2. Konfigurasi yang relevan
 
-| File | Peran |
-|------|-------|
-| [`apps/mobile/eas.json`](../apps/mobile/eas.json) | Profil build + env per-profil (mock/SIT/prod) |
-| [`apps/mobile/app.json`](../apps/mobile/app.json) | `android.package`, ikon, plugin; `owner: kasirmu` + `extra.eas.projectId` (sudah di-set). `versionCode` dikelola EAS (`appVersionSource: remote`) |
-| [`apps/mobile/.env.example`](../apps/mobile/.env.example) | Daftar env runtime (`EXPO_PUBLIC_*`) |
-| [`.npmrc`](../.npmrc) | `node-linker=hoisted` — wajib agar EAS/Metro me-resolve monorepo pnpm |
+| File                                                      | Peran                                                                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/mobile/eas.json`](../apps/mobile/eas.json)         | Profil build + env per-profil (mock/SIT/prod)                                                                                                     |
+| [`apps/mobile/app.json`](../apps/mobile/app.json)         | `android.package`, ikon, plugin; `owner: kasirmu` + `extra.eas.projectId` (sudah di-set). `versionCode` dikelola EAS (`appVersionSource: remote`) |
+| [`apps/mobile/.env.example`](../apps/mobile/.env.example) | Daftar env runtime (`EXPO_PUBLIC_*`)                                                                                                              |
+| [`.npmrc`](../.npmrc)                                     | `node-linker=hoisted` — wajib agar EAS/Metro me-resolve monorepo pnpm                                                                             |
 
 ### Pemilihan mode data (mock vs backend)
 
@@ -53,13 +53,13 @@ Switch lewat env **`EXPO_PUBLIC_API_BASE_URL`** (di-inline saat build):
 
 ## 3. Profil build (`eas.json`)
 
-| Profil | Output | `EXPO_PUBLIC_API_BASE_URL` | Kegunaan |
-|--------|--------|----------------------------|----------|
-| `development` | dev client (internal) | (mock) | Debug dengan dev client + hot reload |
-| `preview-mock` | **APK** | (mock) | QA/demo tanpa backend |
-| `preview-sit` | **APK** | URL SIT/UAT | Uji integrasi dengan backend SIT/UAT |
-| `production` | **APK** | URL production | Distribusi langsung (sideload, non-store) |
-| `production-aab` | **AAB** | URL production | Upload ke **Google Play Store** |
+| Profil           | Output                | `EXPO_PUBLIC_API_BASE_URL` | Kegunaan                                  |
+| ---------------- | --------------------- | -------------------------- | ----------------------------------------- |
+| `development`    | dev client (internal) | (mock)                     | Debug dengan dev client + hot reload      |
+| `preview-mock`   | **APK**               | (mock)                     | QA/demo tanpa backend                     |
+| `preview-sit`    | **APK**               | URL SIT/UAT                | Uji integrasi dengan backend SIT/UAT      |
+| `production`     | **APK**               | URL production             | Distribusi langsung (sideload, non-store) |
+| `production-aab` | **AAB**               | URL production             | Upload ke **Google Play Store**           |
 
 > Ganti placeholder `https://sit.api.kasirmu.example` & `https://api.kasirmu.example` di `eas.json`
 > dengan URL backend nyata. `production*` memakai `autoIncrement: true` → `versionCode` naik otomatis.

@@ -2,10 +2,7 @@ import { deletePaket, getPaketById, upsertPaket } from "@/features/admin/paket/a
 import { apiNoContent, apiNotFound, apiSuccess } from "@/shared/api/response";
 import { requireRole } from "@/features/auth/api/guard";
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireRole(req, "SUPER_ADMIN");
   if (auth instanceof Response) return auth;
   const { id } = await params;
@@ -14,10 +11,7 @@ export async function GET(
   return apiSuccess(paket, req);
 }
 
-export async function PUT(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireRole(req, "SUPER_ADMIN");
   if (auth instanceof Response) return auth;
   const { id } = await params;
@@ -26,10 +20,7 @@ export async function PUT(
   return apiSuccess(paket, req);
 }
 
-export async function DELETE(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireRole(req, "SUPER_ADMIN");
   if (auth instanceof Response) return auth;
   const { id } = await params;

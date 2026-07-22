@@ -2,10 +2,7 @@ import { getUserActivityTimeline } from "@/features/admin/dashboard/api/service"
 import { apiSuccess, pageOf } from "@/shared/api/response";
 import { requireRole } from "@/features/auth/api/guard";
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireRole(req, "SUPER_ADMIN");
   if (auth instanceof Response) return auth;
 

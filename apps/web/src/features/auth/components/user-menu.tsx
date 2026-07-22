@@ -8,12 +8,14 @@ import { logoutAction } from "@/features/auth/actions";
 import { COLORS, INFO_BG, WARN_BG } from "@/shared/lib/theme";
 
 function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("") || "?";
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "?"
+  );
 }
 
 export function UserMenu({ user }: { user: PublicUser }) {

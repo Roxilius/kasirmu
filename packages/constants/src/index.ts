@@ -30,14 +30,12 @@ export const ROLES: readonly Role[] = ["SUPER_ADMIN", "OWNER", "KASIR"] as const
 export const PAYMENT_METHODS = [
   "tunai",
   "qris",
-  "kartu",
   "transfer",
 ] as const satisfies readonly PaymentMethodKey[];
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethodKey, string> = {
   tunai: "Tunai",
   qris: "QRIS",
-  kartu: "Kartu",
   transfer: "Transfer",
 };
 
@@ -49,10 +47,7 @@ export const OUTLET_STATUSES = [
   "locked",
 ] as const satisfies readonly OutletStatus[];
 
-export const PRODUCT_STATUSES = [
-  "active",
-  "inactive",
-] as const satisfies readonly ProductStatus[];
+export const PRODUCT_STATUSES = ["active", "inactive"] as const satisfies readonly ProductStatus[];
 
 export const OWNER_STATUSES = [
   "active",
@@ -149,7 +144,11 @@ export const STOCK_OUT_REASON_LABELS: Record<StockOutReason, string> = {
 export const PAKET_TIERS = ["starter", "pro", "enterprise"] as const satisfies readonly PaketTier[];
 
 /** Status paket (mirror CHECK pakets.status). */
-export const PAKET_STATUSES = ["active", "draft", "archived"] as const satisfies readonly PaketStatus[];
+export const PAKET_STATUSES = [
+  "active",
+  "draft",
+  "archived",
+] as const satisfies readonly PaketStatus[];
 
 /** Nama paket yang bisa di-assign owner (billing-plan; bukan tier). */
 export const PAKET_NAMES = ["Starter", "Pro", "Pro Yearly"] as const satisfies readonly PaketName[];

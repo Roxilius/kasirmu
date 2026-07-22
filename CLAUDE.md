@@ -5,6 +5,7 @@ Panduan ringkas agar AI bekerja konsisten di repo ini. Detail lengkap di `docs/`
 ## Apa ini
 
 KasirMu = SaaS POS multi-tenant (UMKM Indonesia). Monorepo **pnpm + Turborepo**:
+
 - `apps/web` — Next.js 16 (App Router, React 19, Redux, Tailwind v4, shadcn/ui). Admin + Owner.
 - `apps/mobile` — Expo Router (Zustand, React Query, react-hook-form, zod, NativeWind + rnr). Kasir.
 - `packages/@kasirmu/*` — `types`, `constants`, `calc`, `format`, `contracts`, `theme`, `mock`,

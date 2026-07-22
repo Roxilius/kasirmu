@@ -1,4 +1,3 @@
-
 export interface DebtorSummary {
   memberId: string;
   memberName: string;

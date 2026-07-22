@@ -1,11 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  createDiscountAction,
-  deleteDiscountAction,
-  updateDiscountAction,
-} from "../actions";
+import { createDiscountAction, deleteDiscountAction, updateDiscountAction } from "../actions";
 import type { PromoScreenView } from "../api/views";
 import type { DiscountConfig, DiscountFormValues } from "../types";
 import { DiscountTab } from "./discount-tab";
@@ -14,9 +10,18 @@ export function PromoView({ initialData }: { initialData: PromoScreenView }) {
   const router = useRouter();
   const refresh = () => router.refresh();
 
-  const onCreate = async (v: DiscountFormValues) => { await createDiscountAction(v); refresh(); };
-  const onUpdate = async (id: string, v: Partial<DiscountConfig>) => { await updateDiscountAction(id, v); refresh(); };
-  const onDelete = async (id: string) => { await deleteDiscountAction(id); refresh(); };
+  const onCreate = async (v: DiscountFormValues) => {
+    await createDiscountAction(v);
+    refresh();
+  };
+  const onUpdate = async (id: string, v: Partial<DiscountConfig>) => {
+    await updateDiscountAction(id, v);
+    refresh();
+  };
+  const onDelete = async (id: string) => {
+    await deleteDiscountAction(id);
+    refresh();
+  };
 
   return (
     <div className="p-6 max-w-4xl mx-auto">

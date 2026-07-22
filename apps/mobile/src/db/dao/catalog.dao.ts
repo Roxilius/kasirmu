@@ -75,15 +75,27 @@ export const toProduct = (
 
 function assemble(row: ProductRow | undefined): Product | null {
   if (!row) return null;
-  const variants = db.select().from(productVariants).where(eq(productVariants.productId, row.id)).all();
+  const variants = db
+    .select()
+    .from(productVariants)
+    .where(eq(productVariants.productId, row.id))
+    .all();
   const variantIds = variants.map((v) => v.id);
   const barcodes = variantIds.length
     ? db.select().from(productBarcodes).where(inArray(productBarcodes.variantId, variantIds)).all()
     : [];
   const wholesale = variantIds.length
-    ? db.select().from(productWholesaleTiers).where(inArray(productWholesaleTiers.variantId, variantIds)).all()
+    ? db
+        .select()
+        .from(productWholesaleTiers)
+        .where(inArray(productWholesaleTiers.variantId, variantIds))
+        .all()
     : [];
-  const uoms = db.select().from(productUomConversions).where(eq(productUomConversions.productId, row.id)).all();
+  const uoms = db
+    .select()
+    .from(productUomConversions)
+    .where(eq(productUomConversions.productId, row.id))
+    .all();
   return toProduct(
     row,
     variants,
@@ -101,19 +113,29 @@ function getById(id: string): Product | null {
 function getByBarcode(code: string): Product | null {
   const bc = db.select().from(productBarcodes).where(eq(productBarcodes.code, code.trim())).get();
   if (!bc) return null;
-  const variant = db.select().from(productVariants).where(eq(productVariants.id, bc.variantId)).get();
+  const variant = db
+    .select()
+    .from(productVariants)
+    .where(eq(productVariants.id, bc.variantId))
+    .get();
   if (!variant) return null;
   return getById(variant.productId);
 }
 
 // ── Stok (per varian; cache = outlet aktif) ─────────────────────────
 function getVariantStock(variantId: string): number {
-  return db.select().from(productStock).where(eq(productStock.variantId, variantId)).get()?.stokSaat ?? 0;
+  return (
+    db.select().from(productStock).where(eq(productStock.variantId, variantId)).get()?.stokSaat ?? 0
+  );
 }
 
 /** Stok total sebuah produk = jumlah stok semua variannya. */
 function getProductStock(productId: string): number {
-  const variants = db.select({ id: productVariants.id }).from(productVariants).where(eq(productVariants.productId, productId)).all();
+  const variants = db
+    .select({ id: productVariants.id })
+    .from(productVariants)
+    .where(eq(productVariants.productId, productId))
+    .all();
   return variants.reduce((s, v) => s + getVariantStock(v.id), 0);
 }
 
@@ -133,7 +155,13 @@ function setStock(variantId: string, stokSaat: number, stokMinimum: number): voi
     .run();
 }
 
-const DEFAULT_TAX: TaxConfig = { ppnEnabled: false, ppnMode: "percentage", ppnRate: 0, ppnAmount: 0, ppnIncluded: false };
+const DEFAULT_TAX: TaxConfig = {
+  ppnEnabled: false,
+  ppnMode: "percentage",
+  ppnRate: 0,
+  ppnAmount: 0,
+  ppnIncluded: false,
+};
 
 function getTax(): TaxConfig {
   const row = db.select().from(taxConfig).where(eq(taxConfig.id, "default")).get();
@@ -180,11 +208,25 @@ function insertProduct(p: Product): void {
         .run();
       if (v.barcodes.length)
         t.insert(productBarcodes)
-          .values(v.barcodes.map((b) => ({ id: b.id, variantId: v.id, code: b.code, isPrimary: b.isPrimary })))
+          .values(
+            v.barcodes.map((b) => ({
+              id: b.id,
+              variantId: v.id,
+              code: b.code,
+              isPrimary: b.isPrimary,
+            })),
+          )
           .run();
       if (v.wholesalePrices.length)
         t.insert(productWholesaleTiers)
-          .values(v.wholesalePrices.map((w) => ({ id: w.id, variantId: v.id, minQty: w.minQty, hargaJual: w.hargaJual })))
+          .values(
+            v.wholesalePrices.map((w) => ({
+              id: w.id,
+              variantId: v.id,
+              minQty: w.minQty,
+              hargaJual: w.hargaJual,
+            })),
+          )
           .run();
     }
     if (p.uomConversions.length)
@@ -214,7 +256,9 @@ function upsertProducts(list: Product[]): void {
       .map((v) => v.id);
     if (variantIds.length) {
       db.delete(productBarcodes).where(inArray(productBarcodes.variantId, variantIds)).run();
-      db.delete(productWholesaleTiers).where(inArray(productWholesaleTiers.variantId, variantIds)).run();
+      db.delete(productWholesaleTiers)
+        .where(inArray(productWholesaleTiers.variantId, variantIds))
+        .run();
     }
     db.delete(productVariants).where(eq(productVariants.productId, p.id)).run();
     db.delete(productUomConversions).where(eq(productUomConversions.productId, p.id)).run();

@@ -26,7 +26,10 @@ export function HoldScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScreenHeader title="Transaksi Tersimpan" subtitle={`${heldOrders.length} transaksi di-hold`} />
+      <ScreenHeader
+        title="Transaksi Tersimpan"
+        subtitle={`${heldOrders.length} transaksi di-hold`}
+      />
       {heldOrders.length === 0 ? (
         <View className="flex-1 items-center justify-center gap-3 p-8">
           <Ionicons name="pause-circle-outline" size={48} color={Colors.textLight} />
@@ -35,7 +38,13 @@ export function HoldScreen() {
       ) : (
         <ScrollView contentContainerClassName="gap-3 p-4">
           {heldOrders.map((h) => (
-            <HoldCard key={h.id} order={h} onEdit={() => onEdit(h)} onPay={() => onPay(h)} onDelete={() => remove(h.id)} />
+            <HoldCard
+              key={h.id}
+              order={h}
+              onEdit={() => onEdit(h)}
+              onPay={() => onPay(h)}
+              onDelete={() => remove(h.id)}
+            />
           ))}
         </ScrollView>
       )}
@@ -54,7 +63,10 @@ function HoldCard({
   onPay: () => void;
   onDelete: () => void;
 }) {
-  const time = new Date(order.heldAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  const time = new Date(order.heldAt).toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   return (
     <Card className="gap-3 border-l-4 border-warning">
       <View className="flex-row items-center justify-between">
@@ -76,9 +88,16 @@ function HoldCard({
 
       <View className="flex-row flex-wrap gap-2">
         {order.items.map((item) => (
-          <View key={item.lineId} className="flex-row items-center gap-1 rounded-full bg-primary-100 px-2 py-1">
+          <View
+            key={item.lineId}
+            className="flex-row items-center gap-1 rounded-full bg-primary-100 px-2 py-1"
+          >
             {item.image ? (
-              <Image source={{ uri: item.image }} resizeMode="cover" className="h-5 w-5 rounded-full" />
+              <Image
+                source={{ uri: item.image }}
+                resizeMode="cover"
+                className="h-5 w-5 rounded-full"
+              />
             ) : (
               <Ionicons name="cube-outline" size={14} color={Colors.primary} />
             )}
@@ -102,16 +121,33 @@ function HoldCard({
       </View>
 
       <View className="flex-row gap-2">
-        <Pressable className="flex-row items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-soft px-3 py-2.5 active:opacity-80" onPress={onDelete}>
+        <Pressable
+          className="flex-row items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-soft px-3 py-2.5 active:opacity-80"
+          onPress={onDelete}
+        >
           <Ionicons name="trash-outline" size={16} color={Colors.error} />
           <Text className="text-sm font-bold text-danger">Hapus</Text>
         </Pressable>
-        <Pressable className="flex-row items-center justify-center gap-1.5 rounded-lg border border-primary bg-primary-100 px-3 py-2.5 active:opacity-80" onPress={onEdit}>
+        <Pressable
+          className="flex-row items-center justify-center gap-1.5 rounded-lg border border-primary bg-primary-100 px-3 py-2.5 active:opacity-80"
+          onPress={onEdit}
+        >
           <Ionicons name="create-outline" size={16} color={Colors.primary} />
           <Text className="text-sm font-bold text-primary">Edit</Text>
         </Pressable>
         <Pressable className="flex-1 overflow-hidden rounded-lg active:opacity-90" onPress={onPay}>
-          <LinearGradient colors={[Colors.primary, Colors.primaryLight]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 11 }}>
+          <LinearGradient
+            colors={[Colors.primary, Colors.primaryLight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              paddingVertical: 11,
+            }}
+          >
             <Ionicons name="card-outline" size={16} color={Colors.white} />
             <Text className="text-sm font-bold text-white">Bayar</Text>
           </LinearGradient>

@@ -27,8 +27,15 @@ export function OpenShiftScreen() {
   // "Ganti" hanya relevan bila kasir punya >1 outlet untuk dipilih.
   const canChangeOutlet = (user?.outlets.length ?? 0) > 1;
 
+  // Ke layar Pilih Outlet: reset outlet aktif lalu lewati gate index (`/open-shift`
+  // di grup (app) tak menjaga outlet, jadi reset saja tak cukup memicu redirect).
+  const changeOutlet = () => {
+    resetOutlet();
+    router.replace("/");
+  };
+
   // Back mundur satu langkah: multi-outlet → Pilih Outlet; selain itu → Login.
-  const onBack = () => (canChangeOutlet ? resetOutlet() : void logout());
+  const onBack = () => (canChangeOutlet ? changeOutlet() : void logout());
 
   const amount = parseInt(cash.replace(/\D/g, ""), 10) || 0;
 
@@ -64,11 +71,16 @@ export function OpenShiftScreen() {
         >
           <Ionicons name="arrow-back" size={22} color={Colors.white} />
         </Pressable>
-        <View className="mb-3 h-15 w-15 items-center justify-center rounded-full bg-white/20" style={{ width: 60, height: 60 }}>
+        <View
+          className="mb-3 h-15 w-15 items-center justify-center rounded-full bg-white/20"
+          style={{ width: 60, height: 60 }}
+        >
           <Ionicons name="time-outline" size={32} color={Colors.white} />
         </View>
         <Text className="text-2xl font-extrabold text-white">Buka Shift</Text>
-        <Text className="mt-1 text-sm text-white/80">Catat kas awal sebelum melayani transaksi</Text>
+        <Text className="mt-1 text-sm text-white/80">
+          Catat kas awal sebelum melayani transaksi
+        </Text>
       </LinearGradient>
 
       <ScrollView contentContainerClassName="p-4 gap-4">
@@ -81,10 +93,7 @@ export function OpenShiftScreen() {
             <Text className="text-sm font-bold text-foreground">{activeOutlet?.name}</Text>
           </View>
           {canChangeOutlet ? (
-            <Pressable
-              onPress={resetOutlet}
-              className="rounded-full bg-primary-100 px-3 py-1.5"
-            >
+            <Pressable onPress={changeOutlet} className="rounded-full bg-primary-100 px-3 py-1.5">
               <Text className="text-xs font-bold text-primary">Ganti</Text>
             </Pressable>
           ) : null}
@@ -155,7 +164,10 @@ export function OpenShiftScreen() {
         </View>
       </ScrollView>
 
-      <View className="border-t border-border bg-card p-4" style={{ paddingBottom: 16 + insets.bottom }}>
+      <View
+        className="border-t border-border bg-card p-4"
+        style={{ paddingBottom: 16 + insets.bottom }}
+      >
         <GradientButton label="Buka Shift Sekarang" icon="play" onPress={onOpen} />
       </View>
     </View>

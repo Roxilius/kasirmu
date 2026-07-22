@@ -23,11 +23,11 @@ import type { ActiveKasir } from "@/features/owner/kasir/types";
 import type { LiveTransaction } from "@/features/owner/transaksi/types";
 import type { StockAlertItem } from "@/features/owner/stok/types";
 import { getTransactions } from "@/features/owner/transaksi/api/service";
-import { getKasirs }       from "@/features/owner/kasir/api/kasir-service";
-import { getShifts }       from "@/features/owner/kasir/api/shift-service";
-import { getOutlets }      from "@/features/owner/outlet/api/service";
+import { getKasirs } from "@/features/owner/kasir/api/kasir-service";
+import { getShifts } from "@/features/owner/kasir/api/shift-service";
+import { getOutlets } from "@/features/owner/outlet/api/service";
 import { getStockEntries } from "@/features/owner/stok/api/service";
-import { getProducts }     from "@/features/owner/produk/api/service";
+import { getProducts } from "@/features/owner/produk/api/service";
 import {
   OMZET_HARIAN,
   OMZET_MINGGUAN,
@@ -36,9 +36,13 @@ import {
 import type { LaporanData, LaporanFilter } from "@/features/owner/laporan/types";
 
 // ── Date helpers (always computed from the real current date) ────
-function isoDate(d: Date) { return d.toISOString().slice(0, 10); }
+function isoDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
 
-function today()     { return isoDate(new Date()); }
+function today() {
+  return isoDate(new Date());
+}
 function yesterday() {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() - 1);
@@ -50,8 +54,12 @@ function nDaysAgo(n: number) {
   return isoDate(d);
 }
 
-function dateOf(iso: string) { return iso.slice(0, 10); }
-function hourOf(iso: string) { return iso.slice(11, 13); }
+function dateOf(iso: string) {
+  return iso.slice(0, 10);
+}
+function hourOf(iso: string) {
+  return iso.slice(11, 13);
+}
 
 /**
  * Resolve a filter into an inclusive [start, end] date window (YYYY-MM-DD).
@@ -63,8 +71,8 @@ function resolveWindow(filter: LaporanFilter): { start: string; end: string; day
   if (filter.from || filter.to) {
     return {
       start: filter.from ?? "0000-01-01",
-      end:   filter.to   ?? today(),
-      days:  null,
+      end: filter.to ?? today(),
+      days: null,
     };
   }
   const days = filter.periodDays && filter.periodDays > 0 ? filter.periodDays : 30;
@@ -88,9 +96,9 @@ export async function deriveDashboardSummary(): Promise<OwnerDashboardSummary> {
   const Y = yesterday();
   const completed = allTxns.filter((t) => t.status !== "cancelled");
 
-  const todayTxns     = completed.filter((t) => dateOf(t.createdAt) === T);
+  const todayTxns = completed.filter((t) => dateOf(t.createdAt) === T);
   const yesterdayTxns = completed.filter((t) => dateOf(t.createdAt) === Y);
-  const omzetToday     = todayTxns.reduce((s, t) => s + t.total, 0);
+  const omzetToday = todayTxns.reduce((s, t) => s + t.total, 0);
   const omzetYesterday = yesterdayTxns.reduce((s, t) => s + t.total, 0);
 
   // Hourly omzet — today's transactions binned by hour (07:00–18:00)
@@ -108,15 +116,23 @@ export async function deriveDashboardSummary(): Promise<OwnerDashboardSummary> {
   const sevenDaysAgo = nDaysAgo(7);
   const last7 = completed.filter((t) => dateOf(t.createdAt) >= sevenDaysAgo);
 
-  const prodMap = new Map<string, { name: string; qty: number; revenue: number; prevRevenue: number }>();
+  const prodMap = new Map<
+    string,
+    { name: string; qty: number; revenue: number; prevRevenue: number }
+  >();
   for (const txn of last7) {
     const isYest = dateOf(txn.createdAt) === Y;
     for (const item of txn.items) {
-      const cur = prodMap.get(item.productId) ?? { name: item.productName, qty: 0, revenue: 0, prevRevenue: 0 };
+      const cur = prodMap.get(item.productId) ?? {
+        name: item.productName,
+        qty: 0,
+        revenue: 0,
+        prevRevenue: 0,
+      };
       prodMap.set(item.productId, {
         name: item.productName,
-        qty:         cur.qty         + (isYest ? 0 : item.qty),
-        revenue:     cur.revenue     + (isYest ? 0 : item.subtotal),
+        qty: cur.qty + (isYest ? 0 : item.qty),
+        revenue: cur.revenue + (isYest ? 0 : item.subtotal),
         prevRevenue: cur.prevRevenue + (isYest ? item.subtotal : 0),
       });
     }
@@ -129,9 +145,8 @@ export async function deriveDashboardSummary(): Promise<OwnerDashboardSummary> {
       name: p.name,
       qty: p.qty,
       revenue: p.revenue,
-      change: p.prevRevenue > 0
-        ? Math.round(((p.revenue - p.prevRevenue) / p.prevRevenue) * 100)
-        : 0,
+      change:
+        p.prevRevenue > 0 ? Math.round(((p.revenue - p.prevRevenue) / p.prevRevenue) * 100) : 0,
     }));
 
   // Active kasirs — from today's active shifts
@@ -216,7 +231,9 @@ export async function deriveSalesTrend(): Promise<OwnerSalesTrend> {
     });
   }
   const daily: WeeklyOmzetPoint[] = [...dayMap.entries()].map(([day, v]) => ({
-    day, omzet: v.omzet, txn: v.txn,
+    day,
+    omzet: v.omzet,
+    txn: v.txn,
   }));
 
   // Top products — last 7 days
@@ -225,7 +242,11 @@ export async function deriveSalesTrend(): Promise<OwnerSalesTrend> {
   for (const txn of completed.filter((t) => dateOf(t.createdAt) >= sevenDaysAgo)) {
     for (const item of txn.items) {
       const cur = prodMap.get(item.productId) ?? { name: item.productName, qty: 0, revenue: 0 };
-      prodMap.set(item.productId, { name: item.productName, qty: cur.qty + item.qty, revenue: cur.revenue + item.subtotal });
+      prodMap.set(item.productId, {
+        name: item.productName,
+        qty: cur.qty + item.qty,
+        revenue: cur.revenue + item.subtotal,
+      });
     }
   }
   const topProducts: TopProduct[] = [...prodMap.values()]
@@ -310,7 +331,9 @@ export async function deriveLaporan(filter: LaporanFilter = {}): Promise<Laporan
 
   // Build productId → { sku, category } lookup from live product store.
   // SKU kini di varian → pakai SKU varian pertama sebagai representatif (laporan grup per-produk).
-  const productMeta = new Map(products.map((p) => [p.id, { sku: p.variants[0]?.sku ?? "N/A", category: p.categoryName }]));
+  const productMeta = new Map(
+    products.map((p) => [p.id, { sku: p.variants[0]?.sku ?? "N/A", category: p.categoryName }]),
+  );
 
   // ── Daily: pick the slice of the mock history matching the period, then
   // overlay real per-date data for any dates inside it. For periodDays we take
@@ -323,9 +346,10 @@ export async function deriveLaporan(filter: LaporanFilter = {}): Promise<Laporan
     const cur = realByDate.get(d);
     realByDate.set(d, { omzet: (cur?.omzet ?? 0) + t.total, txn: (cur?.txn ?? 0) + 1 });
   }
-  const harianBase = days === null
-    ? OMZET_HARIAN.filter((p) => p.date >= start && p.date <= end)
-    : OMZET_HARIAN.slice(Math.max(0, OMZET_HARIAN.length - days));
+  const harianBase =
+    days === null
+      ? OMZET_HARIAN.filter((p) => p.date >= start && p.date <= end)
+      : OMZET_HARIAN.slice(Math.max(0, OMZET_HARIAN.length - days));
   const omzetHarian = harianBase.map((point) => {
     const real = realByDate.get(point.date);
     return real ? { ...point, omzet: real.omzet, txn: real.txn } : point;
@@ -345,22 +369,32 @@ export async function deriveLaporan(filter: LaporanFilter = {}): Promise<Laporan
     return isoDate(d);
   })();
   const currentWeekTxns = completed.filter(
-    (t) => dateOf(t.createdAt) >= currentWeekMonday && dateOf(t.createdAt) <= currentWeekSunday
+    (t) => dateOf(t.createdAt) >= currentWeekMonday && dateOf(t.createdAt) <= currentWeekSunday,
   );
   // Override the last entry in the weekly mock (most recent week)
   const omzetMingguan = OMZET_MINGGUAN.map((point, idx, arr) =>
     idx === arr.length - 1
-      ? { ...point, omzet: currentWeekTxns.reduce((s, t) => s + t.total, 0), txn: currentWeekTxns.length }
-      : point
+      ? {
+          ...point,
+          omzet: currentWeekTxns.reduce((s, t) => s + t.total, 0),
+          txn: currentWeekTxns.length,
+        }
+      : point,
   );
 
   // ── Monthly: override the last entry with the current calendar month ──
   const currentMonthPrefix = today().slice(0, 7); // "YYYY-MM"
-  const currentMonthTxns = completed.filter((t) => dateOf(t.createdAt).startsWith(currentMonthPrefix));
+  const currentMonthTxns = completed.filter((t) =>
+    dateOf(t.createdAt).startsWith(currentMonthPrefix),
+  );
   const omzetBulanan = OMZET_BULANAN.map((point, idx, arr) =>
     idx === arr.length - 1
-      ? { ...point, omzet: currentMonthTxns.reduce((s, t) => s + t.total, 0), txn: currentMonthTxns.length }
-      : point
+      ? {
+          ...point,
+          omzet: currentMonthTxns.reduce((s, t) => s + t.total, 0),
+          txn: currentMonthTxns.length,
+        }
+      : point,
   );
 
   // ── Top products: aggregate by productId from completed transactions in window ──

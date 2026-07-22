@@ -24,6 +24,8 @@ export const transactionItemInputSchema = z.object({
  */
 export const createTransactionRequestSchema = z.object({
   clientTxnId: z.string(),
+  // Kode dokumen device-authoritative (mis. "TRX-01-20260524-001"); BE simpan apa adanya (tak renumber).
+  code: z.string(),
   outletId: z.string(),
   shiftId: z.string(),
   memberId: z.string().optional(),
@@ -35,11 +37,6 @@ export const createTransactionRequestSchema = z.object({
   tax: z.number().int().nonnegative(),
   total: z.number().int().nonnegative(),
   cashReceived: z.number().int().nonnegative().optional(),
-  // Referensi pembayaran Midtrans (snapshot) bila metode pakai UI custom Midtrans (mode "midtrans").
-  // `midtransStatus` = string snapshot transaction_status gateway (hindari import siklik enum).
-  midtransOrderId: z.string().optional(),
-  midtransTransactionId: z.string().optional(),
-  midtransStatus: z.string().optional(),
 });
 
 export type CreateTransactionRequest = z.infer<typeof createTransactionRequestSchema>;

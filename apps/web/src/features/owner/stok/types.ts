@@ -22,8 +22,6 @@ export interface StockOutItem {
   reason: StockOutReason;
 }
 
-
-
 export interface StockAlertItem {
   id: string;
   product: string;

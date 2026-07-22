@@ -9,7 +9,11 @@ import type { DebtorSummary } from "@/features/owner/debtor/types";
 import type { PageResponse } from "@/shared/api/response";
 import { DebtorDetailModal } from "./debtor-detail-modal";
 
-const IDR = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
+const IDR = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  minimumFractionDigits: 0,
+});
 
 function formatRelative(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -42,7 +46,9 @@ export function DebtorList({ data, stats, onPayment }: Props) {
   const goPage = (p1: number) => {
     const next = new URLSearchParams(params.toString());
     next.set("page", String(p1 - 1));
-    startTransition(() => { router.push(`${pathname}?${next}`); });
+    startTransition(() => {
+      router.push(`${pathname}?${next}`);
+    });
   };
 
   async function handlePayment(memberId: string, amount: number, note?: string) {
@@ -59,7 +65,9 @@ export function DebtorList({ data, stats, onPayment }: Props) {
             <CreditCard size={14} />
             <span className="text-[11px] uppercase tracking-wide font-medium">Total Piutang</span>
           </div>
-          <div className="text-[20px] font-bold text-orange-600">{IDR.format(stats.totalPiutang)}</div>
+          <div className="text-[20px] font-bold text-orange-600">
+            {IDR.format(stats.totalPiutang)}
+          </div>
           <div className="text-[11px] text-gray-400 mt-0.5">dari {stats.count} debtor aktif</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
@@ -116,7 +124,12 @@ export function DebtorList({ data, stats, onPayment }: Props) {
             ))}
           </tbody>
         </table>
-        <Pagination total={meta.totalElements} page={meta.page + 1} pageSize={meta.size} onChange={goPage} />
+        <Pagination
+          total={meta.totalElements}
+          page={meta.page + 1}
+          pageSize={meta.size}
+          onChange={goPage}
+        />
       </div>
 
       {selected && (

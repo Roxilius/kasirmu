@@ -35,7 +35,14 @@ export function MembersScreen() {
   };
   const openEdit = (m: MemberRow) => {
     setEditing(m);
-    setForm({ name: m.name, phone: m.phone, email: m.email, address: m.address, memberTypeId: m.memberTypeId, status: m.status });
+    setForm({
+      name: m.name,
+      phone: m.phone,
+      email: m.email,
+      address: m.address,
+      memberTypeId: m.memberTypeId,
+      status: m.status,
+    });
   };
 
   const save = () => {
@@ -64,7 +71,10 @@ export function MembersScreen() {
     <View className="flex-1 bg-background">
       <ScreenHeader title="Kelola Member" subtitle={`${list.length} member`} />
 
-      <View className="mx-4 my-3 h-12 flex-row items-center gap-2 rounded-xl bg-card px-3" style={Shadow.sm}>
+      <View
+        className="mx-4 my-3 h-12 flex-row items-center gap-2 rounded-xl bg-card px-3"
+        style={Shadow.sm}
+      >
         <Ionicons name="search-outline" size={18} color={Colors.textLight} />
         <TextInput
           className="flex-1 text-sm text-foreground"
@@ -93,10 +103,14 @@ export function MembersScreen() {
         renderItem={({ item }) => (
           <View style={Shadow.sm} className="flex-row items-center gap-3 rounded-2xl bg-card p-3">
             <View className="h-12 w-12 items-center justify-center rounded-full bg-primary">
-              <Text className="text-lg font-extrabold text-white">{item.name[0]?.toUpperCase()}</Text>
+              <Text className="text-lg font-extrabold text-white">
+                {item.name[0]?.toUpperCase()}
+              </Text>
             </View>
             <View className="flex-1">
-              <Text className="font-bold text-foreground" numberOfLines={1}>{item.name}</Text>
+              <Text className="font-bold text-foreground" numberOfLines={1}>
+                {item.name}
+              </Text>
               <Text variant="muted" numberOfLines={1}>
                 {item.phone} · {item.memberTypeName}
               </Text>
@@ -108,16 +122,26 @@ export function MembersScreen() {
                 )}
                 {item.totalDebt > 0 && (
                   <View className="rounded-md bg-danger-soft px-2 py-0.5">
-                    <Text className="text-[11px] font-bold text-danger">Utang {formatCurrency(item.totalDebt)}</Text>
+                    <Text className="text-[11px] font-bold text-danger">
+                      Utang {formatCurrency(item.totalDebt)}
+                    </Text>
                   </View>
                 )}
               </View>
             </View>
             <View className="flex-row items-center gap-2">
-              <Pressable onPress={() => openEdit(item)} hitSlop={6} className="h-10 w-10 items-center justify-center rounded-xl bg-primary-100">
+              <Pressable
+                onPress={() => openEdit(item)}
+                hitSlop={6}
+                className="h-10 w-10 items-center justify-center rounded-xl bg-primary-100"
+              >
                 <Ionicons name="create-outline" size={18} color={Colors.primary} />
               </Pressable>
-              <Pressable onPress={() => onDelete(item)} hitSlop={6} className="h-10 w-10 items-center justify-center rounded-xl bg-danger-soft">
+              <Pressable
+                onPress={() => onDelete(item)}
+                hitSlop={6}
+                className="h-10 w-10 items-center justify-center rounded-xl bg-danger-soft"
+              >
                 <Ionicons name="trash-outline" size={18} color={Colors.error} />
               </Pressable>
             </View>
@@ -125,29 +149,75 @@ export function MembersScreen() {
         )}
       />
 
-      <Pressable onPress={openAdd} style={Shadow.md} className="absolute bottom-6 right-6 h-14 w-14 items-center justify-center rounded-full bg-secondary">
+      <Pressable
+        onPress={openAdd}
+        style={Shadow.md}
+        className="absolute bottom-6 right-6 h-14 w-14 items-center justify-center rounded-full bg-secondary"
+      >
         <Ionicons name="add" size={28} color={Colors.white} />
       </Pressable>
 
-      <Modal visible={!!form} transparent animationType="slide" onRequestClose={() => setForm(null)}>
+      <Modal
+        visible={!!form}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setForm(null)}
+      >
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setForm(null)}>
-          <Pressable className="gap-3 rounded-t-2xl bg-card p-4" onPress={(e) => e.stopPropagation()}>
+          <Pressable
+            className="gap-3 rounded-t-2xl bg-card p-4"
+            onPress={(e) => e.stopPropagation()}
+          >
             <Text variant="title">{editing ? "Edit Member" : "Tambah Member"}</Text>
             {form ? (
-              <ScrollView className="max-h-[60vh]" contentContainerClassName="gap-3" keyboardShouldPersistTaps="handled">
-                <Input label="Nama *" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
-                <Input label="Telepon *" keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} />
-                <Input label="Email" autoCapitalize="none" keyboardType="email-address" value={form.email} onChangeText={(email) => setForm({ ...form, email })} />
-                <Input label="Alamat" value={form.address} onChangeText={(address) => setForm({ ...form, address })} />
+              <ScrollView
+                className="max-h-[60vh]"
+                contentContainerClassName="gap-3"
+                keyboardShouldPersistTaps="handled"
+              >
+                <Input
+                  label="Nama *"
+                  value={form.name}
+                  onChangeText={(name) => setForm({ ...form, name })}
+                />
+                <Input
+                  label="Telepon *"
+                  keyboardType="phone-pad"
+                  value={form.phone}
+                  onChangeText={(phone) => setForm({ ...form, phone })}
+                />
+                <Input
+                  label="Email"
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  value={form.email}
+                  onChangeText={(email) => setForm({ ...form, email })}
+                />
+                <Input
+                  label="Alamat"
+                  value={form.address}
+                  onChangeText={(address) => setForm({ ...form, address })}
+                />
                 <Text variant="label">Tipe Member *</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {memberTypes.map((t) => (
-                    <Pressable key={t.id} onPress={() => setForm({ ...form, memberTypeId: t.id })} className={`rounded-lg border px-3 py-2 ${form.memberTypeId === t.id ? "border-primary bg-primary-100" : "border-border"}`}>
-                      <Text>{t.name}{t.canCredit ? " (kredit)" : ""}</Text>
+                    <Pressable
+                      key={t.id}
+                      onPress={() => setForm({ ...form, memberTypeId: t.id })}
+                      className={`rounded-lg border px-3 py-2 ${form.memberTypeId === t.id ? "border-primary bg-primary-100" : "border-border"}`}
+                    >
+                      <Text>
+                        {t.name}
+                        {t.canCredit ? " (kredit)" : ""}
+                      </Text>
                     </Pressable>
                   ))}
                 </View>
-                <GradientButton label="Simpan" colors={[Colors.primary, Colors.primaryLight]} onPress={save} />
+                <GradientButton
+                  label="Simpan"
+                  colors={[Colors.primary, Colors.primaryLight]}
+                  onPress={save}
+                />
               </ScrollView>
             ) : null}
           </Pressable>

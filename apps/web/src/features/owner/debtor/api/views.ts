@@ -16,7 +16,15 @@ export interface DebtorScreenView {
 
 const EMPTY_PAGE: PageResponse<DebtorSummary> = {
   content: [],
-  metadata: { page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 const EMPTY_STATS: DebtorStats = { totalPiutang: 0, count: 0 };
 

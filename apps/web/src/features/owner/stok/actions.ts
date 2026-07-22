@@ -7,17 +7,21 @@ import { serverApiSend } from "@/server/server-client";
 
 const SCREEN_PATH = "/owner/produk";
 
-export async function stockInAction(
-  payload: { outletId: string; items: StockInItem[]; note?: string },
-): Promise<void> {
+export async function stockInAction(payload: {
+  outletId: string;
+  items: StockInItem[];
+  note?: string;
+}): Promise<void> {
   const resp = await serverApiSend("/api/stock/in", "POST", payload);
   if (!resp.success) throw new Error(resp.message);
   revalidatePath(SCREEN_PATH);
 }
 
-export async function stockOutAction(
-  payload: { outletId: string; items: StockOutItem[]; note?: string },
-): Promise<void> {
+export async function stockOutAction(payload: {
+  outletId: string;
+  items: StockOutItem[];
+  note?: string;
+}): Promise<void> {
   const resp = await serverApiSend("/api/stock/out", "POST", payload);
   if (!resp.success) throw new Error(resp.message);
   revalidatePath(SCREEN_PATH);

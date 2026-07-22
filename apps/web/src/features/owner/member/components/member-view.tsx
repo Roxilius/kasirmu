@@ -18,8 +18,8 @@ import { TabMemberTypes } from "./tab-member-types";
 import { TabMembers } from "./tab-members";
 
 const TABS = [
-  { id: "types",   label: "Tipe Member",    icon: Layers    },
-  { id: "members", label: "Daftar Member",  icon: UserRound },
+  { id: "types", label: "Tipe Member", icon: Layers },
+  { id: "members", label: "Daftar Member", icon: UserRound },
 ] as const;
 
 export function MemberView({ initialData }: { initialData: MemberScreenView }) {
@@ -30,25 +30,52 @@ export function MemberView({ initialData }: { initialData: MemberScreenView }) {
   const active = filter.tab;
 
   const switchTab = (id: "members" | "types") => {
-    startTransition(() => { router.push(id === "members" ? pathname : `${pathname}?tab=types`); });
+    startTransition(() => {
+      router.push(id === "members" ? pathname : `${pathname}?tab=types`);
+    });
   };
 
   const refresh = () => router.refresh();
 
   // Wrapper: action mengembalikan {ok,error}; throw client-side agar form menampilkan pesan.
-  const onCreateType = async (v: MemberTypeFormValues) => { const r = await createMemberTypeAction(v); if (!r.ok) throw new Error(r.error); refresh(); };
-  const onUpdateType = async (id: string, v: MemberTypeFormValues) => { const r = await updateMemberTypeAction(id, v); if (!r.ok) throw new Error(r.error); refresh(); };
-  const onDeleteType = async (id: string) => { const r = await deleteMemberTypeAction(id); if (!r.ok) throw new Error(r.error); refresh(); };
-  const onCreateMember = async (v: MemberFormValues) => { const r = await createMemberAction(v); if (!r.ok) throw new Error(r.error); refresh(); };
-  const onUpdateMember = async (id: string, v: MemberFormValues) => { const r = await updateMemberAction(id, v); if (!r.ok) throw new Error(r.error); refresh(); };
-  const onDeleteMember = async (id: string) => { const r = await deleteMemberAction(id); if (!r.ok) throw new Error(r.error); refresh(); };
+  const onCreateType = async (v: MemberTypeFormValues) => {
+    const r = await createMemberTypeAction(v);
+    if (!r.ok) throw new Error(r.error);
+    refresh();
+  };
+  const onUpdateType = async (id: string, v: MemberTypeFormValues) => {
+    const r = await updateMemberTypeAction(id, v);
+    if (!r.ok) throw new Error(r.error);
+    refresh();
+  };
+  const onDeleteType = async (id: string) => {
+    const r = await deleteMemberTypeAction(id);
+    if (!r.ok) throw new Error(r.error);
+    refresh();
+  };
+  const onCreateMember = async (v: MemberFormValues) => {
+    const r = await createMemberAction(v);
+    if (!r.ok) throw new Error(r.error);
+    refresh();
+  };
+  const onUpdateMember = async (id: string, v: MemberFormValues) => {
+    const r = await updateMemberAction(id, v);
+    if (!r.ok) throw new Error(r.error);
+    refresh();
+  };
+  const onDeleteMember = async (id: string) => {
+    const r = await deleteMemberAction(id);
+    if (!r.ok) throw new Error(r.error);
+    refresh();
+  };
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-5">
         <h1 className="text-[20px] font-semibold text-gray-900">Member</h1>
         <p className="text-[13px] text-gray-500 mt-0.5">
-          Kelola tipe member dan daftar pelanggan. Member dengan tipe kredit dapat berbelanja dengan utang.
+          Kelola tipe member dan daftar pelanggan. Member dengan tipe kredit dapat berbelanja dengan
+          utang.
         </p>
       </div>
 
@@ -61,7 +88,12 @@ export function MemberView({ initialData }: { initialData: MemberScreenView }) {
             className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition whitespace-nowrap"
             style={
               active === id
-                ? { borderColor: COLORS.brand, color: BRAND_DARK, background: BRAND_LIGHT, borderRadius: "6px 6px 0 0" }
+                ? {
+                    borderColor: COLORS.brand,
+                    color: BRAND_DARK,
+                    background: BRAND_LIGHT,
+                    borderRadius: "6px 6px 0 0",
+                  }
                 : { borderColor: "transparent", color: COLORS.gray500 }
             }
           >

@@ -101,115 +101,123 @@ export function SubscriptionListTable({ subscriptions, meta, filter }: Subscript
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full min-w-240">
-          <thead>
-            <tr className="border-b border-gray-200" style={{ background: COLORS.gray25 }}>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Sub ID
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Owner
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Paket
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Cycle
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Next Billing
-              </th>
-              <th className="text-right text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                MRR
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Auto-Renew
-              </th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {subscriptions.map((s) => (
-              <tr
-                key={s.id}
-                className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer last:border-b-0"
-              >
-                <td className="px-4 py-3 font-mono text-[11.5px] text-gray-600">
-                  <Link href={`/admin/subscriptions/${s.id}`} className="block">
-                    {s.subNo}
-                  </Link>
-                </td>
-                <td className="px-4 py-3">
-                  <Link href={`/admin/subscriptions/${s.id}`} className="flex items-center gap-2.5">
-                    <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0"
-                      style={{ background: BRAND_LIGHT, color: BRAND_DARK }}
-                    >
-                      {s.ownerAvatar}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-gray-900 truncate">{s.ownerName}</div>
-                      <div className="text-[11px] text-gray-500 truncate">{s.business}</div>
-                    </div>
-                  </Link>
-                </td>
-                <td className="px-4 py-3">
-                  <PaketBadge paket={s.paket} />
-                </td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={s.status} />
-                </td>
-                <td className="px-4 py-3 text-[12px] text-gray-600 capitalize">
-                  {s.cycle}
-                  {s.yearlyDiscount && (
-                    <span
-                      className="ml-1 text-[10px] px-1.5 py-0.5 rounded font-medium"
-                      style={{ background: BRAND_LIGHT, color: BRAND_DARK }}
-                    >
-                      -20%
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-[12px] text-gray-700">
-                  {s.nextBilling}
-                  {s.status === "past_due" && (
-                    <div className="text-[10px]" style={{ color: ERR }}>
-                      Overdue 13 hari
-                    </div>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-right text-[12.5px] text-gray-900 font-mono">
-                  {s.mrr ? fmtRp(s.mrr) : "—"}
-                </td>
-                <td className="px-4 py-3">
-                  {s.autoRenew ? (
-                    <span className="inline-flex items-center gap-1 text-[11px]" style={{ color: BRAND_DARK }}>
-                      <RefreshCw size={10} />
-                      On
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
-                      <Pause size={10} />
-                      Off
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <button
-                    type="button"
-                    onClick={(e) => e.stopPropagation()}
-                    className="p-1 rounded hover:bg-gray-100"
-                  >
-                    <MoreVertical size={14} className="text-gray-400" />
-                  </button>
-                </td>
+          <table className="w-full min-w-240">
+            <thead>
+              <tr className="border-b border-gray-200" style={{ background: COLORS.gray25 }}>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Sub ID
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Owner
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Paket
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Cycle
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Next Billing
+                </th>
+                <th className="text-right text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  MRR
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Auto-Renew
+                </th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {subscriptions.map((s) => (
+                <tr
+                  key={s.id}
+                  className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer last:border-b-0"
+                >
+                  <td className="px-4 py-3 font-mono text-[11.5px] text-gray-600">
+                    <Link href={`/admin/subscriptions/${s.id}`} className="block">
+                      {s.subNo}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/admin/subscriptions/${s.id}`}
+                      className="flex items-center gap-2.5"
+                    >
+                      <div
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0"
+                        style={{ background: BRAND_LIGHT, color: BRAND_DARK }}
+                      >
+                        {s.ownerAvatar}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-medium text-gray-900 truncate">
+                          {s.ownerName}
+                        </div>
+                        <div className="text-[11px] text-gray-500 truncate">{s.business}</div>
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <PaketBadge paket={s.paket} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={s.status} />
+                  </td>
+                  <td className="px-4 py-3 text-[12px] text-gray-600 capitalize">
+                    {s.cycle}
+                    {s.yearlyDiscount && (
+                      <span
+                        className="ml-1 text-[10px] px-1.5 py-0.5 rounded font-medium"
+                        style={{ background: BRAND_LIGHT, color: BRAND_DARK }}
+                      >
+                        -20%
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-[12px] text-gray-700">
+                    {s.nextBilling}
+                    {s.status === "past_due" && (
+                      <div className="text-[10px]" style={{ color: ERR }}>
+                        Overdue 13 hari
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-right text-[12.5px] text-gray-900 font-mono">
+                    {s.mrr ? fmtRp(s.mrr) : "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    {s.autoRenew ? (
+                      <span
+                        className="inline-flex items-center gap-1 text-[11px]"
+                        style={{ color: BRAND_DARK }}
+                      >
+                        <RefreshCw size={10} />
+                        On
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
+                        <Pause size={10} />
+                        Off
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={(e) => e.stopPropagation()}
+                      className="p-1 rounded hover:bg-gray-100"
+                    >
+                      <MoreVertical size={14} className="text-gray-400" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         {isPending && (
           <div className="flex items-center justify-center py-3 gap-2 text-[12px] text-gray-400 border-t border-gray-100">

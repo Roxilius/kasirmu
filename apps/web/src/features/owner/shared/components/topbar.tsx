@@ -101,7 +101,9 @@ export function OwnerTopBar() {
             );
           })}
         </div>
-        <div className="sm:hidden text-[13px] font-medium text-gray-900 truncate">{mobileCrumb}</div>
+        <div className="sm:hidden text-[13px] font-medium text-gray-900 truncate">
+          {mobileCrumb}
+        </div>
       </div>
 
       <div className="hidden md:block relative">

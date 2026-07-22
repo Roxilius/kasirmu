@@ -29,16 +29,24 @@ export interface UsersListView {
 const EMPTY_STATS: OwnerStats = { total: 0, active: 0, trial: 0, suspendedOrPastDue: 0 };
 const EMPTY_PAGE: PageResponse<Owner> = {
   content: [],
-  metadata: { page: 0, size: 15, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 15,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 
 function buildOwnersQs(filter: UsersListFilter): string {
   const qs = new URLSearchParams();
   qs.set("page", String(filter.page));
   qs.set("size", String(filter.size));
-  if (filter.paket)  qs.set("paket", filter.paket);
+  if (filter.paket) qs.set("paket", filter.paket);
   if (filter.status) qs.set("status", filter.status);
-  if (filter.q)      qs.set("q", filter.q);
+  if (filter.q) qs.set("q", filter.q);
   return qs.toString();
 }
 

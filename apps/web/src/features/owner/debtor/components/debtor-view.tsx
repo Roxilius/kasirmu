@@ -19,7 +19,8 @@ export function DebtorView({ initialData }: { initialData: DebtorScreenView }) {
       <div className="mb-6">
         <h1 className="text-[20px] font-semibold text-gray-900">Piutang / Debtor</h1>
         <p className="text-[13px] text-gray-500 mt-0.5">
-          Daftar member yang memiliki piutang aktif. Klik baris untuk melihat detail dan mencatat pembayaran.
+          Daftar member yang memiliki piutang aktif. Klik baris untuk melihat detail dan mencatat
+          pembayaran.
         </p>
       </div>
 

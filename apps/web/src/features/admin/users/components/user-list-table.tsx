@@ -109,87 +109,91 @@ export function UserListTable({
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full min-w-205">
-          <thead>
-            <tr className="border-b border-gray-200" style={{ background: COLORS.gray25 }}>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Owner
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Bisnis
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Paket
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="text-right text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Toko
-              </th>
-              <th className="text-right text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                MRR
-              </th>
-              <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                Bergabung
-              </th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {owners.map((o) => (
-              <tr
-                key={o.id}
-                className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer last:border-b-0"
-              >
-                <td className="px-4 py-3">
-                  <Link href={`/admin/users/${o.id}`} className="flex items-center gap-2.5">
-                    <div
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0"
-                      style={{ background: BRAND_LIGHT, color: BRAND_DARK }}
-                    >
-                      {o.avatar}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-gray-900 truncate">{o.name}</div>
-                      <div className="text-[11px] text-gray-500 truncate">{o.email}</div>
-                    </div>
-                  </Link>
-                </td>
-                <td className="px-4 py-3">
-                  <Link href={`/admin/users/${o.id}`} className="block">
-                    <div className="text-[12.5px] text-gray-700">{o.business}</div>
-                    <div className="text-[11px] text-gray-400">
-                      {BUSINESS_TYPE_LABELS[o.biz_type]} · {o.city}
-                    </div>
-                  </Link>
-                </td>
-                <td className="px-4 py-3">
-                  <PaketBadge paket={o.paket} />
-                </td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={o.status} />
-                </td>
-                <td className="px-4 py-3 text-right text-[13px] text-gray-700 font-mono">{o.tokos}</td>
-                <td className="px-4 py-3 text-right text-[12.5px] text-gray-700 font-mono">
-                  {o.mrr ? fmtRp(o.mrr) : "—"}
-                </td>
-                <td className="px-4 py-3 text-[12px] text-gray-500">{o.joined}</td>
-                <td className="px-4 py-3 text-right">
-                  <RowActions
-                    owner={o}
-                    open={openId === o.id}
-                    onToggle={() => setOpenId((cur) => (cur === o.id ? null : o.id))}
-                    onClose={() => setOpenId(null)}
-                    onSuspend={onSuspend}
-                    onReactivate={onReactivate}
-                    onResetPassword={onResetPassword}
-                  />
-                </td>
+          <table className="w-full min-w-205">
+            <thead>
+              <tr className="border-b border-gray-200" style={{ background: COLORS.gray25 }}>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Owner
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Bisnis
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Paket
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="text-right text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Toko
+                </th>
+                <th className="text-right text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  MRR
+                </th>
+                <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                  Bergabung
+                </th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {owners.map((o) => (
+                <tr
+                  key={o.id}
+                  className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer last:border-b-0"
+                >
+                  <td className="px-4 py-3">
+                    <Link href={`/admin/users/${o.id}`} className="flex items-center gap-2.5">
+                      <div
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0"
+                        style={{ background: BRAND_LIGHT, color: BRAND_DARK }}
+                      >
+                        {o.avatar}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-medium text-gray-900 truncate">
+                          {o.name}
+                        </div>
+                        <div className="text-[11px] text-gray-500 truncate">{o.email}</div>
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link href={`/admin/users/${o.id}`} className="block">
+                      <div className="text-[12.5px] text-gray-700">{o.business}</div>
+                      <div className="text-[11px] text-gray-400">
+                        {BUSINESS_TYPE_LABELS[o.biz_type]} · {o.city}
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <PaketBadge paket={o.paket} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={o.status} />
+                  </td>
+                  <td className="px-4 py-3 text-right text-[13px] text-gray-700 font-mono">
+                    {o.tokos}
+                  </td>
+                  <td className="px-4 py-3 text-right text-[12.5px] text-gray-700 font-mono">
+                    {o.mrr ? fmtRp(o.mrr) : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-[12px] text-gray-500">{o.joined}</td>
+                  <td className="px-4 py-3 text-right">
+                    <RowActions
+                      owner={o}
+                      open={openId === o.id}
+                      onToggle={() => setOpenId((cur) => (cur === o.id ? null : o.id))}
+                      onClose={() => setOpenId(null)}
+                      onSuspend={onSuspend}
+                      onReactivate={onReactivate}
+                      onResetPassword={onResetPassword}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         {isPending && (
           <div className="flex items-center justify-center py-3 gap-2 text-[12px] text-gray-400 border-t border-gray-100">

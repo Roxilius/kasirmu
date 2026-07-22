@@ -10,7 +10,7 @@ export type ProductStatus = "active" | "inactive";
 export type AccountStatus = "active" | "inactive";
 export type MemberStatus = "active" | "inactive";
 
-export type PaymentMethodKey = "tunai" | "qris" | "kartu" | "transfer";
+export type PaymentMethodKey = "tunai" | "qris" | "transfer";
 
 /** Status tenant/owner di DB master (mirror CHECK owners.status). */
 export type OwnerStatus = "active" | "trial" | "suspended" | "past_due";

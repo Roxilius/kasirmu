@@ -37,6 +37,9 @@ export async function forceCloseShift(id: string): Promise<Shift | null> {
     kasAkhir: shifts[idx].kasAwal + shifts[idx].totalOmzet,
     selisih: shifts[idx].totalOmzet,
   };
-  setAll(shifts, shifts.map((s) => (s.id === id ? updated : s)));
+  setAll(
+    shifts,
+    shifts.map((s) => (s.id === id ? updated : s)),
+  );
   return updated;
 }

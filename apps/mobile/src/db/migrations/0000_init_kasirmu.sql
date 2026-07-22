@@ -5,6 +5,7 @@ CREATE TABLE `app_settings` (
 --> statement-breakpoint
 CREATE TABLE `shift` (
 	`id` text PRIMARY KEY NOT NULL,
+	`code` text NOT NULL,
 	`outlet_id` text NOT NULL,
 	`opened_at` text NOT NULL,
 	`kas_awal` integer NOT NULL
@@ -22,78 +23,9 @@ CREATE TABLE `outbox` (
 	`updated_at` text NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE `sync_meta` (
-	`collection` text PRIMARY KEY NOT NULL,
-	`cursor` text,
-	`updated_at` text
-);
---> statement-breakpoint
-CREATE TABLE `cart_draft` (
-	`id` text PRIMARY KEY NOT NULL,
-	`state` text
-);
---> statement-breakpoint
 CREATE TABLE `categories` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `uoms` (
-	`id` text PRIMARY KEY NOT NULL,
-	`name` text NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `products` (
-	`id` text PRIMARY KEY NOT NULL,
-	`name` text NOT NULL,
-	`image_url` text,
-	`category_id` text NOT NULL,
-	`category_name` text NOT NULL,
-	`unit` text NOT NULL,
-	`base_uom_id` text NOT NULL,
-	`status` text NOT NULL,
-	`deskripsi` text,
-	`created_at` text NOT NULL,
-	`updated_at` text NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `product_variants` (
-	`id` text PRIMARY KEY NOT NULL,
-	`product_id` text NOT NULL,
-	`name` text NOT NULL,
-	`sku` text NOT NULL,
-	`harga_jual` integer NOT NULL,
-	`harga_beli` integer NOT NULL,
-	`stok_minimum` integer NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `product_barcodes` (
-	`id` text PRIMARY KEY NOT NULL,
-	`variant_id` text NOT NULL,
-	`code` text NOT NULL,
-	`is_primary` integer NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `product_uom_conversions` (
-	`id` text PRIMARY KEY NOT NULL,
-	`product_id` text NOT NULL,
-	`name` text NOT NULL,
-	`factor` integer NOT NULL,
-	`harga_jual` integer NOT NULL,
-	`harga_beli` integer NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `product_wholesale_tiers` (
-	`id` text PRIMARY KEY NOT NULL,
-	`variant_id` text NOT NULL,
-	`min_qty` integer NOT NULL,
-	`harga_jual` integer NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE `product_stock` (
-	`variant_id` text PRIMARY KEY NOT NULL,
-	`stok_saat` integer NOT NULL,
-	`stok_minimum` integer NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `discounts` (
@@ -110,15 +42,61 @@ CREATE TABLE `payment_methods` (
 	`key` text NOT NULL,
 	`label` text NOT NULL,
 	`is_enabled` integer NOT NULL,
-	`mode` text DEFAULT 'manual' NOT NULL,
-	`midtrans_va_banks` text
+	`qris_image_url` text,
+	`transfer_accounts` text
 );
 --> statement-breakpoint
-CREATE TABLE `midtrans_config` (
+CREATE TABLE `product_barcodes` (
 	`id` text PRIMARY KEY NOT NULL,
-	`enabled` integer NOT NULL,
-	`api_base_url` text NOT NULL,
-	`client_key` text NOT NULL
+	`variant_id` text NOT NULL,
+	`code` text NOT NULL,
+	`is_primary` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `product_stock` (
+	`variant_id` text PRIMARY KEY NOT NULL,
+	`stok_saat` integer NOT NULL,
+	`stok_minimum` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `product_uom_conversions` (
+	`id` text PRIMARY KEY NOT NULL,
+	`product_id` text NOT NULL,
+	`name` text NOT NULL,
+	`factor` integer NOT NULL,
+	`harga_jual` integer NOT NULL,
+	`harga_beli` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `product_variants` (
+	`id` text PRIMARY KEY NOT NULL,
+	`product_id` text NOT NULL,
+	`name` text NOT NULL,
+	`sku` text NOT NULL,
+	`harga_jual` integer NOT NULL,
+	`harga_beli` integer NOT NULL,
+	`stok_minimum` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `product_wholesale_tiers` (
+	`id` text PRIMARY KEY NOT NULL,
+	`variant_id` text NOT NULL,
+	`min_qty` integer NOT NULL,
+	`harga_jual` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `products` (
+	`id` text PRIMARY KEY NOT NULL,
+	`name` text NOT NULL,
+	`image_url` text,
+	`category_id` text NOT NULL,
+	`category_name` text NOT NULL,
+	`unit` text NOT NULL,
+	`base_uom_id` text NOT NULL,
+	`status` text NOT NULL,
+	`deskripsi` text,
+	`created_at` text NOT NULL,
+	`updated_at` text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `tax_config` (
@@ -128,6 +106,11 @@ CREATE TABLE `tax_config` (
 	`ppn_rate` integer NOT NULL,
 	`ppn_amount` integer NOT NULL,
 	`ppn_included` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `uoms` (
+	`id` text PRIMARY KEY NOT NULL,
+	`name` text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `member_types` (
@@ -151,6 +134,13 @@ CREATE TABLE `members` (
 	`total_debt` integer NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE `debt_allocations` (
+	`id` text PRIMARY KEY NOT NULL,
+	`payment_id` text NOT NULL,
+	`target_debt_id` text NOT NULL,
+	`amount` integer NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE `debt_records` (
 	`id` text PRIMARY KEY NOT NULL,
 	`member_id` text NOT NULL,
@@ -164,11 +154,20 @@ CREATE TABLE `debt_records` (
 	`method` text
 );
 --> statement-breakpoint
-CREATE TABLE `debt_allocations` (
+CREATE TABLE `transaction_items` (
 	`id` text PRIMARY KEY NOT NULL,
-	`payment_id` text NOT NULL,
-	`target_debt_id` text NOT NULL,
-	`amount` integer NOT NULL
+	`transaction_id` text NOT NULL,
+	`idx` integer NOT NULL,
+	`product_id` text NOT NULL,
+	`name` text NOT NULL,
+	`qty` integer NOT NULL,
+	`unit` text NOT NULL,
+	`harga_jual` integer NOT NULL,
+	`harga_beli` integer,
+	`subtotal` integer NOT NULL,
+	`note` text,
+	`variant_id` text,
+	`uom_conversion_id` text
 );
 --> statement-breakpoint
 CREATE TABLE `transactions` (
@@ -196,18 +195,20 @@ CREATE TABLE `transactions` (
 	`cancelled_at` text
 );
 --> statement-breakpoint
-CREATE TABLE `transaction_items` (
+CREATE TABLE `cart_draft` (
 	`id` text PRIMARY KEY NOT NULL,
-	`transaction_id` text NOT NULL,
-	`idx` integer NOT NULL,
-	`product_id` text NOT NULL,
-	`name` text NOT NULL,
-	`qty` integer NOT NULL,
-	`unit` text NOT NULL,
-	`harga_jual` integer NOT NULL,
-	`harga_beli` integer,
-	`subtotal` integer NOT NULL,
-	`note` text,
-	`variant_id` text,
-	`uom_conversion_id` text
+	`state` text
+);
+--> statement-breakpoint
+CREATE TABLE `sync_meta` (
+	`collection` text PRIMARY KEY NOT NULL,
+	`cursor` text,
+	`updated_at` text
+);
+--> statement-breakpoint
+CREATE TABLE `document_sequences` (
+	`doc_type` text NOT NULL,
+	`period_key` text NOT NULL,
+	`last_no` integer DEFAULT 0 NOT NULL,
+	PRIMARY KEY(`doc_type`, `period_key`)
 );

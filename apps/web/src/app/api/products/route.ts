@@ -14,7 +14,11 @@ export async function GET(req: Request) {
   const status = url.searchParams.get("status");
 
   let list = await getProducts();
-  if (q) list = list.filter((p) => p.name.toLowerCase().includes(q) || p.variants.some((v) => v.sku.toLowerCase().includes(q)));
+  if (q)
+    list = list.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) || p.variants.some((v) => v.sku.toLowerCase().includes(q)),
+    );
   if (categoryId) list = list.filter((p) => p.categoryId === categoryId);
   if (status) list = list.filter((p) => p.status === status);
 

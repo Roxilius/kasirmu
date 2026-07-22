@@ -6,7 +6,6 @@ import { BRAND } from "@/shared/lib/theme";
 const NAV_LINKS: { label: string; href: string }[] = [
   { label: "Fitur", href: "#fitur" },
   { label: "Paket", href: "#paket" },
-  { label: "Testimoni", href: "#testimoni" },
   { label: "FAQ", href: "#faq" },
 ];
 

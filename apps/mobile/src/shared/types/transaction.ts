@@ -15,15 +15,4 @@ export type PosTransaction = Transaction & {
   cashier?: string;
   credit?: boolean;
   synced?: boolean;
-  /** Referensi pembayaran Midtrans (bila metode pakai UI custom Midtrans). */
-  midtransOrderId?: string;
-  midtransTransactionId?: string;
-  midtransStatus?: string;
 };
-
-/** Hasil charge Midtrans yang sudah lunas, diteruskan ke processPayment sebagai snapshot. */
-export interface MidtransPaymentRef {
-  orderId: string;
-  transactionId: string;
-  status: string;
-}

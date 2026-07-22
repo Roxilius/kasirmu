@@ -15,10 +15,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { PaketBadge, StatusBadge } from "@/features/admin/shared/components/badges";
 import { useBreadcrumbLabel } from "@/features/admin/shared/components/breadcrumb-context";
-import {
-  resetOwnerPasswordAction,
-  setOwnerStatusAction,
-} from "@/features/admin/users/actions";
+import { resetOwnerPasswordAction, setOwnerStatusAction } from "@/features/admin/users/actions";
 import type { OwnerDetailView } from "@/features/admin/users/api/views";
 import {
   BRAND,

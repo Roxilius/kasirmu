@@ -34,8 +34,11 @@ function financeBounds(filter: FinanceFilter): { start: string; end: string; lab
   const month = (filter.month ?? now.getMonth() + 1) - 1; // 0-11
   const start = `${year}-${String(month + 1).padStart(2, "0")}-01`;
   const lastDay = new Date(year, month + 1, 0).getDate();
-  const end   = `${year}-${String(month + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
-  const label = new Date(year, month, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+  const end = `${year}-${String(month + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+  const label = new Date(year, month, 1).toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+  });
   return { start, end, label };
 }
 
@@ -72,7 +75,10 @@ export async function createExpense(data: ExpenseFormValues): Promise<Expense> {
   return expense;
 }
 
-export async function updateExpense(id: string, data: Partial<ExpenseFormValues>): Promise<Expense | null> {
+export async function updateExpense(
+  id: string,
+  data: Partial<ExpenseFormValues>,
+): Promise<Expense | null> {
   const idx = expenses.findIndex((e) => e.id === id);
   if (idx === -1) return null;
   const updated = {
@@ -80,13 +86,19 @@ export async function updateExpense(id: string, data: Partial<ExpenseFormValues>
     ...data,
     ...(data.amount !== undefined && { amount: Number(data.amount) }),
   };
-  setAll(expenses, expenses.map((e) => (e.id === id ? updated : e)));
+  setAll(
+    expenses,
+    expenses.map((e) => (e.id === id ? updated : e)),
+  );
   return updated;
 }
 
 export async function deleteExpense(id: string): Promise<boolean> {
   const before = expenses.length;
-  setAll(expenses, expenses.filter((e) => e.id !== id));
+  setAll(
+    expenses,
+    expenses.filter((e) => e.id !== id),
+  );
   return expenses.length < before;
 }
 
@@ -107,7 +119,10 @@ export async function createOtherIncome(data: OtherIncomeFormValues): Promise<Ot
   return income;
 }
 
-export async function updateOtherIncome(id: string, data: Partial<OtherIncomeFormValues>): Promise<OtherIncome | null> {
+export async function updateOtherIncome(
+  id: string,
+  data: Partial<OtherIncomeFormValues>,
+): Promise<OtherIncome | null> {
   const idx = otherIncomes.findIndex((i) => i.id === id);
   if (idx === -1) return null;
   const updated = {
@@ -115,27 +130,40 @@ export async function updateOtherIncome(id: string, data: Partial<OtherIncomeFor
     ...data,
     ...(data.amount !== undefined && { amount: Number(data.amount) }),
   };
-  setAll(otherIncomes, otherIncomes.map((i) => (i.id === id ? updated : i)));
+  setAll(
+    otherIncomes,
+    otherIncomes.map((i) => (i.id === id ? updated : i)),
+  );
   return updated;
 }
 
 export async function deleteOtherIncome(id: string): Promise<boolean> {
   const before = otherIncomes.length;
-  setAll(otherIncomes, otherIncomes.filter((i) => i.id !== id));
+  setAll(
+    otherIncomes,
+    otherIncomes.filter((i) => i.id !== id),
+  );
   return otherIncomes.length < before;
 }
 
 // ── P&L Auto-Generate ────────────────────────────────────────
 // HPP is estimated at 42% of sales revenue (no actual COGS data in mock).
 
-export async function generatePLReport(start: string, end: string, label: string): Promise<PLReport> {
+export async function generatePLReport(
+  start: string,
+  end: string,
+  label: string,
+): Promise<PLReport> {
   // Sales from transactions
   const allTxns = await getTransactions();
   const periodTxns = allTxns.filter(
-    (t) => t.status !== "cancelled" && dateOf(t.createdAt) >= start && dateOf(t.createdAt) <= end
+    (t) => t.status !== "cancelled" && dateOf(t.createdAt) >= start && dateOf(t.createdAt) <= end,
   );
   const omzetPenjualan = periodTxns.reduce((s, t) => s + t.total, 0);
-  const hpp = periodTxns.reduce((s, t) => s + t.items.reduce((si, item) => si + (item.hargaBeli ?? 0) * item.qty, 0), 0);
+  const hpp = periodTxns.reduce(
+    (s, t) => s + t.items.reduce((si, item) => si + (item.hargaBeli ?? 0) * item.qty, 0),
+    0,
+  );
   const labaKotor = omzetPenjualan - hpp;
 
   // Other income
@@ -145,18 +173,15 @@ export async function generatePLReport(start: string, end: string, label: string
 
   // Expenses
   const periodExpenses = expenses.filter((e) => e.date >= start && e.date <= end);
-  const expensesByCategory = EXPENSE_CATEGORIES
-    .map((category) => ({
-      category,
-      total: periodExpenses.filter((e) => e.category === category).reduce((s, e) => s + e.amount, 0),
-    }))
-    .filter((ec) => ec.total > 0);
+  const expensesByCategory = EXPENSE_CATEGORIES.map((category) => ({
+    category,
+    total: periodExpenses.filter((e) => e.category === category).reduce((s, e) => s + e.amount, 0),
+  })).filter((ec) => ec.total > 0);
   const totalBeban = periodExpenses.reduce((s, e) => s + e.amount, 0);
 
   const labaBersih = labaKotor + totalPendapatanLain - totalBeban;
-  const marginPersen = totalPendapatan > 0
-    ? Math.round((labaBersih / totalPendapatan) * 1000) / 10
-    : 0;
+  const marginPersen =
+    totalPendapatan > 0 ? Math.round((labaBersih / totalPendapatan) * 1000) / 10 : 0;
 
   return {
     period: label,

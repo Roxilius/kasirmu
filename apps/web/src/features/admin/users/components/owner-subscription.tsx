@@ -166,7 +166,10 @@ function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   }
   if (status === "failed") {
     return (
-      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium" style={{ color: ERR }}>
+      <span
+        className="inline-flex items-center gap-1 text-[11.5px] font-medium"
+        style={{ color: ERR }}
+      >
         <XCircle size={12} />
         Failed
       </span>

@@ -15,7 +15,11 @@ const PKG_STYLE: Partial<Record<OwnerPackage, PkgStyle>> = {
   starter: { color: BRAND, bg: BRAND_LIGHT, border: COLORS.mint },
   pro: { color: COLORS.violet600, bg: COLORS.violet50, border: COLORS.violet300 },
 };
-const STYLE_FALLBACK: PkgStyle = { color: COLORS.gray700, bg: COLORS.gray50, border: COLORS.gray200 };
+const STYLE_FALLBACK: PkgStyle = {
+  color: COLORS.gray700,
+  bg: COLORS.gray50,
+  border: COLORS.gray200,
+};
 const styleOf = (id: OwnerPackage): PkgStyle => PKG_STYLE[id] ?? STYLE_FALLBACK;
 
 interface Props {
@@ -30,8 +34,13 @@ interface Props {
 }
 
 export function SubscriptionTab({
-  plans, activePackage, pendingDowngrade, renewDate,
-  onUpgrade, onScheduleDowngrade, onCancelDowngrade,
+  plans,
+  activePackage,
+  pendingDowngrade,
+  renewDate,
+  onUpgrade,
+  onScheduleDowngrade,
+  onCancelDowngrade,
 }: Props) {
   const [confirm, setConfirm] = useState<OwnerPackage | null>(null);
   const [saving, setSaving] = useState(false);
@@ -112,7 +121,13 @@ export function SubscriptionTab({
           <div className="flex-1">
             <p className="text-[13px] font-medium text-amber-800">
               Downgrade ke <strong>{pendingPkg.name}</strong> dijadwalkan
-              {renewDate ? <> berlaku <strong>{fmtDate(renewDate)}</strong></> : null}.
+              {renewDate ? (
+                <>
+                  {" "}
+                  berlaku <strong>{fmtDate(renewDate)}</strong>
+                </>
+              ) : null}
+              .
             </p>
             <p className="text-[11px] text-amber-700 mt-0.5">
               Paket {currentPkg?.name} tetap aktif sampai akhir periode berjalan.
@@ -123,7 +138,11 @@ export function SubscriptionTab({
             disabled={cancelling}
             onClick={async () => {
               setCancelling(true);
-              try { await onCancelDowngrade(); } finally { setCancelling(false); }
+              try {
+                await onCancelDowngrade();
+              } finally {
+                setCancelling(false);
+              }
             }}
             className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-md border border-amber-300 text-amber-800 hover:bg-amber-100 disabled:opacity-60 flex items-center gap-1"
           >
@@ -148,7 +167,9 @@ export function SubscriptionTab({
               }}
             >
               <div className="flex items-center justify-between mb-3">
-                <p className="text-[14px] font-semibold" style={{ color: st.color }}>{pkg.name}</p>
+                <p className="text-[14px] font-semibold" style={{ color: st.color }}>
+                  {pkg.name}
+                </p>
                 {isActive && (
                   <span
                     className="text-[10px] font-medium px-2 py-0.5 rounded-full"
@@ -193,7 +214,8 @@ export function SubscriptionTab({
                   className="w-full py-2 text-[12px] font-medium rounded-lg border transition hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ background: st.color, color: "white", borderColor: st.color }}
                 >
-                  {plans.findIndex((p) => p.id === pkg.id) < plans.findIndex((p) => p.id === activePackage)
+                  {plans.findIndex((p) => p.id === pkg.id) <
+                  plans.findIndex((p) => p.id === activePackage)
                     ? `Downgrade ke ${pkg.name}`
                     : `Upgrade ke ${pkg.name}`}
                 </button>
@@ -204,7 +226,8 @@ export function SubscriptionTab({
       </div>
 
       <p className="text-[11px] text-gray-400 mt-4">
-        Harga belum termasuk PPN. Pembayaran dilakukan secara bulanan. Untuk pertanyaan billing, hubungi support@kasirmu.id
+        Harga belum termasuk PPN. Pembayaran dilakukan secara bulanan. Untuk pertanyaan billing,
+        hubungi support@kasirmu.id
       </p>
 
       {/* Confirm modal */}
@@ -223,7 +246,8 @@ export function SubscriptionTab({
             {!isUpgrade && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
                 <p className="text-[12px] text-amber-700">
-                  Perhatian: Jika outlet/kasir aktif melebihi batas paket baru, sebagian akan dinonaktifkan otomatis.
+                  Perhatian: Jika outlet/kasir aktif melebihi batas paket baru, sebagian akan
+                  dinonaktifkan otomatis.
                 </p>
               </div>
             )}

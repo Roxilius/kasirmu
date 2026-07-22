@@ -13,7 +13,10 @@ export async function createKasirAction(values: KasirFormValues): Promise<void> 
 }
 
 /** Update kasir — dipakai form edit, toggle status, dan reset password (kirim patch). */
-export async function updateKasirAction(id: string, patch: Partial<KasirFormValues>): Promise<void> {
+export async function updateKasirAction(
+  id: string,
+  patch: Partial<KasirFormValues>,
+): Promise<void> {
   const resp = await serverApiSend(`/api/kasirs/${id}`, "PUT", patch);
   if (!resp.success) throw new Error(resp.message);
   revalidatePath(SCREEN_PATH);

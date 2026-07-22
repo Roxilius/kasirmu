@@ -4,10 +4,7 @@ import { AlertCircle, Receipt } from "lucide-react";
 import Link from "next/link";
 import { COLORS, BRAND, ERR } from "@/shared/lib/theme";
 import { fmtRp } from "@/shared/lib/format";
-import type {
-  FailedQueueFilter,
-  FailedQueueView,
-} from "@/features/admin/payments/api/views";
+import type { FailedQueueFilter, FailedQueueView } from "@/features/admin/payments/api/views";
 import { FailedPaymentList } from "./failed-payment-list";
 
 export function FailedContent({
@@ -59,7 +56,9 @@ export function FailedContent({
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-[11px] text-gray-500">Outstanding Amount</div>
-          <div className="text-[18px] font-medium text-gray-900 mt-1">{fmtRp(totalFailedAmount)}</div>
+          <div className="text-[18px] font-medium text-gray-900 mt-1">
+            {fmtRp(totalFailedAmount)}
+          </div>
           <div className="text-[10px] text-gray-400 mt-0.5">belum tertagih</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -76,12 +75,7 @@ export function FailedContent({
         </div>
       </div>
 
-      <FailedPaymentList
-        payments={failed}
-        counts={counts}
-        total={totalFailed}
-        filter={filter}
-      />
+      <FailedPaymentList payments={failed} counts={counts} total={totalFailed} filter={filter} />
     </>
   );
 }

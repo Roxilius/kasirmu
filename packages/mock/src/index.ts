@@ -11,6 +11,7 @@ export * from "./members";
 export * from "./kasir";
 export * from "./users";
 export * from "./shift";
+export * from "./terminals";
 export * from "./stock";
 export * from "./promo";
 export * from "./settings";

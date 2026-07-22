@@ -12,7 +12,8 @@ import { PhoneInput } from "@/shared/ui/phone-input";
 import { BRAND, BRAND_DARK, BRAND_LIGHT, ERR, ERR_BG, INFO, INFO_BG } from "@/shared/lib/theme";
 import type { RegisterInput } from "@/features/auth/types";
 
-export function RegisterForm() {
+/** `isMock` dari server page (`!process.env.API_BASE_URL`) — catatan demo hanya di mode mock BFF. */
+export function RegisterForm({ isMock = false }: Readonly<{ isMock?: boolean }>) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const paketSlug = searchParams.get("paket");
@@ -105,9 +106,7 @@ export function RegisterForm() {
           <ShieldCheck size={20} className="text-white" />
         </span>
         <h1 className="mt-3 text-[18px] font-semibold text-gray-900">Daftar akun KasirMu</h1>
-        <p className="mt-1 text-[12.5px] text-gray-500">
-          Gratis 14 hari. Tanpa kartu kredit.
-        </p>
+        <p className="mt-1 text-[12.5px] text-gray-500">Gratis 14 hari. Tanpa kartu kredit.</p>
       </div>
 
       {paketName && (
@@ -162,10 +161,19 @@ export function RegisterForm() {
 
         <div>
           <label className={lbl}>No. HP / WhatsApp</label>
-          <Controller name="phone" control={control} rules={{ required: "Wajib diisi" }}
+          <Controller
+            name="phone"
+            control={control}
+            rules={{ required: "Wajib diisi" }}
             render={({ field }) => (
-              <PhoneInput className={inp} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
-            )} />
+              <PhoneInput
+                className={inp}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
           {errors.phone && (
             <p className="text-[11px] mt-0.5" style={errStyle}>
               {errors.phone.message}
@@ -218,11 +226,19 @@ export function RegisterForm() {
 
         <div>
           <label className={lbl}>Jenis Usaha</label>
-          <Controller name="biz_type" control={control} rules={{ required: "Wajib diisi" }}
+          <Controller
+            name="biz_type"
+            control={control}
+            rules={{ required: "Wajib diisi" }}
             render={({ field }) => (
-              <SearchableSelect className="w-full" value={field.value} onChange={field.onChange}
-                options={BUSINESS_TYPES.map((t) => ({ value: t, label: BUSINESS_TYPE_LABELS[t] }))} />
-            )} />
+              <SearchableSelect
+                className="w-full"
+                value={field.value}
+                onChange={field.onChange}
+                options={BUSINESS_TYPES.map((t) => ({ value: t, label: BUSINESS_TYPE_LABELS[t] }))}
+              />
+            )}
+          />
           {errors.biz_type && (
             <p className="text-[11px] mt-0.5" style={errStyle}>
               {errors.biz_type.message}
@@ -262,12 +278,14 @@ export function RegisterForm() {
         </Link>
       </p>
 
-      <div
-        className="mt-2 rounded-md px-3 py-2 text-[11px]"
-        style={{ background: INFO_BG, color: INFO }}
-      >
-        Data Anda hanya disimpan di memori server untuk demo. Restart server = data hilang.
-      </div>
+      {isMock ? (
+        <div
+          className="mt-2 rounded-md px-3 py-2 text-[11px]"
+          style={{ background: INFO_BG, color: INFO }}
+        >
+          Data Anda hanya disimpan di memori server untuk demo. Restart server = data hilang.
+        </div>
+      ) : null}
     </form>
   );
 }

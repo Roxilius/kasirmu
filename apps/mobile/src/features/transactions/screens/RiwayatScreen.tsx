@@ -5,7 +5,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatCurrency, formatDateTime } from "@kasirmu/format";
 import type { TransactionStatus } from "@kasirmu/types";
 import type { PosTransaction } from "@/src/shared/types/transaction";
-import { AppBottomSheet, Button, EmptyState, GradientButton, ScreenHeader, Text } from "@/src/shared/ui";
+import {
+  AppBottomSheet,
+  Button,
+  EmptyState,
+  GradientButton,
+  ScreenHeader,
+  Text,
+} from "@/src/shared/ui";
 import { Colors, Shadow } from "@/src/shared/theme";
 import { useAuthStore } from "@/src/features/auth";
 import { useShiftStore } from "@/src/features/shift/store";
@@ -30,7 +37,7 @@ export function RiwayatScreen() {
   const requestCancel = transactionsDao.requestCancel;
   const cancelDirect = transactionsDao.cancelDirect;
   const canCancel = useAuthStore((s) => s.user?.permissions.canCancel ?? false);
-  const shiftId = useShiftStore((s) => s.active?.id);
+  const shiftCode = useShiftStore((s) => s.active?.code);
   const [filter, setFilter] = useState<"all" | TransactionStatus>("all");
   const [detail, setDetail] = useState<PosTransaction | null>(null);
 
@@ -64,11 +71,15 @@ export function RiwayatScreen() {
     <View className="flex-1 bg-background">
       <ScreenHeader
         title="Riwayat Transaksi"
-        subtitle={`Shift ${shiftId?.slice(-6) ?? "-"} · ${summary.count} selesai · ${formatCurrency(summary.total)}`}
+        subtitle={`Shift ${shiftCode ?? "-"} · ${summary.count} selesai · ${formatCurrency(summary.total)}`}
       />
 
       <View className="bg-background">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4 py-3">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerClassName="gap-2 px-4 py-3"
+        >
           {FILTERS.map((f) => {
             const on = filter === f.key;
             return (
@@ -98,7 +109,11 @@ export function RiwayatScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <EmptyState icon="receipt-outline" title="Belum ada transaksi" message="Transaksi yang dibuat akan tampil di sini." />
+          <EmptyState
+            icon="receipt-outline"
+            title="Belum ada transaksi"
+            message="Transaksi yang dibuat akan tampil di sini."
+          />
         }
         renderItem={({ item }) => {
           const meta = STATUS_META[item.status];
@@ -119,12 +134,16 @@ export function RiwayatScreen() {
                 <Text variant="muted" className="mt-0.5 text-xs" numberOfLines={1}>
                   {formatDateTime(item.createdAt)} · {item.method} · {cashier}
                 </Text>
-                <Text className={`mt-1.5 self-start rounded-full px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}>
+                <Text
+                  className={`mt-1.5 self-start rounded-full px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}
+                >
                   {meta.label}
                 </Text>
               </View>
               <View className="items-end">
-                <Text className="text-base font-extrabold text-primary">{formatCurrency(item.total)}</Text>
+                <Text className="text-base font-extrabold text-primary">
+                  {formatCurrency(item.total)}
+                </Text>
                 <Text variant="muted" className="mt-0.5 text-xs">
                   {item.items.length} item
                 </Text>
@@ -145,19 +164,25 @@ export function RiwayatScreen() {
                 <Text variant="title" numberOfLines={1} className="flex-1">
                   {detail.code}
                 </Text>
-                <Text className={`self-start rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS_META[detail.status].cls}`}>
+                <Text
+                  className={`self-start rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS_META[detail.status].cls}`}
+                >
                   {STATUS_META[detail.status].label}
                 </Text>
               </View>
               <Text variant="muted" className="mt-1 text-xs" numberOfLines={1}>
-                {formatDateTime(detail.createdAt)} · Kasir {detail.kasirName || detail.cashier} · {detail.memberName}
+                {formatDateTime(detail.createdAt)} · Kasir {detail.kasirName || detail.cashier} ·{" "}
+                {detail.memberName}
               </Text>
             </View>
           ) : null
         }
         footer={
           detail ? (
-            <View className="gap-2 border-t border-border px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+            <View
+              className="gap-2 border-t border-border px-4 pt-3"
+              style={{ paddingBottom: insets.bottom + 12 }}
+            >
               {detail.status === "completed" ? (
                 <GradientButton
                   label={canCancel ? "Batalkan Transaksi" : "Ajukan Pembatalan"}
@@ -177,7 +202,10 @@ export function RiwayatScreen() {
               {detail.items.length} item
             </Text>
             {detail.items.map((it, i) => (
-              <View key={i} className="flex-row items-start justify-between gap-2 border-b border-border/60 py-2">
+              <View
+                key={i}
+                className="flex-row items-start justify-between gap-2 border-b border-border/60 py-2"
+              >
                 <View className="flex-1">
                   <Text numberOfLines={2}>
                     {it.productName} ×{it.qty}
@@ -194,13 +222,17 @@ export function RiwayatScreen() {
 
             <View className="mt-3 gap-1.5">
               <Row label="Subtotal" value={formatCurrency(detail.subtotal)} />
-              {detail.discount > 0 ? <Row label="Diskon" value={`- ${formatCurrency(detail.discount)}`} /> : null}
+              {detail.discount > 0 ? (
+                <Row label="Diskon" value={`- ${formatCurrency(detail.discount)}`} />
+              ) : null}
               {detail.tax > 0 ? <Row label="PPN" value={formatCurrency(detail.tax)} /> : null}
               <Row label="Total" value={formatCurrency(detail.total)} bold />
               <Row label="Metode" value={detail.method.toUpperCase()} />
               {detail.credit ? <Row label="Pembayaran" value="Kredit (piutang)" /> : null}
               {!detail.synced ? <Row label="Sinkron" value="Menunggu" /> : null}
-              {detail.cancelReason ? <Row label="Alasan batal" value={detail.cancelReason} /> : null}
+              {detail.cancelReason ? (
+                <Row label="Alasan batal" value={detail.cancelReason} />
+              ) : null}
             </View>
           </View>
         ) : null}

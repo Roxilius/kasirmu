@@ -44,7 +44,10 @@ function pctChange(today: number, yesterday: number): { label: string; positive:
   };
 }
 
-const OUTLET_STATUS_META: Record<OutletStatus, { label: string; bg: string; color: string; icon: typeof CheckCircle2 }> = {
+const OUTLET_STATUS_META: Record<
+  OutletStatus,
+  { label: string; bg: string; color: string; icon: typeof CheckCircle2 }
+> = {
   open: { label: "Buka", bg: BRAND_LIGHT, color: BRAND_DARK, icon: CheckCircle2 },
   closed: { label: "Tutup", bg: ERR_BG, color: ERR, icon: BarChart2 },
   maintenance: { label: "Maintenance", bg: WARN_BG, color: WARN, icon: Wrench },
@@ -118,7 +121,13 @@ export function OverviewKPI({ data }: { data: OwnerDashboardSummary }) {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.gray100} vertical={false} />
-              <XAxis dataKey="hour" stroke={COLORS.gray400} fontSize={11} axisLine={false} tickLine={false} />
+              <XAxis
+                dataKey="hour"
+                stroke={COLORS.gray400}
+                fontSize={11}
+                axisLine={false}
+                tickLine={false}
+              />
               <YAxis
                 stroke={COLORS.gray400}
                 fontSize={11}
@@ -128,7 +137,11 @@ export function OverviewKPI({ data }: { data: OwnerDashboardSummary }) {
                 width={42}
               />
               <Tooltip
-                contentStyle={{ fontSize: 11, borderRadius: 6, border: `1px solid ${COLORS.gray200}` }}
+                contentStyle={{
+                  fontSize: 11,
+                  borderRadius: 6,
+                  border: `1px solid ${COLORS.gray200}`,
+                }}
                 formatter={(v) => [fmtRp(Number(v)), "Omzet"]}
               />
               <Area
@@ -151,13 +164,18 @@ export function OverviewKPI({ data }: { data: OwnerDashboardSummary }) {
               <div key={p.rank} className="flex items-center gap-2.5">
                 <span
                   className="w-5 h-5 rounded text-[10px] font-medium flex items-center justify-center shrink-0"
-                  style={{ background: p.rank === 1 ? BRAND_LIGHT : COLORS.gray100, color: p.rank === 1 ? BRAND_DARK : COLORS.gray500 }}
+                  style={{
+                    background: p.rank === 1 ? BRAND_LIGHT : COLORS.gray100,
+                    color: p.rank === 1 ? BRAND_DARK : COLORS.gray500,
+                  }}
                 >
                   {p.rank}
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="text-[12px] text-gray-800 truncate font-medium">{p.name}</div>
-                  <div className="text-[11px] text-gray-400">{p.qty} terjual · {fmtRp(p.revenue)}</div>
+                  <div className="text-[11px] text-gray-400">
+                    {p.qty} terjual · {fmtRp(p.revenue)}
+                  </div>
                 </div>
                 <span
                   className="inline-flex items-center gap-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0"
@@ -187,7 +205,9 @@ export function OverviewKPI({ data }: { data: OwnerDashboardSummary }) {
               <div key={outlet.id} className="border border-gray-100 rounded-lg p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div className="min-w-0">
-                    <div className="text-[13px] font-medium text-gray-900 truncate">{outlet.name}</div>
+                    <div className="text-[13px] font-medium text-gray-900 truncate">
+                      {outlet.name}
+                    </div>
                     <div className="text-[11px] text-gray-400 truncate">{outlet.address}</div>
                   </div>
                   <span
@@ -201,7 +221,9 @@ export function OverviewKPI({ data }: { data: OwnerDashboardSummary }) {
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100">
                   <div>
                     <div className="text-[10px] text-gray-400 mb-0.5">Kasir Aktif</div>
-                    <div className="text-[13px] font-medium text-gray-900">{outlet.activeKasirs}</div>
+                    <div className="text-[13px] font-medium text-gray-900">
+                      {outlet.activeKasirs}
+                    </div>
                   </div>
                   <div>
                     <div className="text-[10px] text-gray-400 mb-0.5">Transaksi</div>
@@ -250,7 +272,9 @@ export function OverviewKPI({ data }: { data: OwnerDashboardSummary }) {
                   >
                     {a.currentStock} {a.unit}
                   </div>
-                  <div className="text-[10px] text-gray-400">min {a.minStock} {a.unit}</div>
+                  <div className="text-[10px] text-gray-400">
+                    min {a.minStock} {a.unit}
+                  </div>
                 </div>
               </div>
             ))}

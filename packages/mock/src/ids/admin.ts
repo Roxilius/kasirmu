@@ -2,32 +2,32 @@
 // Primary keys (ID_*) = UUID. Kode bisnis (CODE_*/NO_*) = candidate key, bukan PK.
 
 // ── Paket ────────────────────────────────────────────────────────
-export const ID_PKG_STARTER  = "d72f8987-8d1c-4e7f-b0b3-c0e0a7642398";
-export const ID_PKG_PRO      = "f7021cec-5723-4132-bfe9-1754fcd58ee2";
-export const ID_PKG_ENT      = "02827dba-2528-4698-9342-864b3a002394";
+export const ID_PKG_STARTER = "d72f8987-8d1c-4e7f-b0b3-c0e0a7642398";
+export const ID_PKG_PRO = "f7021cec-5723-4132-bfe9-1754fcd58ee2";
+export const ID_PKG_ENT = "02827dba-2528-4698-9342-864b3a002394";
 
 export const CODE_PKG_STARTER = "PKG-STARTER";
-export const CODE_PKG_PRO     = "PKG-PRO";
-export const CODE_PKG_ENT     = "PKG-ENT";
+export const CODE_PKG_PRO = "PKG-PRO";
+export const CODE_PKG_ENT = "PKG-ENT";
 
 // ── Owners ───────────────────────────────────────────────────────
-export const ID_OWNER_BUDI   = "09d32fe7-3c36-4e35-a18a-2dc2ad4f84a5";
-export const ID_OWNER_SITI   = "0c0210f1-dc56-49d0-89fb-91bbd144af69";
-export const ID_OWNER_AHMAD  = "69d405eb-ee57-4474-bb41-0c1e36556ef9";
-export const ID_OWNER_DEWI   = "b44da5a5-44f6-4d20-94ff-ec73847cde92";
-export const ID_OWNER_RUDI   = "5ff4fb9f-7587-4c38-b535-d73ab8447bdd";
-export const ID_OWNER_LINA   = "15300165-8370-4e1d-bbe7-18d283a0e7d4";
+export const ID_OWNER_BUDI = "09d32fe7-3c36-4e35-a18a-2dc2ad4f84a5";
+export const ID_OWNER_SITI = "0c0210f1-dc56-49d0-89fb-91bbd144af69";
+export const ID_OWNER_AHMAD = "69d405eb-ee57-4474-bb41-0c1e36556ef9";
+export const ID_OWNER_DEWI = "b44da5a5-44f6-4d20-94ff-ec73847cde92";
+export const ID_OWNER_RUDI = "5ff4fb9f-7587-4c38-b535-d73ab8447bdd";
+export const ID_OWNER_LINA = "15300165-8370-4e1d-bbe7-18d283a0e7d4";
 export const ID_OWNER_HENDRA = "74564061-3d44-414b-bcb9-911eab843ac6";
-export const ID_OWNER_MAYA   = "6b6f0ece-bec3-494d-bf56-8678d66de040";
+export const ID_OWNER_MAYA = "6b6f0ece-bec3-494d-bf56-8678d66de040";
 
 // ── Accounts (master.accounts — identitas/login terpusat semua role) ──
 // PK akun login. Kasir: account.id ditautkan dari owner.kasirs.account_id (lihat kasir.ts).
-export const ID_ACC_SUPERADMIN  = "9a000000-0000-4000-8000-000000000001";
-export const ID_ACC_OWNER_DEMO  = "9a000000-0000-4000-8000-000000000002";
+export const ID_ACC_SUPERADMIN = "9a000000-0000-4000-8000-000000000001";
+export const ID_ACC_OWNER_DEMO = "9a000000-0000-4000-8000-000000000002";
 export const ID_ACC_KASIR_AHMAD = "9a000000-0000-4000-8000-000000000031";
-export const ID_ACC_KASIR_SITI  = "9a000000-0000-4000-8000-000000000032";
+export const ID_ACC_KASIR_SITI = "9a000000-0000-4000-8000-000000000032";
 export const ID_ACC_KASIR_RIZKY = "9a000000-0000-4000-8000-000000000033";
-export const ID_ACC_KASIR_DEWI  = "9a000000-0000-4000-8000-000000000034";
+export const ID_ACC_KASIR_DEWI = "9a000000-0000-4000-8000-000000000034";
 
 // ── Subscriptions ────────────────────────────────────────────────
 export const ID_SUB_001 = "7194e504-494b-4087-b01a-144bc34fa189";

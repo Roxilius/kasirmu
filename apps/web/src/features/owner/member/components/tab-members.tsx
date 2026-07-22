@@ -12,7 +12,11 @@ import type { MemberFormValues } from "@/features/owner/member/types";
 import type { PageResponse } from "@/shared/api/response";
 import { MemberForm } from "./member-form";
 
-const IDR = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
+const IDR = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  minimumFractionDigits: 0,
+});
 
 interface Props {
   data: PageResponse<Member> | null;
@@ -33,10 +37,10 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
   const meta = data?.metadata;
   const hasFilter = Boolean(filter.type || filter.status);
 
-  const [showModal, setShowModal]   = useState(false);
-  const [editing, setEditing]       = useState<Member | null>(null);
-  const [deleting, setDeleting]     = useState<Member | null>(null);
-  const [deleteErr, setDeleteErr]   = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState<Member | null>(null);
+  const [deleting, setDeleting] = useState<Member | null>(null);
+  const [deleteErr, setDeleteErr] = useState<string | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   const setParams = useCallback(
@@ -47,13 +51,21 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
         else next.set(k, v);
       }
       if (!("page" in updates)) next.delete("page");
-      startTransition(() => { router.push(next.toString() ? `${pathname}?${next}` : pathname); });
+      startTransition(() => {
+        router.push(next.toString() ? `${pathname}?${next}` : pathname);
+      });
     },
     [params, pathname, router],
   );
 
-  function openCreate() { setEditing(null); setShowModal(true); }
-  function openEdit(m: Member) { setEditing(m); setShowModal(true); }
+  function openCreate() {
+    setEditing(null);
+    setShowModal(true);
+  }
+  function openEdit(m: Member) {
+    setEditing(m);
+    setShowModal(true);
+  }
 
   async function handleSubmit(v: MemberFormValues) {
     if (editing) await onUpdate(editing.id, v);
@@ -81,7 +93,10 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
           className="min-w-36"
           value={filter.type ?? "all"}
           onChange={(v) => setParams({ type: v === "all" ? undefined : v })}
-          options={[{ value: "all", label: "Semua Tipe" }, ...memberTypes.map((t) => ({ value: t.id, label: t.name }))]}
+          options={[
+            { value: "all", label: "Semua Tipe" },
+            ...memberTypes.map((t) => ({ value: t.id, label: t.name })),
+          ]}
         />
         <SearchableSelect
           className="min-w-36"
@@ -121,7 +136,9 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
             {members.length === 0 && (
               <tr>
                 <td colSpan={6} className="text-center py-12 text-gray-400 text-[13px]">
-                  {hasFilter ? "Tidak ada member yang sesuai filter." : 'Belum ada member. Klik "Tambah Member" untuk mulai.'}
+                  {hasFilter
+                    ? "Tidak ada member yang sesuai filter."
+                    : 'Belum ada member. Klik "Tambah Member" untuk mulai.'}
                 </td>
               </tr>
             )}
@@ -135,7 +152,9 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
                   <div className="flex items-center gap-1.5">
                     <span className="text-gray-700">{m.memberTypeName}</span>
                     {m.canCredit && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-600">kredit</span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-600">
+                        kredit
+                      </span>
                     )}
                   </div>
                 </td>
@@ -169,7 +188,10 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
                     </button>
                     <button
                       type="button"
-                      onClick={() => { setDeleting(m); setDeleteErr(null); }}
+                      onClick={() => {
+                        setDeleting(m);
+                        setDeleteErr(null);
+                      }}
                       className="p-1.5 rounded-md hover:bg-red-50 text-red-400 transition"
                     >
                       <Trash2 size={14} />
@@ -214,14 +236,24 @@ export function TabMembers({ data, memberTypes, filter, onCreate, onUpdate, onDe
           <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
             <h2 className="text-[15px] font-semibold text-gray-900 mb-2">Hapus Member?</h2>
             <p className="text-[13px] text-gray-600 mb-4">
-              Member <strong>{deleting.name}</strong> akan dihapus. Member yang masih memiliki piutang tidak dapat dihapus.
+              Member <strong>{deleting.name}</strong> akan dihapus. Member yang masih memiliki
+              piutang tidak dapat dihapus.
             </p>
             {deleteErr && <p className="text-[12px] text-red-500 mb-3">{deleteErr}</p>}
             <div className="flex gap-2">
-              <button type="button" onClick={() => setDeleting(null)} className="flex-1 px-4 py-2 text-[13px] border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => setDeleting(null)}
+                className="flex-1 px-4 py-2 text-[13px] border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50"
+              >
                 Batal
               </button>
-              <button type="button" onClick={handleDelete} disabled={deleteBusy} className="flex-1 px-4 py-2 text-[13px] rounded-lg text-white font-medium bg-red-500 hover:bg-red-600 disabled:opacity-60">
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleteBusy}
+                className="flex-1 px-4 py-2 text-[13px] rounded-lg text-white font-medium bg-red-500 hover:bg-red-600 disabled:opacity-60"
+              >
                 {deleteBusy ? "Menghapus..." : "Ya, Hapus"}
               </button>
             </div>

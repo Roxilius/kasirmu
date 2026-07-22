@@ -6,6 +6,7 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
  */
 export const shift = sqliteTable("shift", {
   id: text("id").primaryKey(),
+  code: text("code").notNull(),
   outletId: text("outlet_id").notNull(),
   openedAt: text("opened_at").notNull(),
   kasAwal: integer("kas_awal").notNull(),

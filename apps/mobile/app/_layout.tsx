@@ -7,6 +7,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import * as SplashScreen from "expo-splash-screen";
 import { AppProviders } from "@/src/providers/AppProviders";
 import { useDatabaseMigrations } from "@/src/bootstrap/database";
+import { reconcileMockData } from "@/src/bootstrap/reconcile";
 import { seedDatabase } from "@/src/bootstrap/seed";
 import { useRestoreSession } from "@/src/stores/restore";
 
@@ -39,6 +40,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (migrated && !seeded) {
+      // Wipe satu-kali data seed mock bila pindah ke mode BE (no-op di mode mock),
+      // lalu seed (no-op di mode BE). Keduanya SEBELUM restore sesi baca SQLite.
+      reconcileMockData();
       seedDatabase();
       setSeeded(true);
     }

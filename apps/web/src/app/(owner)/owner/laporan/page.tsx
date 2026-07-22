@@ -14,7 +14,7 @@ export default async function LaporanPage({
   const from = str(sp.from);
   const to = str(sp.to);
   const filter: LaporanFilter = {
-    periodDays: str(sp.periodDays) ? Number(str(sp.periodDays)) : (from || to ? undefined : 30),
+    periodDays: str(sp.periodDays) ? Number(str(sp.periodDays)) : from || to ? undefined : 30,
     from,
     to,
   };

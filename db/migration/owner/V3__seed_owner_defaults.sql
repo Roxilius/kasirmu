@@ -11,13 +11,12 @@ INSERT INTO business_settings (singleton) VALUES (true)
 ON CONFLICT (singleton) DO NOTHING;
 
 -- ── 2. payment_methods (default; hanya bila tabel kosong) ───────────
-INSERT INTO payment_methods (method, label, is_enabled, mode)
-SELECT v.method, v.label, v.is_enabled, 'manual'
+INSERT INTO payment_methods (method, label, is_enabled)
+SELECT v.method, v.label, v.is_enabled
 FROM (VALUES
-  ('tunai',    'Tunai (Cash)',         true),
-  ('qris',     'QRIS',                 true),
-  ('kartu',    'Kartu Debit / Kredit', true),
-  ('transfer', 'Transfer Bank',        false)
+  ('tunai',    'Tunai (Cash)',  true),
+  ('qris',     'QRIS',          true),
+  ('transfer', 'Transfer Bank', false)
 ) AS v(method, label, is_enabled)
 WHERE NOT EXISTS (SELECT 1 FROM payment_methods);
 

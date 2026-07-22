@@ -10,10 +10,7 @@ export function ageDays(dateIso: ISODateString, now: number = Date.now()): numbe
 }
 
 /** Bucket aging piutang dari tanggal jatuh tempo / dibuat. */
-export function agingBucket(
-  dateIso: ISODateString,
-  now: number = Date.now(),
-): AgingBucket {
+export function agingBucket(dateIso: ISODateString, now: number = Date.now()): AgingBucket {
   const days = ageDays(dateIso, now);
   if (days <= 7) return "0-7";
   if (days <= 14) return "8-14";

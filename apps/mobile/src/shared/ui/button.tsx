@@ -39,8 +39,7 @@ const labelVariants = cva("text-base font-semibold", {
 });
 
 export interface ButtonProps
-  extends Omit<PressableProps, "children">,
-    VariantProps<typeof buttonVariants> {
+  extends Omit<PressableProps, "children">, VariantProps<typeof buttonVariants> {
   label: string;
   loading?: boolean;
   className?: string;

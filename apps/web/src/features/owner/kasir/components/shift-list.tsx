@@ -13,15 +13,18 @@ import type { PageResponse } from "@/shared/api/response";
 function fmt(iso: string) {
   const d = new Date(iso);
   return d.toLocaleString("id-ID", {
-    day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
 function dur(openedAt: string, closedAt?: string) {
   const start = new Date(openedAt).getTime();
-  const end   = closedAt ? new Date(closedAt).getTime() : Date.now();
-  const mins  = Math.floor((end - start) / 60_000);
+  const end = closedAt ? new Date(closedAt).getTime() : Date.now();
+  const mins = Math.floor((end - start) / 60_000);
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return h > 0 ? `${h}j ${m}m` : `${m}m`;
@@ -53,9 +56,11 @@ function ShiftCard({
           <div className="flex items-center gap-2 mb-0.5">
             <span
               className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full"
-              style={isActive
-                ? { background: COLORS.brandLight, color: COLORS.brandDark }
-                : { background: COLORS.gray100, color: COLORS.gray600 }}
+              style={
+                isActive
+                  ? { background: COLORS.brandLight, color: COLORS.brandDark }
+                  : { background: COLORS.gray100, color: COLORS.gray600 }
+              }
             >
               {isActive ? <Clock size={9} /> : <History size={9} />}
               {isActive ? "Aktif" : "Selesai"}
@@ -69,7 +74,10 @@ function ShiftCard({
         {isActive && (
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); onForceClose(shift.id); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onForceClose(shift.id);
+            }}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium rounded-lg border shrink-0"
             style={{ borderColor: COLORS.red300, color: ERR, background: ERR_BG }}
           >
@@ -109,7 +117,11 @@ function ShiftDetail({ shift, onClose }: { shift: Shift; onClose: () => void }) 
       <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-[15px] font-medium text-gray-900">Detail Shift</h3>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500"
+          >
             <X size={15} />
           </button>
         </div>
@@ -121,11 +133,16 @@ function ShiftDetail({ shift, onClose }: { shift: Shift; onClose: () => void }) 
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Outlet</span>
-            <span className="font-medium text-gray-900 text-right max-w-[55%]">{shift.outletName}</span>
+            <span className="font-medium text-gray-900 text-right max-w-[55%]">
+              {shift.outletName}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Status</span>
-            <span className="font-medium" style={{ color: isActive ? COLORS.brandDark : COLORS.gray600 }}>
+            <span
+              className="font-medium"
+              style={{ color: isActive ? COLORS.brandDark : COLORS.gray600 }}
+            >
               {isActive ? "Aktif" : "Selesai"}
             </span>
           </div>
@@ -158,8 +175,12 @@ function ShiftDetail({ shift, onClose }: { shift: Shift; onClose: () => void }) 
             {shift.selisih !== undefined && (
               <div className="flex justify-between">
                 <span className="text-gray-500">Selisih</span>
-                <span className="font-medium" style={{ color: shift.selisih >= 0 ? COLORS.brandDark : ERR }}>
-                  {shift.selisih >= 0 ? "+" : ""}{formatRp(shift.selisih)}
+                <span
+                  className="font-medium"
+                  style={{ color: shift.selisih >= 0 ? COLORS.brandDark : ERR }}
+                >
+                  {shift.selisih >= 0 ? "+" : ""}
+                  {formatRp(shift.selisih)}
                 </span>
               </div>
             )}
@@ -169,13 +190,16 @@ function ShiftDetail({ shift, onClose }: { shift: Shift; onClose: () => void }) 
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Total Omzet</span>
-              <span className="font-medium" style={{ color: BRAND }}>{formatRp(shift.totalOmzet)}</span>
+              <span className="font-medium" style={{ color: BRAND }}>
+                {formatRp(shift.totalOmzet)}
+              </span>
             </div>
           </div>
         </div>
 
         <button
-          type="button" onClick={onClose}
+          type="button"
+          onClick={onClose}
           className="mt-5 w-full px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
         >
           Tutup
@@ -204,20 +228,24 @@ export function ShiftList({
   const activeCount = stats?.activeCount ?? 0;
   const closedCount = stats?.closedCount ?? 0;
 
-  const [detail, setDetail]   = useState<Shift | null>(null);
+  const [detail, setDetail] = useState<Shift | null>(null);
   const [closing, setClosing] = useState<string | null>(null);
 
   const setTab = (t: "active" | "history") => {
     const next = new URLSearchParams();
     next.set("tab", "shift");
     if (t === "history") next.set("stab", "history");
-    startTransition(() => { router.push(`${pathname}?${next}`); });
+    startTransition(() => {
+      router.push(`${pathname}?${next}`);
+    });
   };
 
   const goPage = (p1: number) => {
     const next = new URLSearchParams(params.toString());
     next.set("page", String(p1 - 1));
-    startTransition(() => { router.push(`${pathname}?${next}`); });
+    startTransition(() => {
+      router.push(`${pathname}?${next}`);
+    });
   };
 
   const confirmForceClose = async () => {
@@ -237,9 +265,11 @@ export function ShiftList({
             type="button"
             onClick={() => setTab(t)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-lg transition"
-            style={stab === t
-              ? { background: BRAND_LIGHT, color: COLORS.brandDark }
-              : { background: COLORS.gray100, color: COLORS.gray500 }}
+            style={
+              stab === t
+                ? { background: BRAND_LIGHT, color: COLORS.brandDark }
+                : { background: COLORS.gray100, color: COLORS.gray500 }
+            }
           >
             {t === "active" ? <Clock size={13} /> : <History size={13} />}
             {t === "active" ? `Shift Aktif (${activeCount})` : `Riwayat (${closedCount})`}
@@ -291,17 +321,31 @@ export function ShiftList({
             <p className="text-[13px] text-gray-500 mb-1">
               Shift ini akan ditutup paksa. Kas akhir akan dihitung otomatis dari kas awal + omzet.
             </p>
-            <p className="text-[12px] mb-5" style={{ color: COLORS.goldFg3, background: WARN_BG, borderRadius: 6, padding: "6px 10px" }}>
+            <p
+              className="text-[12px] mb-5"
+              style={{
+                color: COLORS.goldFg3,
+                background: WARN_BG,
+                borderRadius: 6,
+                padding: "6px 10px",
+              }}
+            >
               Gunakan hanya jika kasir lupa menutup shift sendiri.
             </p>
             <div className="flex gap-3">
-              <button type="button" onClick={confirmForceClose}
+              <button
+                type="button"
+                onClick={confirmForceClose}
                 className="px-4 py-2 text-[13px] font-medium text-white rounded-lg"
-                style={{ background: ERR }}>
+                style={{ background: ERR }}
+              >
                 Force Close
               </button>
-              <button type="button" onClick={() => setClosing(null)}
-                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => setClosing(null)}
+                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+              >
                 Batal
               </button>
             </div>

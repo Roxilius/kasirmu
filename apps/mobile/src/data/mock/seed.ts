@@ -13,13 +13,17 @@ import {
   MOCK_DEBT_RECORDS,
   MOCK_DISCOUNTS,
   MOCK_PAYMENT_METHODS,
-  MOCK_MIDTRANS,
   MOCK_BUSINESS_SETTINGS,
-  midtransApiBase,
   createMockTransactions,
 } from "@kasirmu/mock";
-import type { PaymentMethodRow, MidtransConfigRow } from "@/src/db/schema";
-import { midtransPublicToRow, paymentConfigToRow } from "@/src/shared/lib/payment-config";
+import type { PaymentMethodRow } from "@/src/db/schema";
+import { paymentConfigToRow } from "@/src/shared/lib/payment-config";
+
+/**
+ * Id produk mock kanonik — sentinel deteksi "DB ini pernah di-seed mock"
+ * (dipakai bootstrap/reconcile utk wipe satu kali saat pindah ke mode BE).
+ */
+export { ID_PROD_KOPI_SUSU as MOCK_SEED_SENTINEL_PRODUCT_ID } from "@kasirmu/mock";
 
 /** UUID v4-format deterministik dari sebuah seed string (untuk data mock lokal). */
 export function uid(seed: string): string {
@@ -79,15 +83,10 @@ export const TAX_CONFIG: TaxConfig = {
   ppnIncluded: MOCK_BUSINESS_SETTINGS.ppnIncluded,
 };
 
-// Metode bayar & kredensial Midtrans = derivasi dari owner setting BERSAMA (@kasirmu/mock) via
-// transform yang SAMA dengan sync engine (lib/payment-config). serverKey TIDAK ikut ke device.
-export const PAYMENT_METHODS_CONFIG: PaymentMethodRow[] = MOCK_PAYMENT_METHODS.map(paymentConfigToRow);
-
-export const MIDTRANS_CONFIG: MidtransConfigRow = midtransPublicToRow({
-  enabled: MOCK_MIDTRANS.enabled,
-  apiBaseUrl: midtransApiBase(MOCK_MIDTRANS.environment),
-  clientKey: MOCK_MIDTRANS.clientKey,
-});
+// Metode bayar = derivasi dari owner setting BERSAMA (@kasirmu/mock) via transform yang SAMA dengan
+// sync engine (lib/payment-config). Semua metode dikonfirmasi manual (tanpa gateway online).
+export const PAYMENT_METHODS_CONFIG: PaymentMethodRow[] =
+  MOCK_PAYMENT_METHODS.map(paymentConfigToRow);
 
 // Diskon = sumber bersama @kasirmu/mock (sama dengan web).
 export const DISCOUNTS = MOCK_DISCOUNTS;

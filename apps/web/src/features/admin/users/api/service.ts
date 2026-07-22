@@ -1,5 +1,13 @@
 import "server-only";
-import type { Owner, OwnerStatus, PaketName, SubscriptionHistoryItem, Toko, OwnerStats, OwnerUpsertInput } from "@kasirmu/types";
+import type {
+  Owner,
+  OwnerStatus,
+  PaketName,
+  SubscriptionHistoryItem,
+  Toko,
+  OwnerStats,
+  OwnerUpsertInput,
+} from "@kasirmu/types";
 import { MOCK_OWNERS, MOCK_SUB_HISTORY, MOCK_TOKOS_OF_USER } from "./_mock/owners";
 import { mockStore, setAll } from "@/server/mock-store";
 
@@ -45,8 +53,18 @@ const PAKET_MRR: Record<PaketName, number> = {
 };
 
 const ID_MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
 ];
 
 function initials(name: string): string {
@@ -87,7 +105,10 @@ export async function upsertOwner(input: OwnerUpsertInput): Promise<Owner> {
         avatar: initials(input.name),
         mrr,
       };
-      setAll(owners, owners.map((o) => (o.id === input.id ? updated : o)));
+      setAll(
+        owners,
+        owners.map((o) => (o.id === input.id ? updated : o)),
+      );
       return updated;
     }
   }
@@ -113,14 +134,14 @@ export async function upsertOwner(input: OwnerUpsertInput): Promise<Owner> {
   return created;
 }
 
-export async function setOwnerStatus(
-  id: string,
-  status: OwnerStatus,
-): Promise<Owner | null> {
+export async function setOwnerStatus(id: string, status: OwnerStatus): Promise<Owner | null> {
   const idx = owners.findIndex((o) => o.id === id);
   if (idx === -1) return null;
   const updated: Owner = { ...owners[idx], status, mrr: deriveMrr(owners[idx].paket, status) };
-  setAll(owners, owners.map((o) => (o.id === id ? updated : o)));
+  setAll(
+    owners,
+    owners.map((o) => (o.id === id ? updated : o)),
+  );
   return updated;
 }
 
@@ -132,9 +153,7 @@ function genTempPassword(): string {
 }
 
 /** Demo: Owner tidak menyimpan password, jadi hanya menghasilkan password sementara. */
-export async function resetOwnerPassword(
-  id: string,
-): Promise<{ tempPassword: string } | null> {
+export async function resetOwnerPassword(id: string): Promise<{ tempPassword: string } | null> {
   const exists = owners.some((o) => o.id === id);
   if (!exists) return null;
   return { tempPassword: genTempPassword() };

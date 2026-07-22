@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  ArrowLeft,
-  Briefcase,
-  CreditCard,
-  Power,
-  Save,
-  Sparkles,
-  User,
-} from "lucide-react";
+import { ArrowLeft, Briefcase, CreditCard, Power, Save, Sparkles, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
@@ -17,7 +9,12 @@ import { PaketBadge, StatusBadge } from "@/features/admin/shared/components/badg
 import { SearchableSelect } from "@/shared/ui/searchable-select";
 import { PhoneInput } from "@/shared/ui/phone-input";
 import { COLORS, BRAND, BRAND_DARK, ERR } from "@/shared/lib/theme";
-import { BUSINESS_TYPES, BUSINESS_TYPE_LABELS, OWNER_STATUSES, PAKET_NAMES } from "@kasirmu/constants";
+import {
+  BUSINESS_TYPES,
+  BUSINESS_TYPE_LABELS,
+  OWNER_STATUSES,
+  PAKET_NAMES,
+} from "@kasirmu/constants";
 import type { BusinessType, Owner, OwnerStatus, PaketName } from "@kasirmu/types";
 
 export interface OwnerFormValues {
@@ -43,7 +40,10 @@ export interface OwnerFormProps {
 const PAKET_OPTIONS: readonly PaketName[] = PAKET_NAMES;
 
 const STATUS_LABEL: Record<OwnerStatus, string> = {
-  active: "Active", trial: "Trial", past_due: "Past Due", suspended: "Suspended",
+  active: "Active",
+  trial: "Trial",
+  past_due: "Past Due",
+  suspended: "Suspended",
 };
 const STATUS_OPTIONS = OWNER_STATUSES.map((value) => ({ value, label: STATUS_LABEL[value] }));
 
@@ -170,16 +170,27 @@ export function OwnerForm({ owner, onSave, onSuspend }: OwnerFormProps) {
               type="email"
               {...register("email", {
                 required: "Email wajib diisi",
-                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Format email tidak valid" },
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "Format email tidak valid",
+                },
               })}
               className={INPUT_CLASS}
             />
           </Field>
           <Field label="Telepon">
-            <Controller name="phone" control={control}
+            <Controller
+              name="phone"
+              control={control}
               render={({ field }) => (
-                <PhoneInput className={INPUT_CLASS} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
-              )} />
+                <PhoneInput
+                  className={INPUT_CLASS}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
           </Field>
           <Field label="Kota">
             <input type="text" {...register("city")} className={INPUT_CLASS} />
@@ -201,7 +212,10 @@ export function OwnerForm({ owner, onSave, onSuspend }: OwnerFormProps) {
                   className="w-full"
                   value={field.value}
                   onChange={field.onChange}
-                  options={BUSINESS_TYPES.map((t) => ({ value: t, label: BUSINESS_TYPE_LABELS[t] }))}
+                  options={BUSINESS_TYPES.map((t) => ({
+                    value: t,
+                    label: BUSINESS_TYPE_LABELS[t],
+                  }))}
                 />
               )}
             />

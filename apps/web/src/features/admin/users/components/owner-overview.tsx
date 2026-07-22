@@ -17,10 +17,7 @@ export function OwnerOverview({ owner, tokos }: { owner: Owner; tokos: Toko[] })
         <div className="grid grid-cols-3 gap-4 mt-5">
           <Stat label="Outlet aktif" value={String(tokos.length)} unit="cabang" />
           <Stat label="Kasir terdaftar" value={fmtNumber(totalKasir)} unit="orang" />
-          <Stat
-            label="Revenue bulan ini"
-            value={totalSales ? fmtRpCompact(totalSales) : "—"}
-          />
+          <Stat label="Revenue bulan ini" value={totalSales ? fmtRpCompact(totalSales) : "—"} />
         </div>
       </div>
 

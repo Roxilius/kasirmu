@@ -16,7 +16,15 @@ export interface PromoScreenView {
 
 const EMPTY_PAGE: PageResponse<DiscountConfig> = {
   content: [],
-  metadata: { page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 
 export async function getPromoScreen(filter: PromoFilter): Promise<PromoScreenView> {

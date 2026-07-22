@@ -105,7 +105,13 @@ export function DashOverview({ summary }: { summary: DashboardSummary }) {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={COLORS.gray100} vertical={false} />
-            <XAxis dataKey="month" stroke={COLORS.gray400} fontSize={11} axisLine={false} tickLine={false} />
+            <XAxis
+              dataKey="month"
+              stroke={COLORS.gray400}
+              fontSize={11}
+              axisLine={false}
+              tickLine={false}
+            />
             <YAxis
               stroke={COLORS.gray400}
               fontSize={11}
@@ -114,10 +120,20 @@ export function DashOverview({ summary }: { summary: DashboardSummary }) {
               tickFormatter={(v) => `${v}jt`}
             />
             <Tooltip
-              contentStyle={{ fontSize: 11, borderRadius: 6, border: `1px solid ${COLORS.gray200}` }}
+              contentStyle={{
+                fontSize: 11,
+                borderRadius: 6,
+                border: `1px solid ${COLORS.gray200}`,
+              }}
               formatter={(v) => [`Rp ${v} jt`, "MRR"]}
             />
-            <Area type="monotone" dataKey="mrr" stroke={BRAND} strokeWidth={2} fill="url(#mrr-grad)" />
+            <Area
+              type="monotone"
+              dataKey="mrr"
+              stroke={BRAND}
+              strokeWidth={2}
+              fill="url(#mrr-grad)"
+            />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -187,7 +203,9 @@ export function DashOverview({ summary }: { summary: DashboardSummary }) {
                   </div>
                   <div className="text-[11px] text-gray-400 mt-0.5">{a.time}</div>
                 </div>
-                {a.type === "fail" && <AlertCircle size={14} style={{ color: COLORS.roseBright }} />}
+                {a.type === "fail" && (
+                  <AlertCircle size={14} style={{ color: COLORS.roseBright }} />
+                )}
                 {a.type === "upgrade" && <ArrowUpRight size={14} style={{ color: BRAND }} />}
                 {a.type === "payment" && <CheckCircle2 size={14} style={{ color: BRAND }} />}
                 {a.type === "suspend" && <XCircle size={14} className="text-gray-400" />}

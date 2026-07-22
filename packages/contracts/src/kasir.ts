@@ -28,10 +28,28 @@ export const createDebtRequestSchema = z.object({
   targetIds: z.array(z.string()).nullable().optional(),
 });
 
+// ── Terminal (registrasi device per outlet) ─────────────────────────
+export const terminalClaimRequestSchema = z.object({
+  outletId: z.string(),
+  /** Id instalasi device (stabil per-app-install) — kunci idempotensi claim. */
+  deviceFingerprint: z.string(),
+  label: z.string().optional(),
+});
+export const terminalResponseSchema = z.object({
+  id: z.string(),
+  outletId: z.string(),
+  /** Kode terminal urut per outlet ("01","02"); segmen pembeda kode dokumen device. */
+  code: z.string(),
+  deviceFingerprint: z.string(),
+  label: z.string().optional(),
+});
+
 // ── Shift ───────────────────────────────────────────────────────────
 export const openShiftRequestSchema = z.object({
   outletId: z.string(),
   kasAwal: z.number().int().nonnegative(),
+  // Kode shift device-authoritative (mis. "SH-01-160626-001"); BE simpan apa adanya (tak renumber).
+  code: z.string(),
 });
 export const closeShiftRequestSchema = z.object({
   kasAkhir: z.number().int().nonnegative(),
@@ -39,6 +57,7 @@ export const closeShiftRequestSchema = z.object({
 });
 export const shiftResponseSchema = z.object({
   id: z.string(),
+  code: z.string(),
   kasirId: z.string(),
   kasirName: z.string(),
   outletId: z.string(),
@@ -68,3 +87,5 @@ export type CreateDebtRequest = z.infer<typeof createDebtRequestSchema>;
 export type OpenShiftRequest = z.infer<typeof openShiftRequestSchema>;
 export type CloseShiftRequest = z.infer<typeof closeShiftRequestSchema>;
 export type ShiftResponse = z.infer<typeof shiftResponseSchema>;
+export type TerminalClaimRequest = z.infer<typeof terminalClaimRequestSchema>;
+export type TerminalResponse = z.infer<typeof terminalResponseSchema>;

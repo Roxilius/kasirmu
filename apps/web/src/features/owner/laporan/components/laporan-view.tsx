@@ -6,23 +6,23 @@ import { usePathname, useRouter } from "next/navigation";
 import { COLORS, BRAND_LIGHT, BRAND_DARK } from "@/shared/lib/theme";
 import { useUrlTab } from "@/shared/hooks/use-url-tab";
 import type { LaporanScreenView } from "../api/views";
-import { TabOmzet }  from "./tab-omzet";
+import { TabOmzet } from "./tab-omzet";
 import { TabProduk } from "./tab-produk";
-import { TabStok }   from "./tab-stok";
-import { TabKasir }  from "./tab-kasir";
+import { TabStok } from "./tab-stok";
+import { TabKasir } from "./tab-kasir";
 
 const TABS = [
-  { id: "omzet",  label: "Omzet",          icon: BarChart2   },
-  { id: "produk", label: "Produk",          icon: ShoppingBag },
-  { id: "stok",   label: "Stok",           icon: Package     },
-  { id: "kasir",  label: "Kinerja Kasir",  icon: Users       },
+  { id: "omzet", label: "Omzet", icon: BarChart2 },
+  { id: "produk", label: "Produk", icon: ShoppingBag },
+  { id: "stok", label: "Stok", icon: Package },
+  { id: "kasir", label: "Kinerja Kasir", icon: Users },
 ] as const;
 
 const PERIOD_OPTIONS = [
-  { label: "7 Hari",   days: 7   },
-  { label: "30 Hari",  days: 30  },
-  { label: "90 Hari",  days: 90  },
-  { label: "1 Tahun",  days: 365 },
+  { label: "7 Hari", days: 7 },
+  { label: "30 Hari", days: 30 },
+  { label: "90 Hari", days: 90 },
+  { label: "1 Tahun", days: 365 },
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];
@@ -51,7 +51,9 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
         if (v === undefined || v === "") next.delete(k);
         else next.set(k, v);
       }
-      startTransition(() => { router.push(next.toString() ? `${pathname}?${next}` : pathname); });
+      startTransition(() => {
+        router.push(next.toString() ? `${pathname}?${next}` : pathname);
+      });
     },
     [pathname, router],
   );
@@ -60,7 +62,9 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
     <div className="p-6 max-w-5xl mx-auto">
       <div className="mb-5">
         <h1 className="text-[20px] font-semibold text-gray-900">Laporan &amp; Analitik</h1>
-        <p className="text-[13px] text-gray-500 mt-0.5">Pantau performa bisnis, produk, stok, dan kasir</p>
+        <p className="text-[13px] text-gray-500 mt-0.5">
+          Pantau performa bisnis, produk, stok, dan kasir
+        </p>
       </div>
 
       {/* Period filter bar */}
@@ -70,11 +74,15 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
             <button
               key={p.label}
               type="button"
-              onClick={() => setParams({ periodDays: String(p.days), from: undefined, to: undefined })}
+              onClick={() =>
+                setParams({ periodDays: String(p.days), from: undefined, to: undefined })
+              }
               className="px-3 py-1.5 text-[12px] font-medium rounded-md transition"
-              style={i === activePeriodIdx
-                ? { background: BRAND_LIGHT, color: BRAND_DARK }
-                : { background: COLORS.gray100, color: COLORS.gray500 }}
+              style={
+                i === activePeriodIdx
+                  ? { background: BRAND_LIGHT, color: BRAND_DARK }
+                  : { background: COLORS.gray100, color: COLORS.gray500 }
+              }
             >
               {p.label}
             </button>
@@ -87,7 +95,9 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
             type="date"
             value={currentFrom}
             max={currentTo || undefined}
-            onChange={(e) => setParams({ from: e.target.value || undefined, periodDays: undefined })}
+            onChange={(e) =>
+              setParams({ from: e.target.value || undefined, periodDays: undefined })
+            }
             className="px-3 py-1.5 text-[12px] border border-gray-200 rounded-md focus:outline-none bg-white text-gray-700"
           />
           <span className="text-[11px] text-gray-500">Sampai</span>
@@ -118,9 +128,16 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
             type="button"
             onClick={() => setTab(id)}
             className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition whitespace-nowrap"
-            style={tab === id
-              ? { borderColor: COLORS.brand, color: BRAND_DARK, background: BRAND_LIGHT, borderRadius: "6px 6px 0 0" }
-              : { borderColor: "transparent", color: COLORS.gray500 }}
+            style={
+              tab === id
+                ? {
+                    borderColor: COLORS.brand,
+                    color: BRAND_DARK,
+                    background: BRAND_LIGHT,
+                    borderRadius: "6px 6px 0 0",
+                  }
+                : { borderColor: "transparent", color: COLORS.gray500 }
+            }
           >
             <Icon size={14} />
             {label}
@@ -135,7 +152,7 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
         </div>
       ) : (
         <>
-          {tab === "omzet"  && (
+          {tab === "omzet" && (
             <TabOmzet
               harian={data.omzetHarian}
               mingguan={data.omzetMingguan}
@@ -143,8 +160,8 @@ export function LaporanView({ initialData }: { initialData: LaporanScreenView })
             />
           )}
           {tab === "produk" && <TabProduk products={data.topProducts} />}
-          {tab === "stok"   && <TabStok   stock={data.stockReport} />}
-          {tab === "kasir"  && <TabKasir  kasirs={data.kasirPerformance} />}
+          {tab === "stok" && <TabStok stock={data.stockReport} />}
+          {tab === "kasir" && <TabKasir kasirs={data.kasirPerformance} />}
         </>
       )}
     </div>

@@ -1,0 +1,1 @@
+export { claimTerminal } from "./service";

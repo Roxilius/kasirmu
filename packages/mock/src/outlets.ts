@@ -1,9 +1,5 @@
 ﻿import type { Outlet } from "@kasirmu/types";
-import {
-  ID_OUTLET_MENTENG,
-  ID_OUTLET_TEBET,
-  ID_OUTLET_SUDIRMAN,
-} from "./ids";
+import { ID_OUTLET_MENTENG, ID_OUTLET_TEBET, ID_OUTLET_SUDIRMAN } from "./ids";
 
 export const MOCK_OUTLETS: Outlet[] = [
   {

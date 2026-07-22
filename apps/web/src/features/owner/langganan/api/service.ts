@@ -2,11 +2,23 @@ import "server-only";
 import type { MidtransChargeResult, MidtransPaymentStatus, Paket } from "@kasirmu/types";
 import type { OwnerPackage } from "@/features/owner/outlet/types";
 import type {
-  BillingPreference, Invoice, MidtransClientInfo, PaymentMethodOption,
-  RenewalMode, SubscriptionChargeInput, SubscriptionData, SubscriptionPaymentMethod, SubscriptionPlan,
+  BillingPreference,
+  Invoice,
+  MidtransClientInfo,
+  PaymentMethodOption,
+  RenewalMode,
+  SubscriptionChargeInput,
+  SubscriptionData,
+  SubscriptionPaymentMethod,
+  SubscriptionPlan,
 } from "../types";
 import { charge, getStatus, midtransClientApiBase, midtransClientKey } from "./midtrans-gateway";
-import { MOCK_ACTIVE_PACKAGE, MOCK_INVOICES, MOCK_RENEW_DATE, MOCK_STATUS } from "./_mock/langganan";
+import {
+  MOCK_ACTIVE_PACKAGE,
+  MOCK_INVOICES,
+  MOCK_RENEW_DATE,
+  MOCK_STATUS,
+} from "./_mock/langganan";
 // Satu sumber kebenaran (mock) = @kasirmu/mock — payment config, katalog paket & fitur platform.
 // Dibaca langsung (bukan lintas-feature ke admin); BE asli menyusun ini dari tabel paket yang sama.
 // Saat API_BASE_URL diisi, route ini tak dipakai — BE yang menyusun allowedMethods/plans.
@@ -118,17 +130,20 @@ const isTokenizable = (m: SubscriptionPaymentMethod) => m === "card" || m === "e
 export async function confirmBinding(method: SubscriptionPaymentMethod): Promise<SubscriptionData> {
   const found = (await allowedMethods()).find((m) => m.method === method);
   if (found && isTokenizable(method)) {
-    store.billingPreference = { renewalMode: "auto", savedInstrument: { method: found.method, label: found.label } };
+    store.billingPreference = {
+      renewalMode: "auto",
+      savedInstrument: { method: found.method, label: found.label },
+    };
   }
   return getSubscription();
 }
 
 // ── Pembayaran custom Midtrans Core API (tanpa redirect Snap) ──────────────
-const fmtDate = (d: Date) =>
-  d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
 
 /** Nominal tagihan untuk sebuah intent charge (paket upgrade / invoice tertunda). */
-async function grossAmountFor(input: SubscriptionChargeInput): Promise<{ amount: number; invoiceId?: string }> {
+async function grossAmountFor(
+  input: SubscriptionChargeInput,
+): Promise<{ amount: number; invoiceId?: string }> {
   if (input.purpose === "upgrade") {
     const plans = await subscriptionPlans();
     const plan = plans.find((p) => p.id === input.pkg);
@@ -147,7 +162,9 @@ async function grossAmountFor(input: SubscriptionChargeInput): Promise<{ amount:
  * Mulai charge langganan via Core API. Server yang menentukan nominal (anti-tamper), membuat
  * orderId, lalu mencatat intent agar saat status lunas efeknya diterapkan (paket aktif/invoice lunas).
  */
-export async function createSubscriptionCharge(input: SubscriptionChargeInput): Promise<MidtransChargeResult> {
+export async function createSubscriptionCharge(
+  input: SubscriptionChargeInput,
+): Promise<MidtransChargeResult> {
   const { amount, invoiceId } = await grossAmountFor(input);
   const orderId = `sub-${input.purpose}-${crypto.randomUUID()}`;
   store.pendingCharges = {
@@ -171,15 +188,22 @@ function applyPaidIntent(orderId: string): void {
     store.activePackage = intent.pkg;
     store.pendingDowngrade = null;
   } else if (intent.purpose === "invoice" && intent.invoiceId) {
-    store.invoices = store.invoices.map((inv): Invoice =>
-      inv.id === intent.invoiceId ? { ...inv, status: "paid", paidAt: fmtDate(new Date()) } : inv,
+    store.invoices = store.invoices.map(
+      (inv): Invoice =>
+        // ISO string (bukan teks terlokalisasi) — FE memformat sendiri; string lokal
+        // membuat `new Date(paidAt)` = Invalid Date di tab tagihan.
+        inv.id === intent.invoiceId
+          ? { ...inv, status: "paid", paidAt: new Date().toISOString() }
+          : inv,
     );
   }
   store.pendingCharges = { ...store.pendingCharges, [orderId]: { ...intent, applied: true } };
 }
 
 /** Poll status charge (ternormalisasi). Saat "paid", terapkan efek (paket/invoice) lalu balik status. */
-export async function getSubscriptionPaymentStatus(orderId: string): Promise<MidtransPaymentStatus> {
+export async function getSubscriptionPaymentStatus(
+  orderId: string,
+): Promise<MidtransPaymentStatus> {
   const status = await getStatus(orderId);
   if (status === "paid") applyPaidIntent(orderId);
   return status;
@@ -190,10 +214,23 @@ export async function getSubscriptionPaymentStatus(orderId: string): Promise<Mid
  * Kartu: `cardTokenId` hasil tokenisasi client-side (BE asli `save_token_id`); e-wallet: account
  * linking (mock = langsung sukses). Menyimpan instrumen ter-mask via confirmBinding.
  */
-export async function connectAutoRenewal(method: SubscriptionPaymentMethod): Promise<SubscriptionData> {
+export async function connectAutoRenewal(
+  method: SubscriptionPaymentMethod,
+): Promise<SubscriptionData> {
   return confirmBinding(method);
 }
 
+/** Cari invoice by nomor (dipakai route PDF invoice mock). */
+export async function getInvoiceByNo(invoiceNo: string): Promise<Invoice | null> {
+  return store.invoices.find((i) => i.invoiceNo === invoiceNo) ?? null;
+}
+
 export function getMidtransClientInfo(): MidtransClientInfo {
-  return { clientKey: midtransClientKey(), apiBaseUrl: midtransClientApiBase() };
+  // allowMockFallback: file ini hanya berjalan sebagai mock BFF (saat API_BASE_URL
+  // terisi, route lokal tak pernah dilewati) → token simulasi aman diizinkan.
+  return {
+    clientKey: midtransClientKey(),
+    apiBaseUrl: midtransClientApiBase(),
+    allowMockFallback: true,
+  };
 }

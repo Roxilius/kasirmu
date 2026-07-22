@@ -9,7 +9,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     if (!body.memberId) return apiBadRequest("Member wajib dipilih");
-    if (!body.amount || Number(body.amount) <= 0) return apiBadRequest("Jumlah pembayaran harus lebih dari 0");
+    if (!body.amount || Number(body.amount) <= 0)
+      return apiBadRequest("Jumlah pembayaran harus lebih dari 0");
     const data = await createPaymentRecord({
       memberId: body.memberId,
       amount: Number(body.amount),

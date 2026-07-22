@@ -21,7 +21,10 @@ interface OutletFormProps {
 // Daftar nilai enum = @kasirmu/constants (kontrak); label = presentasi FE.
 // `locked` dikecualikan: status sistem (mis. akibat downgrade), bukan pilihan owner.
 const STATUS_LABEL: Record<Outlet["status"], string> = {
-  open: "Buka", closed: "Tutup", maintenance: "Maintenance", locked: "Terkunci",
+  open: "Buka",
+  closed: "Tutup",
+  maintenance: "Maintenance",
+  locked: "Terkunci",
 };
 const STATUS_OPTIONS = OUTLET_STATUSES.filter((s) => s !== "locked").map((value) => ({
   value,
@@ -29,25 +32,38 @@ const STATUS_OPTIONS = OUTLET_STATUSES.filter((s) => s !== "locked").map((value)
 }));
 
 export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
-  const [saving, setSaving]           = useState(false);
+  const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [preview, setPreview]         = useState<string | undefined>(initial?.imageUrl);
-  const fileRef                       = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | undefined>(initial?.imageUrl);
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const { register, handleSubmit, setValue, control, formState: { errors } } =
-    useForm<OutletFormValues>({
-      defaultValues: initial
-        ? {
-            name: initial.name, address: initial.address, phone: initial.phone,
-            openTime: initial.openTime, closeTime: initial.closeTime,
-            imageUrl: initial.imageUrl ?? "", status: initial.status,
-          }
-        : {
-            name: "", address: "", phone: "",
-            openTime: "08:00", closeTime: "22:00",
-            imageUrl: "", status: "open",
-          },
-    });
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm<OutletFormValues>({
+    defaultValues: initial
+      ? {
+          name: initial.name,
+          address: initial.address,
+          phone: initial.phone,
+          openTime: initial.openTime,
+          closeTime: initial.closeTime,
+          imageUrl: initial.imageUrl ?? "",
+          status: initial.status,
+        }
+      : {
+          name: "",
+          address: "",
+          phone: "",
+          openTime: "08:00",
+          closeTime: "22:00",
+          imageUrl: "",
+          status: "open",
+        },
+  });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -78,7 +94,8 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
     }
   };
 
-  const inp = "w-full px-3 py-2 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400";
+  const inp =
+    "w-full px-3 py-2 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400";
   const lbl = "block text-[12px] font-medium text-gray-700 mb-1";
   const errCls = "text-[11px] mt-0.5";
 
@@ -90,8 +107,11 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
           <h2 className="text-[15px] font-medium text-gray-900">
             {initial ? "Edit Outlet" : "Tambah Outlet"}
           </h2>
-          <button type="button" onClick={onCancel}
-            className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500"
+          >
             <X size={16} />
           </button>
         </div>
@@ -99,7 +119,10 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4">
           {serverError && (
-            <div className="px-4 py-3 rounded-lg text-[13px]" style={{ background: ERR_BG, color: ERR }}>
+            <div
+              className="px-4 py-3 rounded-lg text-[13px]"
+              style={{ background: ERR_BG, color: ERR }}
+            >
               {serverError}
             </div>
           )}
@@ -122,7 +145,9 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
                     unoptimized
                   />
                 ) : (
-                  <span className="text-[10px] text-gray-400 text-center px-1">Klik untuk pilih foto</span>
+                  <span className="text-[10px] text-gray-400 text-center px-1">
+                    Klik untuk pilih foto
+                  </span>
                 )}
               </div>
               <div className="flex-1">
@@ -143,7 +168,10 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
                 {preview && (
                   <button
                     type="button"
-                    onClick={() => { setPreview(undefined); setValue("imageUrl", ""); }}
+                    onClick={() => {
+                      setPreview(undefined);
+                      setValue("imageUrl", "");
+                    }}
                     className="ml-2 px-3 py-1.5 text-[12px] border border-gray-200 rounded-md hover:bg-gray-50 text-gray-500"
                   >
                     Hapus
@@ -156,30 +184,54 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
 
           {/* Nama */}
           <div>
-            <label className={lbl}>Nama Outlet <span style={{ color: ERR }}>*</span></label>
-            <input className={inp} placeholder="cth. Outlet Pusat - Menteng"
-              {...register("name", { required: "Wajib diisi" })} />
-            {errors.name && <p className={errCls} style={{ color: ERR }}>{errors.name.message}</p>}
+            <label className={lbl}>
+              Nama Outlet <span style={{ color: ERR }}>*</span>
+            </label>
+            <input
+              className={inp}
+              placeholder="cth. Outlet Pusat - Menteng"
+              {...register("name", { required: "Wajib diisi" })}
+            />
+            {errors.name && (
+              <p className={errCls} style={{ color: ERR }}>
+                {errors.name.message}
+              </p>
+            )}
           </div>
 
           {/* Alamat */}
           <div>
-            <label className={lbl}>Alamat <span style={{ color: ERR }}>*</span></label>
+            <label className={lbl}>
+              Alamat <span style={{ color: ERR }}>*</span>
+            </label>
             <textarea
-              className={`${inp} resize-none`} rows={2}
+              className={`${inp} resize-none`}
+              rows={2}
               placeholder="Jl. Contoh No. 1, Kelurahan, Kota"
               {...register("address", { required: "Wajib diisi" })}
             />
-            {errors.address && <p className={errCls} style={{ color: ERR }}>{errors.address.message}</p>}
+            {errors.address && (
+              <p className={errCls} style={{ color: ERR }}>
+                {errors.address.message}
+              </p>
+            )}
           </div>
 
           {/* Telepon */}
           <div>
             <label className={lbl}>Nomor Telepon</label>
-            <Controller name="phone" control={control}
+            <Controller
+              name="phone"
+              control={control}
               render={({ field }) => (
-                <PhoneInput className={inp} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
-              )} />
+                <PhoneInput
+                  className={inp}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
           </div>
 
           {/* Jam Operasional */}
@@ -197,24 +249,33 @@ export function OutletForm({ initial, onSuccess, onCancel }: OutletFormProps) {
           {/* Status */}
           <div>
             <label className={lbl}>Status</label>
-            <Controller name="status" control={control}
+            <Controller
+              name="status"
+              control={control}
               render={({ field }) => (
-                <SearchableSelect className="w-full" value={field.value} onChange={field.onChange}
-                  options={STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label }))} />
-              )} />
+                <SearchableSelect
+                  className="w-full"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={STATUS_OPTIONS.map((s) => ({ value: s.value, label: s.label }))}
+                />
+              )}
+            />
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-3 pt-1 border-t border-gray-100">
             <button
-              type="submit" disabled={saving}
+              type="submit"
+              disabled={saving}
               className="px-5 py-2 text-[13px] font-medium text-white rounded-lg disabled:opacity-60"
               style={{ background: BRAND }}
             >
               {saving ? "Menyimpan..." : initial ? "Simpan Perubahan" : "Tambah Outlet"}
             </button>
             <button
-              type="button" onClick={onCancel}
+              type="button"
+              onClick={onCancel}
               className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
             >
               Batal

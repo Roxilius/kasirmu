@@ -9,10 +9,10 @@ export interface LaporanFilter {
 }
 
 export interface LaporanData {
-  omzetHarian:    { day: string; date: string; omzet: number; txn: number }[];
-  omzetMingguan:  { week: string; omzet: number; txn: number }[];
-  omzetBulanan:   { month: string; omzet: number; txn: number }[];
-  topProducts:    {
+  omzetHarian: { day: string; date: string; omzet: number; txn: number }[];
+  omzetMingguan: { week: string; omzet: number; txn: number }[];
+  omzetBulanan: { month: string; omzet: number; txn: number }[];
+  topProducts: {
     rank: number;
     name: string;
     sku: string;
@@ -21,7 +21,7 @@ export interface LaporanData {
     revenue: number;
     avgPrice: number;
   }[];
-  stockReport:    StockEntry[];
+  stockReport: StockEntry[];
   kasirPerformance: {
     kasirId: string;
     name: string;

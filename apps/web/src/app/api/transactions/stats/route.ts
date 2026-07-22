@@ -9,12 +9,12 @@ export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
   const query: TransactionQuery = {
     outletId: p.get("outletId") ?? undefined,
-    kasirId:  p.get("kasirId")  ?? undefined,
-    method:   p.get("method")   ?? undefined,
-    status:   p.get("status")   ?? undefined,
-    q:        p.get("q")        ?? undefined,
-    from:     p.get("from")     ?? undefined,
-    to:       p.get("to")       ?? undefined,
+    kasirId: p.get("kasirId") ?? undefined,
+    method: p.get("method") ?? undefined,
+    status: p.get("status") ?? undefined,
+    q: p.get("q") ?? undefined,
+    from: p.get("from") ?? undefined,
+    to: p.get("to") ?? undefined,
   };
   return apiSuccess(await getTransactionStats(query), req);
 }

@@ -6,8 +6,5 @@ const productDelta = deltaResponseSchema(productSchema);
 /** Katalog granular (BE per-resource): pull delta produk. */
 export const catalogApi = {
   pullProducts: (since: string | null) =>
-    apiFetch(
-      `/products${since ? `?since=${encodeURIComponent(since)}` : ""}`,
-      productDelta,
-    ),
+    apiFetch(`/products${since ? `?since=${encodeURIComponent(since)}` : ""}`, productDelta),
 };

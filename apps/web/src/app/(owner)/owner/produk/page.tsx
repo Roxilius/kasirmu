@@ -38,7 +38,9 @@ export default async function ProdukPage({
     <div>
       <div className="mb-1">
         <h1 className="text-[22px] font-medium text-gray-900">Produk & Stok</h1>
-        <p className="text-[13px] text-gray-500">Kelola produk, kategori, satuan, dan stok semua outlet</p>
+        <p className="text-[13px] text-gray-500">
+          Kelola produk, kategori, satuan, dan stok semua outlet
+        </p>
       </div>
       <ProdukView initialData={data} />
     </div>

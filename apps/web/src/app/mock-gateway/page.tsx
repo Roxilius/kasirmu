@@ -28,16 +28,17 @@ export default async function MockGatewayPage({
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
-        <div className="text-white px-5 py-3 text-[13px] font-medium tracking-wide" style={{ background: COLORS.skyDarkest }}>
+        <div
+          className="text-white px-5 py-3 text-[13px] font-medium tracking-wide"
+          style={{ background: COLORS.skyDarkest }}
+        >
           Payment Gateway <span className="opacity-50">· Sandbox (mock)</span>
         </div>
         <div className="p-6 text-center">
           <ShieldCheck size={40} className="mx-auto mb-3 text-emerald-600" />
           <h1 className="text-[16px] font-semibold text-gray-900">{title}</h1>
           {desc && <p className="text-[12px] text-gray-500 mt-1">{desc}</p>}
-          {amount && (
-            <p className="text-[22px] font-bold text-gray-900 mt-3">{amount}</p>
-          )}
+          {amount && <p className="text-[22px] font-bold text-gray-900 mt-3">{amount}</p>}
           <p className="text-[11px] text-gray-400 mt-3">
             Halaman ini tiruan. Verifikasi nyata dijalankan gateway &amp; webhook backend.
           </p>

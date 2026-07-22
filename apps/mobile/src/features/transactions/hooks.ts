@@ -7,9 +7,7 @@ import { transactions, transactionItems, type TransactionItemRow } from "@/src/d
 import { transactionsDao, toTransaction } from "@/src/db/dao";
 
 export function useTransactions(): PosTransaction[] {
-  const txns = useLiveQuery(
-    db.select().from(transactions).orderBy(desc(transactions.createdAt)),
-  );
+  const txns = useLiveQuery(db.select().from(transactions).orderBy(desc(transactions.createdAt)));
   const items = useLiveQuery(db.select().from(transactionItems));
   return useMemo(() => {
     const byTxn = new Map<string, TransactionItemRow[]>();

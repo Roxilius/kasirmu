@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { Colors } from "@/src/shared/theme";
-import { View, Text, Pressable, Modal, ScrollView, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  Modal,
+  ScrollView,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -35,7 +45,11 @@ export default function ScanModal({ visible, onClose, onProduct }: ScanModalProp
         className="bg-black/50"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <ScrollView contentContainerClassName="grow justify-center px-6 py-6" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerClassName="grow justify-center px-6 py-6"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <View className="rounded-xl bg-white p-5">
             <View className="mb-3 flex-row items-center justify-between">
               <Text className="text-lg font-extrabold text-foreground">Scan Barcode Produk</Text>
@@ -57,7 +71,9 @@ export default function ScanModal({ visible, onClose, onProduct }: ScanModalProp
             >
               <Ionicons name="barcode-outline" size={72} color={Colors.primary} />
               <View className="mt-1.5 h-0.5 w-[140px] bg-danger" />
-              <Text className="mt-2 text-xs text-neutral-500">Ketuk untuk scan kamera, atau ketik manual</Text>
+              <Text className="mt-2 text-xs text-neutral-500">
+                Ketuk untuk scan kamera, atau ketik manual
+              </Text>
             </Pressable>
             <View className="flex-row items-center gap-2">
               <TextInput

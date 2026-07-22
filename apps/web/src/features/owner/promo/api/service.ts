@@ -23,12 +23,18 @@ export async function updateDiscount(
   const idx = discounts.findIndex((d) => d.id === id);
   if (idx === -1) return null;
   const updated = { ...discounts[idx], ...data };
-  setAll(discounts, discounts.map((d) => (d.id === id ? updated : d)));
+  setAll(
+    discounts,
+    discounts.map((d) => (d.id === id ? updated : d)),
+  );
   return updated;
 }
 
 export async function deleteDiscount(id: string): Promise<boolean> {
   const before = discounts.length;
-  setAll(discounts, discounts.filter((d) => d.id !== id));
+  setAll(
+    discounts,
+    discounts.filter((d) => d.id !== id),
+  );
   return discounts.length < before;
 }

@@ -33,8 +33,11 @@ function exportCsv(pl: PLReport) {
   const csv = rows.map((r) => r.join(",")).join("\n");
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = `laba_rugi_${pl.period.replace(" ", "_")}.csv`;
-  a.click(); URL.revokeObjectURL(url);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `laba_rugi_${pl.period.replace(" ", "_")}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 interface RowProps {
@@ -48,14 +51,14 @@ interface RowProps {
 }
 
 function PLRow({ label, amount, isNeg, isBold, isTotal, indent, note }: RowProps) {
-  const textColor = amount === undefined ? COLORS.gray500
-    : isNeg ? COLORS.red500
-    : COLORS.gray900;
+  const textColor = amount === undefined ? COLORS.gray500 : isNeg ? COLORS.red500 : COLORS.gray900;
 
   return (
     <tr className={isTotal ? "border-t-2 border-gray-300" : "border-t border-gray-100"}>
       <td className={`py-2 ${indent ? "pl-8" : "pl-4"} pr-4`}>
-        <span className={`text-[13px] ${isBold || isTotal ? "font-semibold" : "font-normal"} text-gray-700`}>
+        <span
+          className={`text-[13px] ${isBold || isTotal ? "font-semibold" : "font-normal"} text-gray-700`}
+        >
           {label}
         </span>
         {note && <span className="ml-2 text-[10px] text-gray-400">{note}</span>}
@@ -78,7 +81,9 @@ function SectionHeader({ label }: { label: string }) {
   return (
     <tr className="bg-gray-50">
       <td colSpan={2} className="px-4 py-1.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">{label}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+          {label}
+        </span>
       </td>
     </tr>
   );
@@ -87,9 +92,11 @@ function SectionHeader({ label }: { label: string }) {
 export function TabPL({ data: pl }: Props) {
   const isProfit = pl.labaBersih >= 0;
   const marginColor =
-    pl.marginPersen >= 20 ? COLORS.green600
-    : pl.marginPersen >= 10 ? COLORS.amber500
-    : COLORS.red500;
+    pl.marginPersen >= 20
+      ? COLORS.green600
+      : pl.marginPersen >= 10
+        ? COLORS.amber500
+        : COLORS.red500;
 
   return (
     <div className="space-y-5 max-w-2xl">
@@ -98,7 +105,9 @@ export function TabPL({ data: pl }: Props) {
         <div>
           <h2 className="text-[16px] font-semibold text-gray-900">Laporan Laba Rugi</h2>
           <p className="text-[13px] text-gray-500 mt-0.5">Periode: {pl.period}</p>
-          <p className="text-[11px] text-gray-400 mt-0.5">{pl.startDate} s.d. {pl.endDate}</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">
+            {pl.startDate} s.d. {pl.endDate}
+          </p>
         </div>
         <button
           type="button"
@@ -117,14 +126,22 @@ export function TabPL({ data: pl }: Props) {
           borderColor: isProfit ? COLORS.green300 : COLORS.red300,
         }}
       >
-        {isProfit
-          ? <TrendingUp size={18} style={{ color: COLORS.green600 }} />
-          : <TrendingDown size={18} style={{ color: COLORS.red600 }} />}
+        {isProfit ? (
+          <TrendingUp size={18} style={{ color: COLORS.green600 }} />
+        ) : (
+          <TrendingDown size={18} style={{ color: COLORS.red600 }} />
+        )}
         <div className="flex-1">
-          <p className="text-[13px] font-semibold" style={{ color: isProfit ? COLORS.green800 : COLORS.red800 }}>
+          <p
+            className="text-[13px] font-semibold"
+            style={{ color: isProfit ? COLORS.green800 : COLORS.red800 }}
+          >
             {isProfit ? "Laba Bersih" : "Rugi Bersih"}: {fmtRp(Math.abs(pl.labaBersih))}
           </p>
-          <p className="text-[11px] mt-0.5" style={{ color: isProfit ? COLORS.green700 : COLORS.red700 }}>
+          <p
+            className="text-[11px] mt-0.5"
+            style={{ color: isProfit ? COLORS.green700 : COLORS.red700 }}
+          >
             Margin {pl.marginPersen}% dari total pendapatan
           </p>
         </div>
@@ -141,16 +158,20 @@ export function TabPL({ data: pl }: Props) {
         <table className="w-full">
           <thead>
             <tr className="border-b-2 border-gray-200">
-              <th className="text-left px-4 py-3 text-[12px] font-semibold text-gray-700">Keterangan</th>
-              <th className="text-right px-4 py-3 text-[12px] font-semibold text-gray-700">Jumlah</th>
+              <th className="text-left px-4 py-3 text-[12px] font-semibold text-gray-700">
+                Keterangan
+              </th>
+              <th className="text-right px-4 py-3 text-[12px] font-semibold text-gray-700">
+                Jumlah
+              </th>
             </tr>
           </thead>
           <tbody>
             {/* Revenue */}
             <SectionHeader label="Pendapatan" />
-            <PLRow label="Omzet Penjualan"     amount={pl.omzetPenjualan}      indent />
-            <PLRow label="Pendapatan Lain"      amount={pl.totalPendapatanLain} indent />
-            <PLRow label="Total Pendapatan"     amount={pl.totalPendapatan}     isBold isTotal />
+            <PLRow label="Omzet Penjualan" amount={pl.omzetPenjualan} indent />
+            <PLRow label="Pendapatan Lain" amount={pl.totalPendapatanLain} indent />
+            <PLRow label="Total Pendapatan" amount={pl.totalPendapatan} isBold isTotal />
 
             {/* COGS */}
             <SectionHeader label="Harga Pokok Penjualan" />

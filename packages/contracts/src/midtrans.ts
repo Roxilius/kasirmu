@@ -39,33 +39,24 @@ export const midtransStatusResultSchema = z.object({
   status: midtransPaymentStatusSchema,
 });
 
-/** Kredensial publik Midtrans (TANPA serverKey) untuk di-sync ke mobile. `apiBaseUrl` dari BE/mock. */
-export const midtransPublicConfigSchema = z.object({
-  enabled: z.boolean(),
-  apiBaseUrl: z.string(),
-  clientKey: z.string(),
-});
-
-/** Konfig metode bayar per tenant (owner setting) — dipakai web & sync mobile. */
+/** Konfig metode bayar per tenant (owner setting) — dipakai web & sync mobile. Semua manual. */
 export const paymentMethodConfigSchema = z.object({
   method: paymentMethodSchema,
   label: z.string(),
   isEnabled: z.boolean(),
-  mode: z.enum(["manual", "midtrans"]),
   qrisImageUrl: z.string().optional(),
-  transferInfo: z
-    .object({
-      bankName: z.string().optional(),
-      accountNumber: z.string().optional(),
-      accountHolder: z.string().optional(),
-    })
+  transferAccounts: z
+    .array(
+      z.object({
+        bankName: z.string().optional(),
+        accountNumber: z.string().optional(),
+        accountHolder: z.string().optional(),
+      }),
+    )
     .optional(),
-  /** Kode bank VA = string bebas dari BE (Midtrans dukung banyak bank). */
-  midtransVaBanks: z.array(z.string()).optional(),
 });
 
-/** Bentuk respons GET /settings (mobile pull): metode bayar + kredensial publik Midtrans. */
+/** Bentuk respons GET /settings (mobile pull): metode bayar (manual). */
 export const settingsPullSchema = z.object({
   paymentMethods: z.array(paymentMethodConfigSchema),
-  midtrans: midtransPublicConfigSchema,
 });

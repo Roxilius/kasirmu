@@ -6,7 +6,13 @@ import type { LoginInput, PublicPaket, RegisterInput, Role, WebSession } from ".
 import { serverApiGet, serverApiSend } from "@/server/server-client";
 
 const REQUIRED_FIELDS: (keyof RegisterInput)[] = [
-  "name", "email", "password", "phone", "business", "biz_type", "city",
+  "name",
+  "email",
+  "password",
+  "phone",
+  "business",
+  "biz_type",
+  "city",
 ];
 
 /** True bila tersambung ke backend Spring Boot (bukan mock self-host). */
@@ -23,7 +29,9 @@ export async function loginAction(
     // BE membuat sesi & membalas session id opaque (Opsi B); BFF set cookie + teruskan sbg Bearer.
     // `platform: "web"` → BE menolak role non-web (mis. kasir) dengan 403.
     const res = await serverApiSend<WebSession>("/api/auth/login", "POST", {
-      email, password, platform: "web",
+      email,
+      password,
+      platform: "web",
     });
     if (!res.success || !res.data) {
       return { ok: false, error: res.message || "Email atau password salah." };
@@ -68,13 +76,18 @@ export async function registerAction(
         res.errors && typeof res.errors === "object"
           ? (res.errors as Record<string, string>)
           : undefined;
-      return { ok: false, error: fieldErrors ? undefined : res.message || "Registrasi gagal.", fieldErrors };
+      return {
+        ok: false,
+        error: fieldErrors ? undefined : res.message || "Registrasi gagal.",
+        fieldErrors,
+      };
     }
     await setSession(res.data.sessionId, res.data.expiresIn);
     return { ok: true };
   }
 
-  if (await findByEmail(email)) return { ok: false, fieldErrors: { email: "Email sudah terdaftar." } };
+  if (await findByEmail(email))
+    return { ok: false, fieldErrors: { email: "Email sudah terdaftar." } };
   const user = await createOwnerUser(payload);
   await setSession(user.id);
   return { ok: true };

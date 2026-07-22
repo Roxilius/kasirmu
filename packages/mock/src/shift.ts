@@ -1,9 +1,16 @@
 import type { Shift } from "@kasirmu/types";
 import {
-  ID_SHIFT_AHMAD_TODAY, ID_SHIFT_SITI_TODAY, ID_SHIFT_RIZKY_TODAY,
-  ID_SHIFT_AHMAD_YEST,  ID_SHIFT_SITI_YEST,  ID_SHIFT_RIZKY_YEST,
-  ID_KASIR_AHMAD, ID_KASIR_SITI, ID_KASIR_RIZKY,
-  ID_OUTLET_MENTENG, ID_OUTLET_TEBET,
+  ID_SHIFT_AHMAD_TODAY,
+  ID_SHIFT_SITI_TODAY,
+  ID_SHIFT_RIZKY_TODAY,
+  ID_SHIFT_AHMAD_YEST,
+  ID_SHIFT_SITI_YEST,
+  ID_SHIFT_RIZKY_YEST,
+  ID_KASIR_AHMAD,
+  ID_KASIR_SITI,
+  ID_KASIR_RIZKY,
+  ID_OUTLET_MENTENG,
+  ID_OUTLET_TEBET,
 } from "./ids/owner";
 
 // Anchor: today = 2026-05-24, yesterday = 2026-05-23
@@ -11,6 +18,7 @@ export const MOCK_SHIFTS: Shift[] = [
   // ── Active shifts (today 2026-05-24) ────────────────────────────
   {
     id: ID_SHIFT_AHMAD_TODAY,
+    code: "SH-01-240526-001",
     kasirId: ID_KASIR_AHMAD,
     kasirName: "Ahmad Fauzi",
     outletId: ID_OUTLET_MENTENG,
@@ -23,6 +31,7 @@ export const MOCK_SHIFTS: Shift[] = [
   },
   {
     id: ID_SHIFT_SITI_TODAY,
+    code: "SH-01-240526-002",
     kasirId: ID_KASIR_SITI,
     kasirName: "Siti Rahayu",
     outletId: ID_OUTLET_MENTENG,
@@ -35,6 +44,7 @@ export const MOCK_SHIFTS: Shift[] = [
   },
   {
     id: ID_SHIFT_RIZKY_TODAY,
+    code: "SH-01-240526-003",
     kasirId: ID_KASIR_RIZKY,
     kasirName: "Rizky Pratama",
     outletId: ID_OUTLET_TEBET,
@@ -49,6 +59,7 @@ export const MOCK_SHIFTS: Shift[] = [
   // ── Closed shifts (yesterday 2026-05-23) ────────────────────────
   {
     id: ID_SHIFT_AHMAD_YEST,
+    code: "SH-01-230526-001",
     kasirId: ID_KASIR_AHMAD,
     kasirName: "Ahmad Fauzi",
     outletId: ID_OUTLET_MENTENG,
@@ -64,6 +75,7 @@ export const MOCK_SHIFTS: Shift[] = [
   },
   {
     id: ID_SHIFT_SITI_YEST,
+    code: "SH-01-230526-002",
     kasirId: ID_KASIR_SITI,
     kasirName: "Siti Rahayu",
     outletId: ID_OUTLET_MENTENG,
@@ -79,6 +91,7 @@ export const MOCK_SHIFTS: Shift[] = [
   },
   {
     id: ID_SHIFT_RIZKY_YEST,
+    code: "SH-01-230526-003",
     kasirId: ID_KASIR_RIZKY,
     kasirName: "Rizky Pratama",
     outletId: ID_OUTLET_TEBET,

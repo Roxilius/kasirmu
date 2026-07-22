@@ -1,7 +1,8 @@
 /**
  * Loader + tokenisasi kartu client-side memakai Midtrans.js (Core API 3DS). Hanya clientKey (publik)
- * yang dipakai di browser — serverKey tetap di server. Bila script tak termuat (mis. offline), helper
- * balik token placeholder; gateway server akan fallback ke simulator mock (lihat midtrans-gateway).
+ * yang dipakai di browser — serverKey tetap di server. Bila script tak termuat (mis. offline):
+ * mode mock BFF (`allowMockFallback` dari server) → token placeholder utk simulator; mode BE →
+ * lempar `MidtransUnavailableError` (token palsu TIDAK boleh terkirim ke backend asli).
  * `apiBaseUrl` (host endpoint Midtrans) DISEDIAKAN BE/mock — FE tak menurunkan/hardcode URL sendiri.
  */
 
@@ -15,7 +16,10 @@ interface CardData {
 interface MidtransNew3ds {
   getCardToken: (
     card: { card_number: string; card_exp_month: string; card_exp_year: string; card_cvv: string },
-    callbacks: { onSuccess: (r: { status_code: string; token_id: string }) => void; onFailure: (r: unknown) => void },
+    callbacks: {
+      onSuccess: (r: { status_code: string; token_id: string }) => void;
+      onFailure: (r: unknown) => void;
+    },
   ) => void;
   authenticate: (
     redirectUrl: string,
@@ -58,10 +62,31 @@ export function loadMidtransScript(clientKey: string, apiBaseUrl: string): Promi
   });
 }
 
-/** Tokenisasi kartu → token_id. Fallback "mock-card-token" bila Midtrans.js tak tersedia. */
-export async function getCardToken(card: CardData, clientKey: string, apiBaseUrl: string): Promise<string> {
+/** Midtrans.js gagal dimuat di mode BE — pembayaran kartu tidak bisa dilanjutkan. */
+export class MidtransUnavailableError extends Error {
+  constructor() {
+    super(
+      "Pembayaran kartu tidak tersedia saat ini — modul Midtrans gagal dimuat. Muat ulang halaman atau pilih metode lain.",
+    );
+    this.name = "MidtransUnavailableError";
+  }
+}
+
+/**
+ * Tokenisasi kartu → token_id. Bila Midtrans.js tak tersedia: token simulasi hanya
+ * saat `allowMockFallback` (mode mock BFF); selain itu lempar error yang jelas.
+ */
+export async function getCardToken(
+  card: CardData,
+  clientKey: string,
+  apiBaseUrl: string,
+  opts: { allowMockFallback?: boolean } = {},
+): Promise<string> {
   const ready = await loadMidtransScript(clientKey, apiBaseUrl);
-  if (!ready || !window.MidtransNew3ds) return "mock-card-token";
+  if (!ready || !window.MidtransNew3ds) {
+    if (opts.allowMockFallback) return "mock-card-token"; // demo offline (mock BFF saja)
+    throw new MidtransUnavailableError();
+  }
   return new Promise((resolve, reject) => {
     window.MidtransNew3ds!.getCardToken(
       {

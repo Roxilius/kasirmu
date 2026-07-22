@@ -233,8 +233,10 @@ CREATE TABLE pending_actions (
 CREATE TABLE document_sequences (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   doc_type   VARCHAR(24) NOT NULL,              -- subscription|invoice|payment|refund|pending_action
+  prefix     VARCHAR(20),                       -- prefix kode (mis. 'SUB','INV'); pola boleh memakainya
   period_key VARCHAR(24) NOT NULL,              -- '2026'
   last_no    BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (doc_type, period_key)
 );

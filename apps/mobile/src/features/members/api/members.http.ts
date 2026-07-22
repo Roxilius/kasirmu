@@ -8,13 +8,9 @@ const deletedSchema = z.object({ id: z.string() });
 /** Member granular: pull delta + CRUD. */
 export const membersApi = {
   pull: (since: string | null) =>
-    apiFetch(
-      `/members${since ? `?since=${encodeURIComponent(since)}` : ""}`,
-      memberDelta,
-    ),
+    apiFetch(`/members${since ? `?since=${encodeURIComponent(since)}` : ""}`, memberDelta),
   create: (body: unknown) => apiFetch("/members", memberSchema, { method: "POST", body }),
   update: (id: string, body: unknown) =>
     apiFetch(`/members/${id}`, memberSchema, { method: "PUT", body }),
-  remove: (id: string) =>
-    apiFetch(`/members/${id}`, deletedSchema, { method: "DELETE" }),
+  remove: (id: string) => apiFetch(`/members/${id}`, deletedSchema, { method: "DELETE" }),
 };

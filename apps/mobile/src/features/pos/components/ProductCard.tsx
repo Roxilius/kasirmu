@@ -16,12 +16,14 @@ export default function ProductCard({ product, qty, width, onPress }: ProductCar
   const out = product.stokSaat === 0;
   const low = product.stokSaat > 0 && product.stokSaat <= product.stokMinimum;
   const hasOptions =
-    product.variants.length > 1 ||
-    product.uomConversions.length > 0 ||
-    product.hasWholesale;
+    product.variants.length > 1 || product.uomConversions.length > 0 || product.hasWholesale;
 
   return (
-    <Pressable style={[Shadow.md, { width }]} className="rounded-lg bg-white p-3 active:opacity-80" onPress={() => onPress(product)}>
+    <Pressable
+      style={[Shadow.md, { width }]}
+      className="rounded-lg bg-white p-3 active:opacity-80"
+      onPress={() => onPress(product)}
+    >
       {qty > 0 && (
         <View className="absolute right-2 top-2 z-10 h-[22px] min-w-[22px] items-center justify-center rounded-full bg-secondary px-1">
           <Text className="text-[11px] font-extrabold text-white">{qty}</Text>
@@ -44,7 +46,10 @@ export default function ProductCard({ product, qty, width, onPress }: ProductCar
           <Ionicons name="cube-outline" size={28} color={Colors.primary} />
         )}
       </View>
-      <Text className="mb-0.5 text-xs font-semibold leading-[18px] text-foreground" numberOfLines={2}>
+      <Text
+        className="mb-0.5 text-xs font-semibold leading-[18px] text-foreground"
+        numberOfLines={2}
+      >
         {product.name}
       </Text>
       <Text className="mb-1 text-[10px] text-neutral-500">Stok: {product.stokSaat}</Text>

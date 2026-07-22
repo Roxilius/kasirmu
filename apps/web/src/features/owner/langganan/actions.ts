@@ -3,8 +3,13 @@
 import { revalidatePath } from "next/cache";
 import type { MidtransChargeResult, MidtransPaymentStatus } from "@kasirmu/types";
 import type { OwnerPackage } from "@/features/owner/outlet/types";
-import type { MidtransClientInfo, RenewalMode, SubscriptionChargeInput, SubscriptionPaymentMethod } from "./types";
-import { serverApiGet, serverApiSend } from "@/server/server-client";
+import type {
+  MidtransClientInfo,
+  RenewalMode,
+  SubscriptionChargeInput,
+  SubscriptionPaymentMethod,
+} from "./types";
+import { serverApiGet, serverApiGetFile, serverApiSend } from "@/server/server-client";
 
 const SCREEN_PATH = "/owner/langganan";
 
@@ -12,14 +17,22 @@ const SCREEN_PATH = "/owner/langganan";
  * Mulai pembayaran langganan (upgrade/invoice) via UI custom Midtrans — balik instruksi bayar
  * (VA/QR/3DS), BUKAN redirect Snap. Nominal & orderId ditentukan server.
  */
-export async function chargeSubscriptionAction(input: SubscriptionChargeInput): Promise<MidtransChargeResult> {
-  const resp = await serverApiSend<MidtransChargeResult>("/api/subscription/checkout", "POST", input);
+export async function chargeSubscriptionAction(
+  input: SubscriptionChargeInput,
+): Promise<MidtransChargeResult> {
+  const resp = await serverApiSend<MidtransChargeResult>(
+    "/api/subscription/checkout",
+    "POST",
+    input,
+  );
   if (!resp.success || !resp.data) throw new Error(resp.message || "Gagal memulai pembayaran.");
   return resp.data;
 }
 
 /** Poll status pembayaran. Saat lunas, server menerapkan efek (paket aktif/invoice lunas). */
-export async function pollSubscriptionStatusAction(orderId: string): Promise<MidtransPaymentStatus> {
+export async function pollSubscriptionStatusAction(
+  orderId: string,
+): Promise<MidtransPaymentStatus> {
   const data = await serverApiGet<{ status: MidtransPaymentStatus }>(
     `/api/subscription/payment-status?orderId=${encodeURIComponent(orderId)}`,
   );
@@ -34,6 +47,21 @@ export async function getMidtransClientInfoAction(): Promise<MidtransClientInfo>
   const data = await serverApiGet<MidtransClientInfo>("/api/subscription/client-key");
   if (!data) throw new Error("Gagal memuat konfigurasi pembayaran.");
   return data;
+}
+
+/**
+ * Unduh PDF invoice — file DIBUAT server (mock BFF sekarang; BE asli via
+ * `GET /subscription/invoices/{invoiceNo}/pdf` saat env diisi). FE hanya menerima
+ * bytes (base64) lalu menyimpannya sebagai file.
+ */
+export async function downloadInvoicePdfAction(
+  invoiceNo: string,
+): Promise<{ base64: string; contentType: string }> {
+  const file = await serverApiGetFile(
+    `/api/subscription/invoices/${encodeURIComponent(invoiceNo)}/pdf`,
+  );
+  if (!file) throw new Error("Gagal mengunduh invoice.");
+  return file;
 }
 
 /** Jadwalkan DOWNGRADE (tanpa tagihan) — berlaku akhir periode. */

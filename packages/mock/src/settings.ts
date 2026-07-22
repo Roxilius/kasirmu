@@ -1,30 +1,20 @@
-import type { BusinessSettings, MidtransCredentials, PaymentMethodConfig } from "@kasirmu/types";
-import { MOCK_MIDTRANS_SANDBOX } from "./midtrans";
+import type { BusinessSettings, PaymentMethodConfig } from "@kasirmu/types";
 
 /** Konfig metode bayar per tenant (owner setting) — sumber BERSAMA web & mobile.
- *  Demo: qris/kartu/transfer mode "midtrans" → mobile & web menampilkan UI pembayaran custom. */
+ *  Semua metode diproses manual: tunai, QRIS statis, dan transfer bank manual. */
 export const MOCK_PAYMENT_METHODS: PaymentMethodConfig[] = [
-  { method: "tunai", label: "Tunai (Cash)", isEnabled: true, mode: "manual" },
-  { method: "qris", label: "QRIS", isEnabled: true, mode: "midtrans" },
-  { method: "kartu", label: "Kartu Debit / Kredit", isEnabled: true, mode: "midtrans" },
+  { method: "tunai", label: "Tunai (Cash)", isEnabled: true },
+  { method: "qris", label: "QRIS", isEnabled: true },
   {
     method: "transfer",
     label: "Transfer Bank",
     isEnabled: true,
-    mode: "midtrans",
-    transferInfo: { bankName: "", accountNumber: "", accountHolder: "" },
-    midtransVaBanks: ["bca", "bni", "bri", "mandiri", "permata"],
+    transferAccounts: [
+      { bankName: "BCA", accountNumber: "1234567890", accountHolder: "Warung Kopi Budi" },
+      { bankName: "Mandiri", accountNumber: "0987654321", accountHolder: "Warung Kopi Budi" },
+    ],
   },
 ];
-
-/** Kredensial Midtrans owner (mock). serverKey dipakai HANYA server-side; clientKey aman ke FE. */
-export const MOCK_MIDTRANS: MidtransCredentials = {
-  enabled: true,
-  environment: MOCK_MIDTRANS_SANDBOX.environment,
-  serverKey: MOCK_MIDTRANS_SANDBOX.serverKey,
-  clientKey: MOCK_MIDTRANS_SANDBOX.clientKey,
-  merchantId: "",
-};
 
 export const MOCK_BUSINESS_SETTINGS: BusinessSettings = {
   businessName: "Warung Kopi Budi",

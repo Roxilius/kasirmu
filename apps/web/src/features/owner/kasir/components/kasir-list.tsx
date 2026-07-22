@@ -6,17 +6,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Pagination } from "@/shared/ui/pagination";
 import { COLORS, BRAND, BRAND_LIGHT, ERR, ERR_BG } from "@/shared/lib/theme";
 import { PASSWORD_MAX, validatePassword } from "@/shared/lib/password";
-import {
-  deleteKasirAction,
-  updateKasirAction,
-} from "@/features/owner/kasir/actions";
+import { deleteKasirAction, updateKasirAction } from "@/features/owner/kasir/actions";
 import type { Paket, Kasir, Outlet } from "@kasirmu/types";
 import type { KasirStats } from "@/features/owner/kasir/types";
 import type { PageResponse } from "@/shared/api/response";
 import { KasirForm } from "./kasir-form";
 
 const STATUS_META = {
-  active:   { label: "Aktif",    bg: COLORS.brandLight, color: COLORS.brandDark, dot: COLORS.brand },
+  active: { label: "Aktif", bg: COLORS.brandLight, color: COLORS.brandDark, dot: COLORS.brand },
   inactive: { label: "Nonaktif", bg: COLORS.gray100, color: COLORS.gray600, dot: COLORS.gray400 },
 };
 
@@ -39,7 +36,10 @@ function KasirCard({
   const meta = STATUS_META[kasir.status];
 
   return (
-    <div className="border rounded-xl p-4 bg-white transition relative" style={{ borderColor: COLORS.gray200 }}>
+    <div
+      className="border rounded-xl p-4 bg-white transition relative"
+      style={{ borderColor: COLORS.gray200 }}
+    >
       <div className="flex items-start gap-3">
         <div
           className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-[13px] font-medium"
@@ -74,14 +74,20 @@ function KasirCard({
               <div className="absolute right-0 top-8 z-20 w-44 bg-white border border-gray-200 rounded-lg shadow-lg py-1 text-[13px]">
                 <button
                   type="button"
-                  onClick={() => { setMenuOpen(false); onEdit(kasir); }}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onEdit(kasir);
+                  }}
                   className="w-full text-left px-3 py-2 hover:bg-gray-50 text-gray-900"
                 >
                   Edit Kasir
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setMenuOpen(false); onResetPassword(kasir.id); }}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onResetPassword(kasir.id);
+                  }}
                   className="w-full text-left px-3 py-2 hover:bg-gray-50 text-gray-900"
                 >
                   Reset Password
@@ -91,7 +97,10 @@ function KasirCard({
                   type="button"
                   onClick={async () => {
                     setMenuOpen(false);
-                    await onToggleStatus(kasir.id, kasir.status === "active" ? "inactive" : "active");
+                    await onToggleStatus(
+                      kasir.id,
+                      kasir.status === "active" ? "inactive" : "active",
+                    );
                   }}
                   className="w-full text-left px-3 py-2 hover:bg-gray-50"
                   style={{ color: kasir.status === "active" ? COLORS.goldFg3 : COLORS.brandDark }}
@@ -101,7 +110,10 @@ function KasirCard({
                 <div className="border-t border-gray-100 my-1" />
                 <button
                   type="button"
-                  onClick={() => { setMenuOpen(false); onDelete(kasir.id); }}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onDelete(kasir.id);
+                  }}
                   className="w-full text-left px-3 py-2 hover:bg-gray-50 text-red-500"
                 >
                   Hapus
@@ -127,9 +139,7 @@ function KasirCard({
         </div>
       )}
 
-      {kasir.phone && (
-        <p className="mt-2 text-[11px] text-gray-400">{kasir.phone}</p>
-      )}
+      {kasir.phone && <p className="mt-2 text-[11px] text-gray-400">{kasir.phone}</p>}
     </div>
   );
 }
@@ -155,18 +165,18 @@ export function KasirList({
   const total = stats?.total ?? 0;
   const activeCount = stats?.activeCount ?? 0;
 
-  const [formOpen, setFormOpen]     = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Kasir | undefined>();
-  const [deleteId, setDeleteId]     = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
   // Target reset password (diisi manual oleh owner di modal).
   const [resetTarget, setResetTarget] = useState<{ id: string; name: string } | null>(null);
 
-  const limit      = activePaket?.maxKasir ?? -1; // -1 = tak terbatas
-  const pkgLabel   = activePaket?.name ?? "—";
-  const hasCap     = limit >= 0;
-  const atLimit    = hasCap && activeCount >= limit;
-  const overLimit  = hasCap && activeCount > limit;
-  const pctUsed    = hasCap ? Math.min((activeCount / limit) * 100, 100) : 0;
+  const limit = activePaket?.maxKasir ?? -1; // -1 = tak terbatas
+  const pkgLabel = activePaket?.name ?? "—";
+  const hasCap = limit >= 0;
+  const atLimit = hasCap && activeCount >= limit;
+  const overLimit = hasCap && activeCount > limit;
+  const pctUsed = hasCap ? Math.min((activeCount / limit) * 100, 100) : 0;
 
   const outletNames: Record<string, string> = {};
   for (const o of outlets) outletNames[o.id] = o.name;
@@ -174,7 +184,9 @@ export function KasirList({
   const goPage = (p1: number) => {
     const next = new URLSearchParams(params.toString());
     next.set("page", String(p1 - 1));
-    startTransition(() => { router.push(`${pathname}?${next}`); });
+    startTransition(() => {
+      router.push(`${pathname}?${next}`);
+    });
   };
 
   const handleToggleStatus = async (id: string, status: Kasir["status"]) => {
@@ -207,7 +219,12 @@ export function KasirList({
         <div />
         <button
           type="button"
-          onClick={() => { if (!atLimit) { setEditTarget(undefined); setFormOpen(true); } }}
+          onClick={() => {
+            if (!atLimit) {
+              setEditTarget(undefined);
+              setFormOpen(true);
+            }
+          }}
           disabled={atLimit}
           title={atLimit ? `Kuota kasir paket ${pkgLabel} sudah penuh` : undefined}
           className="flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
@@ -221,20 +238,28 @@ export function KasirList({
       {hasCap && (
         <div
           className="flex items-center gap-4 px-4 py-3 rounded-lg mb-6 border"
-          style={overLimit
-            ? { background: ERR_BG, borderColor: COLORS.red300 }
-            : atLimit
-              ? { background: COLORS.goldBg2, borderColor: COLORS.goldSoft2 }
-              : { background: BRAND_LIGHT, borderColor: COLORS.mint }}
+          style={
+            overLimit
+              ? { background: ERR_BG, borderColor: COLORS.red300 }
+              : atLimit
+                ? { background: COLORS.goldBg2, borderColor: COLORS.goldSoft2 }
+                : { background: BRAND_LIGHT, borderColor: COLORS.mint }
+          }
         >
           <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-medium" style={{ color: overLimit ? ERR : atLimit ? COLORS.goldFg3 : COLORS.brandDark }}>
+            <p
+              className="text-[12px] font-medium"
+              style={{ color: overLimit ? ERR : atLimit ? COLORS.goldFg3 : COLORS.brandDark }}
+            >
               {activeCount} dari {limit} kasir aktif &mdash; Paket {pkgLabel}
             </p>
             <div className="mt-1.5 h-1.5 rounded-full bg-white/60 overflow-hidden">
               <div
                 className="h-full rounded-full transition-all"
-                style={{ width: `${pctUsed}%`, background: overLimit ? ERR : atLimit ? COLORS.amber500 : BRAND }}
+                style={{
+                  width: `${pctUsed}%`,
+                  background: overLimit ? ERR : atLimit ? COLORS.amber500 : BRAND,
+                }}
               />
             </div>
           </div>
@@ -251,7 +276,9 @@ export function KasirList({
         <div className="border-2 border-dashed border-gray-200 rounded-xl py-16 text-center">
           <Users size={32} className="mx-auto text-gray-300 mb-3" />
           <p className="text-[14px] font-medium text-gray-600">Belum ada kasir</p>
-          <p className="text-[12px] text-gray-400 mt-1">Klik &ldquo;Tambah Kasir&rdquo; untuk memulai</p>
+          <p className="text-[12px] text-gray-400 mt-1">
+            Klik &ldquo;Tambah Kasir&rdquo; untuk memulai
+          </p>
         </div>
       ) : (
         <>
@@ -261,7 +288,10 @@ export function KasirList({
                 key={kasir.id}
                 kasir={kasir}
                 outletNames={outletNames}
-                onEdit={(k) => { setEditTarget(k); setFormOpen(true); }}
+                onEdit={(k) => {
+                  setEditTarget(k);
+                  setFormOpen(true);
+                }}
                 onDelete={(id) => setDeleteId(id)}
                 onToggleStatus={handleToggleStatus}
                 onResetPassword={handleResetPassword}
@@ -298,13 +328,19 @@ export function KasirList({
               Akun kasir ini akan dihapus secara permanen.
             </p>
             <div className="flex gap-3">
-              <button type="button" onClick={confirmDelete}
+              <button
+                type="button"
+                onClick={confirmDelete}
                 className="px-4 py-2 text-[13px] font-medium text-white rounded-lg"
-                style={{ background: ERR }}>
+                style={{ background: ERR }}
+              >
                 Hapus
               </button>
-              <button type="button" onClick={() => setDeleteId(null)}
-                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+              >
                 Batal
               </button>
             </div>
@@ -388,8 +424,14 @@ function ResetPasswordModal({
             {show ? <EyeOff size={14} /> : <Eye size={14} />}
           </button>
         </div>
-        {error && <p className="text-[11px] mb-2" style={{ color: ERR }}>{error}</p>}
-        <p className="text-[11px] text-gray-400 mb-4">Sampaikan password ini ke kasir secara aman.</p>
+        {error && (
+          <p className="text-[11px] mb-2" style={{ color: ERR }}>
+            {error}
+          </p>
+        )}
+        <p className="text-[11px] text-gray-400 mb-4">
+          Sampaikan password ini ke kasir secara aman.
+        </p>
         <div className="flex gap-3">
           <button
             type="button"

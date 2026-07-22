@@ -14,14 +14,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { PaketScreenView } from "@/features/admin/paket/api/views";
-import {
-  BRAND,
-  BRAND_DARK,
-  BRAND_LIGHT,
-  INFO,
-  INFO_BG,
-  COLORS,
-} from "@/shared/lib/theme";
+import { BRAND, BRAND_DARK, BRAND_LIGHT, INFO, INFO_BG, COLORS } from "@/shared/lib/theme";
 import { fmtNumber, fmtRp } from "@/shared/lib/format";
 import type { PaketTier } from "@kasirmu/types";
 
@@ -92,106 +85,107 @@ export function PaketListPage({ initialData }: { initialData: PaketScreenView })
       </div>
 
       <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-            {pakets.map((p) => {
-              const meta = TIER_META[p.tier];
-              const Icon = meta.icon;
-              return (
-                <div
-                  key={p.id}
-                  className="bg-white border border-gray-200 rounded-lg p-5 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between">
-                    <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center"
-                      style={{ background: meta.bg }}
-                    >
-                      <Icon size={18} style={{ color: meta.color }} />
-                    </div>
-                    <Link
-                      href={`/admin/paket/${p.id}/edit`}
-                      className="text-[11px] flex items-center gap-1 text-gray-500 hover:text-gray-900"
-                    >
-                      <Pencil size={11} />
-                      Edit
-                    </Link>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          {pakets.map((p) => {
+            const meta = TIER_META[p.tier];
+            const Icon = meta.icon;
+            return (
+              <div
+                key={p.id}
+                className="bg-white border border-gray-200 rounded-lg p-5 flex flex-col gap-3"
+              >
+                <div className="flex items-start justify-between">
+                  <div
+                    className="w-10 h-10 rounded-lg flex items-center justify-center"
+                    style={{ background: meta.bg }}
+                  >
+                    <Icon size={18} style={{ color: meta.color }} />
                   </div>
-                  <div>
-                    <div className="text-[15px] font-medium text-gray-900">{p.name}</div>
-                    <div className="text-[11px] text-gray-500 mt-0.5">{p.tagline}</div>
+                  <Link
+                    href={`/admin/paket/${p.id}/edit`}
+                    className="text-[11px] flex items-center gap-1 text-gray-500 hover:text-gray-900"
+                  >
+                    <Pencil size={11} />
+                    Edit
+                  </Link>
+                </div>
+                <div>
+                  <div className="text-[15px] font-medium text-gray-900">{p.name}</div>
+                  <div className="text-[11px] text-gray-500 mt-0.5">{p.tagline}</div>
+                </div>
+                <div>
+                  <div className="text-[20px] font-medium text-gray-900">
+                    {p.priceMonthly === 0 ? "Gratis" : fmtRp(p.priceMonthly)}
                   </div>
-                  <div>
-                    <div className="text-[20px] font-medium text-gray-900">
-                      {p.priceMonthly === 0 ? "Gratis" : fmtRp(p.priceMonthly)}
-                    </div>
-                    <div className="text-[11px] text-gray-400">
-                      {p.priceMonthly === 0
-                        ? `${p.trialDays} hari`
-                        : `per bulan · Rp ${fmtNumber(p.priceYearly)}/tahun`}
-                    </div>
-                  </div>
-                  <div className="border-t border-gray-100 pt-3 text-[12px] text-gray-600 space-y-1">
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Outlet</span>
-                      <span className="font-medium text-gray-900">{fmtLimit(p.maxOutlet)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Kasir</span>
-                      <span className="font-medium text-gray-900">{fmtLimit(p.maxKasir)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">SKU</span>
-                      <span className="font-medium text-gray-900">{fmtLimit(p.maxSku)}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
-                    <Users size={11} />
-                    <span>{fmtNumber(p.subscriberCount)} subscriber aktif</span>
+                  <div className="text-[11px] text-gray-400">
+                    {p.priceMonthly === 0
+                      ? `${p.trialDays} hari`
+                      : `per bulan · Rp ${fmtNumber(p.priceYearly)}/tahun`}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-              <div>
-                <div className="text-[14px] font-medium text-gray-900">Feature Matrix</div>
-                <div className="text-[11px] text-gray-500">
-                  Perbandingan fitur tiap paket. Klik <strong>Edit</strong> pada kartu di atas untuk ubah.
+                <div className="border-t border-gray-100 pt-3 text-[12px] text-gray-600 space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Outlet</span>
+                    <span className="font-medium text-gray-900">{fmtLimit(p.maxOutlet)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">Kasir</span>
+                    <span className="font-medium text-gray-900">{fmtLimit(p.maxKasir)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-500">SKU</span>
+                    <span className="font-medium text-gray-900">{fmtLimit(p.maxSku)}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                  <Users size={11} />
+                  <span>{fmtNumber(p.subscriberCount)} subscriber aktif</span>
                 </div>
               </div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-180">
-                <thead style={{ background: COLORS.gray25 }}>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
-                      Fitur
-                    </th>
-                    {pakets.map((p) => (
-                      <th
-                        key={p.id}
-                        className="text-center text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider"
-                      >
-                        {p.name}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {groupByCategory(features).map(([category, items]) => (
-                    <FeatureCategoryRows
-                      key={category}
-                      category={category}
-                      items={items}
-                      pakets={pakets}
-                    />
-                  ))}
-                </tbody>
-              </table>
+            );
+          })}
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+            <div>
+              <div className="text-[14px] font-medium text-gray-900">Feature Matrix</div>
+              <div className="text-[11px] text-gray-500">
+                Perbandingan fitur tiap paket. Klik <strong>Edit</strong> pada kartu di atas untuk
+                ubah.
+              </div>
             </div>
           </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-180">
+              <thead style={{ background: COLORS.gray25 }}>
+                <tr className="border-b border-gray-200">
+                  <th className="text-left text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider">
+                    Fitur
+                  </th>
+                  {pakets.map((p) => (
+                    <th
+                      key={p.id}
+                      className="text-center text-[11px] font-medium text-gray-500 px-4 py-2.5 uppercase tracking-wider"
+                    >
+                      {p.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {groupByCategory(features).map(([category, items]) => (
+                  <FeatureCategoryRows
+                    key={category}
+                    category={category}
+                    items={items}
+                    pakets={pakets}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </>
     </div>
   );

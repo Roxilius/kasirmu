@@ -8,3 +8,4 @@ export * from "./debt";
 export * from "./transactions";
 export * from "./cart";
 export * from "./sync-meta";
+export * from "./document-sequence";

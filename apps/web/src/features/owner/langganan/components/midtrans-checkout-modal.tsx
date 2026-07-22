@@ -1,7 +1,14 @@
 "use client";
 
 import {
-  CheckCircle2, CreditCard, Landmark, Loader2, QrCode, Wallet, X, XCircle,
+  CheckCircle2,
+  CreditCard,
+  Landmark,
+  Loader2,
+  QrCode,
+  Wallet,
+  X,
+  XCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,11 +16,16 @@ import { MIDTRANS_POLL_INTERVAL_MS } from "@kasirmu/constants";
 import type { MidtransChargeResult } from "@kasirmu/types";
 import { BRAND, BRAND_LIGHT, ERR, INFO, INFO_BG } from "@/shared/lib/theme";
 import {
-  chargeSubscriptionAction, connectAutoRenewalAction, getMidtransClientInfoAction,
+  chargeSubscriptionAction,
+  connectAutoRenewalAction,
+  getMidtransClientInfoAction,
   pollSubscriptionStatusAction,
 } from "../actions";
 import type {
-  MidtransClientInfo, PaymentMethodOption, SubscriptionChargeInput, SubscriptionPaymentMethod,
+  MidtransClientInfo,
+  PaymentMethodOption,
+  SubscriptionChargeInput,
+  SubscriptionPaymentMethod,
 } from "../types";
 import { getCardToken } from "../lib/midtrans-client";
 
@@ -21,7 +33,14 @@ const rp = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
 /** Maksud modal: bayar (upgrade/invoice) atau hubungkan akun auto-renewal. */
 export type CheckoutIntent =
-  | { kind: "charge"; purpose: "upgrade" | "invoice"; title: string; amount: number; pkg?: string; invoiceId?: string }
+  | {
+      kind: "charge";
+      purpose: "upgrade" | "invoice";
+      title: string;
+      amount: number;
+      pkg?: string;
+      invoiceId?: string;
+    }
   | { kind: "binding"; method: "card" | "ewallet"; title: string };
 
 const METHOD_ICON: Record<SubscriptionPaymentMethod, LucideIcon> = {
@@ -121,6 +140,8 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
         { cardNumber, expMonth: mm ?? "", expYear: yy ? `20${yy}`.slice(-4) : "", cvv },
         clientInfoRef.current.clientKey,
         clientInfoRef.current.apiBaseUrl,
+        // Fallback token simulasi hanya bila server (mock BFF) mengizinkan; BE asli → error.
+        { allowMockFallback: clientInfoRef.current.allowMockFallback === true },
       );
       if (isBinding) {
         await connectAutoRenewalAction("card");
@@ -168,7 +189,11 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-white">
           <h3 className="text-[15px] font-semibold text-gray-900">{intent.title}</h3>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500"
+          >
             <X size={16} />
           </button>
         </div>
@@ -177,7 +202,9 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
           {intent.kind === "charge" && (
             <div className="mb-4 rounded-lg p-3 text-center" style={{ background: BRAND_LIGHT }}>
               <p className="text-[11px] text-gray-500">Total Pembayaran</p>
-              <p className="text-[24px] font-bold" style={{ color: BRAND }}>{rp(intent.amount)}</p>
+              <p className="text-[24px] font-bold" style={{ color: BRAND }}>
+                {rp(intent.amount)}
+              </p>
             </div>
           )}
 
@@ -197,7 +224,10 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
                     }}
                     className="w-full flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 text-left"
                   >
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: BRAND_LIGHT }}>
+                    <div
+                      className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                      style={{ background: BRAND_LIGHT }}
+                    >
                       <Icon size={16} style={{ color: BRAND }} />
                     </div>
                     <span className="text-[13px] font-medium text-gray-800">{m.label}</span>
@@ -205,7 +235,9 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
                 );
               })}
               {allowedMethods.length === 0 && (
-                <p className="text-[12px] text-gray-400">Belum ada metode pembayaran yang diaktifkan admin.</p>
+                <p className="text-[12px] text-gray-400">
+                  Belum ada metode pembayaran yang diaktifkan admin.
+                </p>
               )}
             </div>
           )}
@@ -246,8 +278,12 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
                   />
                 </div>
               </div>
-              <div className="flex items-start gap-2 px-3 py-2 rounded-lg text-[11px]" style={{ background: INFO_BG, color: INFO }}>
-                Data kartu di-tokenisasi langsung ke Midtrans (clientKey). KasirMu tak menyimpan nomor kartu.
+              <div
+                className="flex items-start gap-2 px-3 py-2 rounded-lg text-[11px]"
+                style={{ background: INFO_BG, color: INFO }}
+              >
+                Data kartu di-tokenisasi langsung ke Midtrans (clientKey). KasirMu tak menyimpan
+                nomor kartu.
               </div>
               <button
                 type="button"
@@ -282,18 +318,35 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
                 />
               ) : charge.vaNumber ? (
                 <div className="text-center">
-                  <p className="text-[12px] text-gray-500">Nomor Virtual Account {charge.vaBank?.toUpperCase()}</p>
-                  <p className="text-[22px] font-bold tracking-wide text-gray-900 my-1 font-mono">{charge.vaNumber}</p>
-                  <p className="text-[12px] text-gray-500">Transfer tepat sejumlah <strong>{rp(charge.grossAmount)}</strong></p>
+                  <p className="text-[12px] text-gray-500">
+                    Nomor Virtual Account {charge.vaBank?.toUpperCase()}
+                  </p>
+                  <p className="text-[22px] font-bold tracking-wide text-gray-900 my-1 font-mono">
+                    {charge.vaNumber}
+                  </p>
+                  <p className="text-[12px] text-gray-500">
+                    Transfer tepat sejumlah <strong>{rp(charge.grossAmount)}</strong>
+                  </p>
                 </div>
               ) : charge.qrImageUrl ? (
                 <div className="flex flex-col items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={charge.qrImageUrl} alt="QR pembayaran" className="w-56 h-56 object-contain" />
-                  <p className="text-[12px] text-gray-500 mt-2">Scan QR untuk membayar {rp(charge.grossAmount)}</p>
+                  <img
+                    src={charge.qrImageUrl}
+                    alt="QR pembayaran"
+                    className="w-56 h-56 object-contain"
+                  />
+                  <p className="text-[12px] text-gray-500 mt-2">
+                    Scan QR untuk membayar {rp(charge.grossAmount)}
+                  </p>
                   {charge.deeplinkUrl && (
-                    <a href={charge.deeplinkUrl} target="_blank" rel="noopener noreferrer"
-                      className="mt-2 text-[12px] font-medium underline" style={{ color: BRAND }}>
+                    <a
+                      href={charge.deeplinkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 text-[12px] font-medium underline"
+                      style={{ color: BRAND }}
+                    >
                       Buka aplikasi e-wallet
                     </a>
                   )}
@@ -320,7 +373,11 @@ export function MidtransCheckoutModal({ intent, allowedMethods, onClose, onDone 
             <div className="py-8 flex flex-col items-center gap-3 text-center">
               <XCircle size={40} style={{ color: ERR }} />
               <p className="text-[13px] text-gray-600">{error ?? "Terjadi kesalahan."}</p>
-              <button type="button" onClick={onClose} className="text-[12px] font-medium px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-[12px] font-medium px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50"
+              >
                 Tutup
               </button>
             </div>

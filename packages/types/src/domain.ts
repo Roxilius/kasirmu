@@ -219,13 +219,7 @@ export interface PaymentMethod {
   isEnabled: boolean;
 }
 
-/**
- * Kode bank Virtual Account Midtrans. STRING bebas dari BE — Midtrans mendukung BANYAK bank
- * (bca, bni, bri, mandiri, permata, cimb, danamon, …) & bisa bertambah. FE tak membatasinya ke
- * himpunan tetap: daftar bank yang aktif datang dari setting owner / BE, bukan konstanta FE.
- */
-export type MidtransVaBank = string;
-
+/** Satu rekening bank tujuan transfer manual (owner bisa mendaftarkan beberapa). */
 export interface PaymentMethodTransferInfo {
   bankName?: string;
   accountNumber?: string;
@@ -235,15 +229,15 @@ export interface PaymentMethodTransferInfo {
 /**
  * Konfigurasi metode bayar per tenant (OWNER SETTING; DB owner: `payment_methods`).
  * `icon` TIDAK di sini — itu derivasi tampilan (mis. Ionicons mobile dipetakan dari `method`).
+ * Semua metode diproses manual: tunai, QRIS statis (`qrisImageUrl`), atau transfer ke salah satu
+ * rekening pada `transferAccounts`. Tanpa gateway online.
  */
 export interface PaymentMethodConfig {
   method: PaymentMethodKey;
   label: string;
   isEnabled: boolean;
-  mode: "manual" | "midtrans";
   qrisImageUrl?: string;
-  transferInfo?: PaymentMethodTransferInfo;
-  midtransVaBanks?: MidtransVaBank[];
+  transferAccounts?: PaymentMethodTransferInfo[];
 }
 
 export type MidtransEnvironment = "sandbox" | "production";
@@ -325,9 +319,21 @@ export interface DebtRecord {
   createdAt: ISODateString;
 }
 
+// ── Terminal (registrasi device per outlet) ─────────────────────────
+/** Device fisik terdaftar di sebuah outlet; `code` ("01","02") jadi segmen pembeda kode dokumen. */
+export interface Terminal {
+  id: UUID;
+  outletId: UUID;
+  code: string;
+  deviceFingerprint: string;
+  label?: string;
+}
+
 // ── Shift & Transaksi ───────────────────────────────────────────────
 export interface Shift {
   id: UUID;
+  /** Kode dokumen device-authoritative, mis. "SH-01-160626-001" (terminal+seq lokal; BE simpan apa adanya). */
+  code: string;
   kasirId: UUID;
   kasirName: string;
   outletId: UUID;

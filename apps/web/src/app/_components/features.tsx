@@ -1,11 +1,4 @@
-import {
-  BarChart3,
-  CreditCard,
-  Package,
-  Smartphone,
-  Store,
-  Users,
-} from "lucide-react";
+import { BarChart3, CreditCard, Package, Smartphone, Store, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BRAND, BRAND_DARK, BRAND_LIGHT, INFO, INFO_BG, WARN, WARN_BG } from "@/shared/lib/theme";
 

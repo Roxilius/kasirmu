@@ -12,11 +12,14 @@ import type { OutletStats } from "@/features/owner/outlet/types";
 import type { PageResponse } from "@/shared/api/response";
 import { OutletForm } from "./outlet-form";
 
-const STATUS_META: Record<Outlet["status"], { label: string; bg: string; color: string; dot: string }> = {
-  open:        { label: "Buka",        bg: COLORS.brandLight, color: COLORS.brandDark, dot: COLORS.brand },
-  closed:      { label: "Tutup",       bg: COLORS.gray100, color: COLORS.gray600, dot: COLORS.gray400 },
-  maintenance: { label: "Maintenance", bg: WARN_BG,   color: COLORS.goldFg2, dot: COLORS.goldMid },
-  locked:      { label: "Terkunci",    bg: ERR_BG,    color: COLORS.roseDark, dot: COLORS.roseAlt },
+const STATUS_META: Record<
+  Outlet["status"],
+  { label: string; bg: string; color: string; dot: string }
+> = {
+  open: { label: "Buka", bg: COLORS.brandLight, color: COLORS.brandDark, dot: COLORS.brand },
+  closed: { label: "Tutup", bg: COLORS.gray100, color: COLORS.gray600, dot: COLORS.gray400 },
+  maintenance: { label: "Maintenance", bg: WARN_BG, color: COLORS.goldFg2, dot: COLORS.goldMid },
+  locked: { label: "Terkunci", bg: ERR_BG, color: COLORS.roseDark, dot: COLORS.roseAlt },
 };
 
 const ACTIVE_STATUSES: Outlet["status"][] = ["open", "closed", "maintenance"];
@@ -33,7 +36,7 @@ function OutletCard({
   onStatusChange: (id: string, status: Outlet["status"]) => Promise<void>;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const meta     = STATUS_META[outlet.status];
+  const meta = STATUS_META[outlet.status];
   const isLocked = outlet.status === "locked";
 
   const handleAction = async (status: Outlet["status"]) => {
@@ -44,15 +47,19 @@ function OutletCard({
   return (
     <div
       className="border rounded-xl p-4 bg-white transition relative"
-      style={isLocked
-        ? { borderColor: COLORS.red300, opacity: 0.8, background: COLORS.roseBg }
-        : { borderColor: COLORS.gray200 }
+      style={
+        isLocked
+          ? { borderColor: COLORS.red300, opacity: 0.8, background: COLORS.roseBg }
+          : { borderColor: COLORS.gray200 }
       }
     >
       <div className="flex items-start gap-3">
         <div
           className="w-12 h-12 rounded-lg border overflow-hidden shrink-0 flex items-center justify-center"
-          style={{ borderColor: isLocked ? COLORS.red300 : COLORS.gray100, background: isLocked ? COLORS.red100 : COLORS.gray50 }}
+          style={{
+            borderColor: isLocked ? COLORS.red300 : COLORS.gray100,
+            background: isLocked ? COLORS.red100 : COLORS.gray50,
+          }}
         >
           {outlet.imageUrl ? (
             <Image
@@ -72,7 +79,9 @@ function OutletCard({
         </div>
 
         <div className="flex-1 min-w-0 pr-8">
-          <p className={`text-[14px] font-medium leading-tight ${isLocked ? "text-gray-500" : "text-gray-900"}`}>
+          <p
+            className={`text-[14px] font-medium leading-tight ${isLocked ? "text-gray-500" : "text-gray-900"}`}
+          >
             {outlet.name}
           </p>
           <span
@@ -100,7 +109,9 @@ function OutletCard({
               <div className="absolute right-0 top-8 z-20 w-52 bg-white border border-gray-200 rounded-lg shadow-lg py-1 text-[13px]">
                 {isLocked ? (
                   <>
-                    <p className="px-3 py-2 text-[11px] text-gray-400">Outlet ini sedang terkunci.</p>
+                    <p className="px-3 py-2 text-[11px] text-gray-400">
+                      Outlet ini sedang terkunci.
+                    </p>
                     <div className="border-t border-gray-100" />
                     <button
                       type="button"
@@ -115,14 +126,19 @@ function OutletCard({
                   <>
                     <button
                       type="button"
-                      onClick={() => { setMenuOpen(false); onEdit(outlet); }}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onEdit(outlet);
+                      }}
                       className="w-full text-left px-3 py-2 hover:bg-gray-50"
                     >
                       Edit Outlet
                     </button>
 
                     <div className="border-t border-gray-100 my-1" />
-                    <p className="px-3 py-1 text-[10px] text-gray-400 uppercase tracking-wider">Ubah Status</p>
+                    <p className="px-3 py-1 text-[10px] text-gray-400 uppercase tracking-wider">
+                      Ubah Status
+                    </p>
                     {ACTIVE_STATUSES.filter((s) => s !== outlet.status).map((s) => (
                       <button
                         key={s}
@@ -130,7 +146,10 @@ function OutletCard({
                         onClick={() => handleAction(s)}
                         className="w-full text-left px-3 py-2 hover:bg-gray-50 flex items-center gap-2"
                       >
-                        <span className="w-2 h-2 rounded-full" style={{ background: STATUS_META[s].dot }} />
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ background: STATUS_META[s].dot }}
+                        />
                         {STATUS_META[s].label}
                       </button>
                     ))}
@@ -148,7 +167,10 @@ function OutletCard({
                     <div className="border-t border-gray-100 my-1" />
                     <button
                       type="button"
-                      onClick={() => { setMenuOpen(false); onDelete(outlet.id); }}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onDelete(outlet.id);
+                      }}
                       className="w-full text-left px-3 py-2 hover:bg-gray-50 text-red-500"
                     >
                       Hapus Outlet
@@ -161,9 +183,16 @@ function OutletCard({
         </div>
       </div>
 
-      <div className="mt-3 space-y-1.5 text-[12px]" style={{ color: isLocked ? COLORS.gray400 : COLORS.gray600 }}>
+      <div
+        className="mt-3 space-y-1.5 text-[12px]"
+        style={{ color: isLocked ? COLORS.gray400 : COLORS.gray600 }}
+      >
         <div className="flex items-start gap-2">
-          <Building2 size={13} className="mt-0.5 shrink-0" style={{ color: isLocked ? COLORS.red300 : COLORS.gray400 }} />
+          <Building2
+            size={13}
+            className="mt-0.5 shrink-0"
+            style={{ color: isLocked ? COLORS.red300 : COLORS.gray400 }}
+          />
           <span className="leading-tight">{outlet.address}</span>
         </div>
         {outlet.phone && (
@@ -174,20 +203,30 @@ function OutletCard({
         )}
         <div className="flex items-center gap-2">
           <Clock size={13} style={{ color: isLocked ? COLORS.red300 : COLORS.gray400 }} />
-          <span>{outlet.openTime} &ndash; {outlet.closeTime}</span>
+          <span>
+            {outlet.openTime} &ndash; {outlet.closeTime}
+          </span>
         </div>
       </div>
 
       {isLocked && (
-        <p className="mt-3 text-[11px] px-2 py-1.5 rounded-md" style={{ background: ERR_BG, color: COLORS.roseDark }}>
-          Outlet ini dikunci karena melebihi kuota paket. Buka kunci dari menu di atas setelah mengunci outlet lain.
+        <p
+          className="mt-3 text-[11px] px-2 py-1.5 rounded-md"
+          style={{ background: ERR_BG, color: COLORS.roseDark }}
+        >
+          Outlet ini dikunci karena melebihi kuota paket. Buka kunci dari menu di atas setelah
+          mengunci outlet lain.
         </p>
       )}
     </div>
   );
 }
 
-export function OutletList({ initialData }: { initialData: { outlets: PageResponse<Outlet>; stats: OutletStats; activePaket: Paket | null } }) {
+export function OutletList({
+  initialData,
+}: {
+  initialData: { outlets: PageResponse<Outlet>; stats: OutletStats; activePaket: Paket | null };
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -197,22 +236,24 @@ export function OutletList({ initialData }: { initialData: { outlets: PageRespon
   const meta = initialData.outlets.metadata;
   const { total, activeCount, lockedCount } = initialData.stats;
 
-  const [formOpen, setFormOpen]     = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Outlet | undefined>();
-  const [deleteId, setDeleteId]     = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const limit       = initialData.activePaket?.maxOutlet ?? -1; // -1 = tak terbatas
-  const pkgLabel    = initialData.activePaket?.name ?? "—";
-  const hasCap      = limit >= 0;
-  const overLimit   = hasCap && activeCount > limit;
-  const atLimit     = hasCap && activeCount >= limit;
-  const toLock      = overLimit ? activeCount - limit : 0;
-  const pctUsed     = hasCap ? Math.min((activeCount / limit) * 100, 100) : 0;
+  const limit = initialData.activePaket?.maxOutlet ?? -1; // -1 = tak terbatas
+  const pkgLabel = initialData.activePaket?.name ?? "—";
+  const hasCap = limit >= 0;
+  const overLimit = hasCap && activeCount > limit;
+  const atLimit = hasCap && activeCount >= limit;
+  const toLock = overLimit ? activeCount - limit : 0;
+  const pctUsed = hasCap ? Math.min((activeCount / limit) * 100, 100) : 0;
 
   const goPage = (p1: number) => {
     const next = new URLSearchParams(params.toString());
     next.set("page", String(p1 - 1));
-    startTransition(() => { router.push(`${pathname}?${next}`); });
+    startTransition(() => {
+      router.push(`${pathname}?${next}`);
+    });
   };
 
   const openAdd = () => {
@@ -260,17 +301,20 @@ export function OutletList({ initialData }: { initialData: { outlets: PageRespon
 
       {/* Over-limit banner */}
       {overLimit && (
-        <div className="flex items-start gap-3 px-4 py-3 rounded-lg mb-4 border"
-          style={{ background: ERR_BG, borderColor: COLORS.red300 }}>
+        <div
+          className="flex items-start gap-3 px-4 py-3 rounded-lg mb-4 border"
+          style={{ background: ERR_BG, borderColor: COLORS.red300 }}
+        >
           <Lock size={16} className="shrink-0 mt-0.5" style={{ color: ERR }} />
           <div className="flex-1">
             <p className="text-[13px] font-medium" style={{ color: ERR }}>
               Kuota terlampaui setelah downgrade paket
             </p>
             <p className="text-[12px] mt-0.5" style={{ color: COLORS.roseDark }}>
-              Paket <strong>{pkgLabel}</strong> hanya mengizinkan <strong>{limit}</strong> outlet aktif.
-              Anda perlu mengunci <strong>{toLock}</strong> outlet lagi.
-              Pilih outlet yang ingin dikunci melalui menu <MoreVertical size={12} className="inline" /> di setiap kartu.
+              Paket <strong>{pkgLabel}</strong> hanya mengizinkan <strong>{limit}</strong> outlet
+              aktif. Anda perlu mengunci <strong>{toLock}</strong> outlet lagi. Pilih outlet yang
+              ingin dikunci melalui menu <MoreVertical size={12} className="inline" /> di setiap
+              kartu.
             </p>
           </div>
         </div>
@@ -280,15 +324,22 @@ export function OutletList({ initialData }: { initialData: { outlets: PageRespon
       {hasCap && !overLimit && (
         <div
           className="flex items-center gap-4 px-4 py-3 rounded-lg mb-6 border"
-          style={atLimit
-            ? { background: COLORS.goldBg2, borderColor: COLORS.goldSoft2 }
-            : { background: BRAND_LIGHT, borderColor: COLORS.mint }}
+          style={
+            atLimit
+              ? { background: COLORS.goldBg2, borderColor: COLORS.goldSoft2 }
+              : { background: BRAND_LIGHT, borderColor: COLORS.mint }
+          }
         >
           <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-medium" style={{ color: atLimit ? COLORS.goldFg3 : COLORS.brandDark }}>
+            <p
+              className="text-[12px] font-medium"
+              style={{ color: atLimit ? COLORS.goldFg3 : COLORS.brandDark }}
+            >
               {activeCount} dari {limit} outlet aktif &mdash; Paket {pkgLabel}
               {lockedCount > 0 && (
-                <span className="ml-2 font-normal text-gray-500">· {lockedCount} outlet terkunci</span>
+                <span className="ml-2 font-normal text-gray-500">
+                  · {lockedCount} outlet terkunci
+                </span>
               )}
             </p>
             <div className="mt-1.5 h-1.5 rounded-full bg-white/60 overflow-hidden">
@@ -311,7 +362,9 @@ export function OutletList({ initialData }: { initialData: { outlets: PageRespon
         <div className="border-2 border-dashed border-gray-200 rounded-xl py-16 text-center">
           <Store size={32} className="mx-auto text-gray-300 mb-3" />
           <p className="text-[14px] font-medium text-gray-600">Belum ada outlet</p>
-          <p className="text-[12px] text-gray-400 mt-1">Klik &ldquo;Tambah Outlet&rdquo; untuk memulai</p>
+          <p className="text-[12px] text-gray-400 mt-1">
+            Klik &ldquo;Tambah Outlet&rdquo; untuk memulai
+          </p>
         </div>
       ) : (
         <>
@@ -320,13 +373,21 @@ export function OutletList({ initialData }: { initialData: { outlets: PageRespon
               <OutletCard
                 key={outlet.id}
                 outlet={outlet}
-                onEdit={(o) => { setEditTarget(o); setFormOpen(true); }}
+                onEdit={(o) => {
+                  setEditTarget(o);
+                  setFormOpen(true);
+                }}
                 onDelete={(id) => setDeleteId(id)}
                 onStatusChange={handleStatusChange}
               />
             ))}
           </div>
-          <Pagination total={meta.totalElements} page={meta.page + 1} pageSize={meta.size} onChange={goPage} />
+          <Pagination
+            total={meta.totalElements}
+            page={meta.page + 1}
+            pageSize={meta.size}
+            onChange={goPage}
+          />
         </>
       )}
 
@@ -349,13 +410,19 @@ export function OutletList({ initialData }: { initialData: { outlets: PageRespon
               Outlet ini akan dihapus secara permanen. Data tidak bisa dipulihkan.
             </p>
             <div className="flex gap-3">
-              <button type="button" onClick={confirmDelete}
+              <button
+                type="button"
+                onClick={confirmDelete}
                 className="px-4 py-2 text-[13px] font-medium text-white rounded-lg"
-                style={{ background: ERR }}>
+                style={{ background: ERR }}
+              >
                 Hapus
               </button>
-              <button type="button" onClick={() => setDeleteId(null)}
-                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+              >
                 Batal
               </button>
             </div>

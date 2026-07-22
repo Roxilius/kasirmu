@@ -109,10 +109,7 @@ export function PricingSection() {
         {loading ? (
           <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2">
             {[0, 1].map((i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-gray-200 bg-white p-6 animate-pulse"
-              >
+              <div key={i} className="rounded-xl border border-gray-200 bg-white p-6 animate-pulse">
                 <div className="h-10 w-10 rounded-lg bg-gray-200" />
                 <div className="mt-4 h-5 w-24 rounded bg-gray-200" />
                 <div className="mt-2 h-4 w-40 rounded bg-gray-100" />

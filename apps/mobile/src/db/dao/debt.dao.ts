@@ -1,12 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { uuid } from "@kasirmu/calc";
-import type {
-  DebtAllocation,
-  DebtRecord,
-  ISODate,
-  PaymentMethodKey,
-  Rupiah,
-} from "@kasirmu/types";
+import type { DebtAllocation, DebtRecord, ISODate, PaymentMethodKey, Rupiah } from "@kasirmu/types";
 import { db } from "../client";
 import {
   debtRecords,
@@ -110,9 +104,7 @@ function payDebt(
     .all()
     .filter(
       (r) =>
-        r.type === "debt" &&
-        (r.outstanding ?? 0) > 0 &&
-        (!targetIds || targetIds.includes(r.id)),
+        r.type === "debt" && (r.outstanding ?? 0) > 0 && (!targetIds || targetIds.includes(r.id)),
     )
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 

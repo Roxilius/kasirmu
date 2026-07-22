@@ -69,16 +69,17 @@ export async function getProdukScreen(filter: ProdukFilter): Promise<ProdukScree
     }
   }
 
-  const [categories, uoms, products, allProd, allStk, stock, movements, outlets] = await Promise.all([
-    catReq,
-    uomReq,
-    productsReq,
-    allProdReq,
-    allStkReq,
-    stockReq,
-    movementsReq,
-    outletsReq,
-  ]);
+  const [categories, uoms, products, allProd, allStk, stock, movements, outlets] =
+    await Promise.all([
+      catReq,
+      uomReq,
+      productsReq,
+      allProdReq,
+      allStkReq,
+      stockReq,
+      movementsReq,
+      outletsReq,
+    ]);
 
   return {
     filter,

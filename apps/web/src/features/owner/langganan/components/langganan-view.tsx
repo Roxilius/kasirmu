@@ -10,12 +10,12 @@ import { cancelDowngradeAction, scheduleDowngradeAction, setRenewalModeAction } 
 import type { RenewalMode, SubscriptionPaymentMethod } from "../types";
 import type { LanggananScreenView } from "../api/views";
 import { SubscriptionTab } from "./subscription-tab";
-import { BillingTab }      from "./billing-tab";
+import { BillingTab } from "./billing-tab";
 import { MidtransCheckoutModal, type CheckoutIntent } from "./midtrans-checkout-modal";
 
 const TABS = [
-  { id: "subscription", label: "Paket Langganan", icon: Zap      },
-  { id: "billing",      label: "Tagihan",         icon: FileText },
+  { id: "subscription", label: "Paket Langganan", icon: Zap },
+  { id: "billing", label: "Tagihan", icon: FileText },
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];
@@ -31,7 +31,13 @@ export function LanggananView({ initialData }: { initialData: LanggananScreenVie
 
   // Upgrade → modal pembayaran custom (purpose "upgrade").
   const upgrade = (pkg: OwnerPackage) =>
-    setIntent({ kind: "charge", purpose: "upgrade", title: `Upgrade ke paket ${planName(pkg)}`, amount: planPrice(pkg), pkg });
+    setIntent({
+      kind: "charge",
+      purpose: "upgrade",
+      title: `Upgrade ke paket ${planName(pkg)}`,
+      amount: planPrice(pkg),
+      pkg,
+    });
 
   // Bayar tagihan → modal (invoice tertentu, atau periode berjalan = harga paket aktif).
   const pay = (invoiceId?: string) => {
@@ -47,7 +53,11 @@ export function LanggananView({ initialData }: { initialData: LanggananScreenVie
 
   // Hubungkan akun auto-renewal → modal binding (kartu/e-wallet).
   const connect = (method: SubscriptionPaymentMethod) =>
-    setIntent({ kind: "binding", method: method === "card" ? "card" : "ewallet", title: `Hubungkan ${method === "card" ? "Kartu" : "E-Wallet"}` });
+    setIntent({
+      kind: "binding",
+      method: method === "card" ? "card" : "ewallet",
+      title: `Hubungkan ${method === "card" ? "Kartu" : "E-Wallet"}`,
+    });
 
   const scheduleDowngrade = async (pkg: OwnerPackage) => {
     await scheduleDowngradeAction(pkg);
@@ -80,9 +90,16 @@ export function LanggananView({ initialData }: { initialData: LanggananScreenVie
             type="button"
             onClick={() => setTab(id)}
             className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition whitespace-nowrap"
-            style={tab === id
-              ? { borderColor: COLORS.brand, color: BRAND_DARK, background: BRAND_LIGHT, borderRadius: "6px 6px 0 0" }
-              : { borderColor: "transparent", color: COLORS.gray500 }}
+            style={
+              tab === id
+                ? {
+                    borderColor: COLORS.brand,
+                    color: BRAND_DARK,
+                    background: BRAND_LIGHT,
+                    borderRadius: "6px 6px 0 0",
+                  }
+                : { borderColor: "transparent", color: COLORS.gray500 }
+            }
           >
             <Icon size={14} />
             {label}
@@ -121,7 +138,10 @@ export function LanggananView({ initialData }: { initialData: LanggananScreenVie
           intent={intent}
           allowedMethods={initialData.allowedMethods}
           onClose={() => setIntent(null)}
-          onDone={() => { setIntent(null); router.refresh(); }}
+          onDone={() => {
+            setIntent(null);
+            router.refresh();
+          }}
         />
       )}
     </div>

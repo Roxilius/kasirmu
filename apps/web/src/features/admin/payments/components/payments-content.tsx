@@ -4,10 +4,7 @@ import { AlertCircle, Receipt } from "lucide-react";
 import Link from "next/link";
 import { COLORS, BRAND, BRAND_DARK, ERR, WARN } from "@/shared/lib/theme";
 import { fmtNumber } from "@/shared/lib/format";
-import type {
-  PaymentsListFilter,
-  PaymentsScreenView,
-} from "@/features/admin/payments/api/views";
+import type { PaymentsListFilter, PaymentsScreenView } from "@/features/admin/payments/api/views";
 import { PaymentLogTable } from "./payment-log-table";
 
 export function PaymentsContent({
@@ -80,11 +77,7 @@ export function PaymentsContent({
         </div>
       </div>
 
-      <PaymentLogTable
-        transactions={page.content}
-        meta={page.metadata}
-        filter={filter}
-      />
+      <PaymentLogTable transactions={page.content} meta={page.metadata} filter={filter} />
     </>
   );
 }

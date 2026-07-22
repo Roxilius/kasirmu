@@ -117,3 +117,21 @@ export async function serverApiSend<T>(
   const res = await serverApiFetch(path, { method, body });
   return (await res.json()) as ApiResponse<T>;
 }
+
+/**
+ * GET file biner (mis. PDF invoice) → base64 + contentType, atau null bila gagal.
+ * Ikut saklar yang sama dengan serverApiGet: mock BFF melayani sekarang, BE asli
+ * otomatis saat `API_BASE_URL` diisi. Base64 dipakai karena hasil dikirim ke
+ * client lewat server action (bukan stream).
+ */
+export async function serverApiGetFile(
+  path: string,
+): Promise<{ base64: string; contentType: string } | null> {
+  const res = await serverApiFetch(path);
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  return {
+    base64: buf.toString("base64"),
+    contentType: res.headers.get("content-type") ?? "application/octet-stream",
+  };
+}

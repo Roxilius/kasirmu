@@ -27,7 +27,15 @@ export interface TransaksiScreenView {
 
 const EMPTY_PAGE: PageResponse<Transaction> = {
   content: [],
-  metadata: { page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 const EMPTY_STATS: TransactionStats = { count: 0, totalOmzet: 0, pendingCancels: 0 };
 
@@ -36,12 +44,12 @@ function buildQs(filter: TransaksiFilter): string {
   qs.set("page", String(filter.page));
   qs.set("size", String(filter.size));
   if (filter.outletId) qs.set("outletId", filter.outletId);
-  if (filter.kasirId)  qs.set("kasirId", filter.kasirId);
-  if (filter.method)   qs.set("method", filter.method);
-  if (filter.status)   qs.set("status", filter.status);
-  if (filter.q)        qs.set("q", filter.q);
-  if (filter.from)     qs.set("from", filter.from);
-  if (filter.to)       qs.set("to", filter.to);
+  if (filter.kasirId) qs.set("kasirId", filter.kasirId);
+  if (filter.method) qs.set("method", filter.method);
+  if (filter.status) qs.set("status", filter.status);
+  if (filter.q) qs.set("q", filter.q);
+  if (filter.from) qs.set("from", filter.from);
+  if (filter.to) qs.set("to", filter.to);
   return qs.toString();
 }
 

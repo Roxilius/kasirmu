@@ -5,10 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { COLORS, BRAND } from "@/shared/lib/theme";
 import type { Owner } from "@kasirmu/types";
-import {
-  resetOwnerPasswordAction,
-  setOwnerStatusAction,
-} from "@/features/admin/users/actions";
+import { resetOwnerPasswordAction, setOwnerStatusAction } from "@/features/admin/users/actions";
 import type { UsersListFilter, UsersListView } from "@/features/admin/users/api/views";
 import { ResetPasswordModal } from "./reset-password-modal";
 import { UserListTable } from "./user-list-table";

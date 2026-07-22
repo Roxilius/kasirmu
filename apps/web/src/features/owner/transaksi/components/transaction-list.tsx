@@ -14,35 +14,36 @@ import { TransactionDetail } from "./transaction-detail";
 // ── Constants ────────────────────────────────────────────────
 
 const PERIOD_OPTIONS = [
-  { label: "Hari Ini",  days: 0 },
-  { label: "Kemarin",   days: 1 },
-  { label: "7 Hari",    days: 7 },
-  { label: "30 Hari",   days: 30 },
+  { label: "Hari Ini", days: 0 },
+  { label: "Kemarin", days: 1 },
+  { label: "7 Hari", days: 7 },
+  { label: "30 Hari", days: 30 },
 ] as const;
 
 const METHOD_OPTIONS = [
   { value: "", label: "Semua Metode" },
-  { value: "tunai",    label: "Tunai" },
-  { value: "qris",     label: "QRIS" },
-  { value: "kartu",    label: "Kartu" },
+  { value: "tunai", label: "Tunai" },
+  { value: "qris", label: "QRIS" },
   { value: "transfer", label: "Transfer" },
 ] as const;
 
 const STATUS_OPTIONS = [
-  { value: "",                 label: "Semua Status" },
-  { value: "completed",        label: "Selesai" },
+  { value: "", label: "Semua Status" },
+  { value: "completed", label: "Selesai" },
   { value: "cancel_requested", label: "Pembatalan Diminta" },
-  { value: "cancelled",        label: "Dibatalkan" },
+  { value: "cancelled", label: "Dibatalkan" },
 ] as const;
 
 const STATUS_META = {
-  completed:        { label: "Selesai",            bg: COLORS.brandLight, color: COLORS.brandDark },
+  completed: { label: "Selesai", bg: COLORS.brandLight, color: COLORS.brandDark },
   cancel_requested: { label: "Pembatalan Diminta", bg: COLORS.goldBg, color: COLORS.goldFg2 },
-  cancelled:        { label: "Dibatalkan",         bg: COLORS.red100, color: COLORS.roseDark },
+  cancelled: { label: "Dibatalkan", bg: COLORS.red100, color: COLORS.roseDark },
 };
 
 const METHOD_LABEL: Record<string, string> = {
-  tunai: "Tunai", qris: "QRIS", kartu: "Kartu", transfer: "Transfer",
+  tunai: "Tunai",
+  qris: "QRIS",
+  transfer: "Transfer",
 };
 
 // ── Helpers ──────────────────────────────────────────────────
@@ -53,8 +54,11 @@ function rp(n: number) {
 
 function fmtTime(iso: string) {
   return new Date(iso).toLocaleString("id-ID", {
-    day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -64,33 +68,50 @@ function presetRange(days: number): { from: string; to: string } {
   const today = new Date();
   if (days === 0) return { from: fmt(today), to: fmt(today) };
   if (days === 1) {
-    const y = new Date(today); y.setUTCDate(y.getUTCDate() - 1);
+    const y = new Date(today);
+    y.setUTCDate(y.getUTCDate() - 1);
     return { from: fmt(y), to: fmt(y) };
   }
-  const start = new Date(today); start.setUTCDate(start.getUTCDate() - (days - 1));
+  const start = new Date(today);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
   return { from: fmt(start), to: fmt(today) };
 }
 
 function exportCsv(rows: Transaction[]) {
-  const headers = ["Kode", "Waktu", "Outlet", "Kasir", "Metode", "Subtotal", "Diskon", "Pajak", "Total", "Status"];
-  const lines = rows.map((t) => [
-    t.code,
-    fmtTime(t.createdAt),
-    t.outletName,
-    t.kasirName,
-    METHOD_LABEL[t.method] ?? t.method,
-    t.subtotal,
-    t.discount,
-    t.tax,
-    t.total,
-    STATUS_META[t.status]?.label ?? t.status,
-  ].join(","));
+  const headers = [
+    "Kode",
+    "Waktu",
+    "Outlet",
+    "Kasir",
+    "Metode",
+    "Subtotal",
+    "Diskon",
+    "Pajak",
+    "Total",
+    "Status",
+  ];
+  const lines = rows.map((t) =>
+    [
+      t.code,
+      fmtTime(t.createdAt),
+      t.outletName,
+      t.kasirName,
+      METHOD_LABEL[t.method] ?? t.method,
+      t.subtotal,
+      t.discount,
+      t.tax,
+      t.total,
+      STATUS_META[t.status]?.label ?? t.status,
+    ].join(","),
+  );
   const csv = [headers.join(","), ...lines].join("\n");
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement("a");
-  a.href = url; a.download = `transaksi_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click(); URL.revokeObjectURL(url);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `transaksi_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // ── Main component ────────────────────────────────────────────
@@ -123,7 +144,9 @@ export function TransactionList({
         else next.set(k, v);
       }
       if (!("page" in updates)) next.delete("page");
-      startTransition(() => { router.push(`${pathname}?${next.toString()}`); });
+      startTransition(() => {
+        router.push(`${pathname}?${next.toString()}`);
+      });
     },
     [params, pathname, router],
   );
@@ -154,7 +177,8 @@ export function TransactionList({
     router.refresh();
   };
 
-  const sel = "px-3 py-1.5 text-[12px] border border-gray-200 rounded-md focus:outline-none bg-white text-gray-700";
+  const sel =
+    "px-3 py-1.5 text-[12px] border border-gray-200 rounded-md focus:outline-none bg-white text-gray-700";
 
   return (
     <div>
@@ -166,7 +190,8 @@ export function TransactionList({
         >
           <Receipt size={15} style={{ color: COLORS.goldMid }} className="shrink-0" />
           <p className="text-[13px] flex-1" style={{ color: COLORS.goldFg2 }}>
-            Ada <strong>{stats.pendingCancels}</strong> permintaan pembatalan yang menunggu persetujuan Anda.
+            Ada <strong>{stats.pendingCancels}</strong> permintaan pembatalan yang menunggu
+            persetujuan Anda.
           </p>
         </div>
       )}
@@ -178,7 +203,11 @@ export function TransactionList({
           { label: "Total Omzet", value: rp(stats.totalOmzet) },
           { label: "Pembatalan Diminta", value: String(stats.pendingCancels) },
         ].map(({ label, value }) => (
-          <div key={label} className="border rounded-xl p-3 bg-white" style={{ borderColor: COLORS.gray200 }}>
+          <div
+            key={label}
+            className="border rounded-xl p-3 bg-white"
+            style={{ borderColor: COLORS.gray200 }}
+          >
             <p className="text-[11px] text-gray-400">{label}</p>
             <p className="text-[15px] font-medium text-gray-900 mt-0.5">{value}</p>
           </div>
@@ -194,11 +223,16 @@ export function TransactionList({
               <button
                 key={p.label}
                 type="button"
-                onClick={() => { const r = presetRange(p.days); setParams({ from: r.from, to: r.to }); }}
+                onClick={() => {
+                  const r = presetRange(p.days);
+                  setParams({ from: r.from, to: r.to });
+                }}
                 className="px-3 py-1.5 text-[12px] font-medium rounded-md transition"
-                style={active
-                  ? { background: BRAND_LIGHT, color: COLORS.brandDark }
-                  : { background: COLORS.gray100, color: COLORS.gray500 }}
+                style={
+                  active
+                    ? { background: BRAND_LIGHT, color: COLORS.brandDark }
+                    : { background: COLORS.gray100, color: COLORS.gray500 }
+                }
               >
                 {p.label}
               </button>
@@ -242,14 +276,20 @@ export function TransactionList({
           className="min-w-32"
           value={filter.outletId ?? ""}
           onChange={(v) => setParams({ outletId: v || undefined })}
-          options={[{ value: "", label: "Semua Outlet" }, ...outlets.map((o) => ({ value: o.id, label: o.name }))]}
+          options={[
+            { value: "", label: "Semua Outlet" },
+            ...outlets.map((o) => ({ value: o.id, label: o.name })),
+          ]}
         />
 
         <SearchableSelect
           className="min-w-32"
           value={filter.kasirId ?? ""}
           onChange={(v) => setParams({ kasirId: v || undefined })}
-          options={[{ value: "", label: "Semua Kasir" }, ...kasirs.map((k) => ({ value: k.id, label: k.name }))]}
+          options={[
+            { value: "", label: "Semua Kasir" },
+            ...kasirs.map((k) => ({ value: k.id, label: k.name })),
+          ]}
         />
 
         <SearchableSelect
@@ -303,9 +343,15 @@ export function TransactionList({
               <tr className="bg-gray-50 border-b border-gray-100">
                 <th className="text-left px-4 py-3 text-gray-500 font-medium">Kode</th>
                 <th className="text-left px-4 py-3 text-gray-500 font-medium">Waktu</th>
-                <th className="text-left px-4 py-3 text-gray-500 font-medium hidden md:table-cell">Outlet</th>
-                <th className="text-left px-4 py-3 text-gray-500 font-medium hidden sm:table-cell">Kasir</th>
-                <th className="text-left px-4 py-3 text-gray-500 font-medium hidden lg:table-cell">Metode</th>
+                <th className="text-left px-4 py-3 text-gray-500 font-medium hidden md:table-cell">
+                  Outlet
+                </th>
+                <th className="text-left px-4 py-3 text-gray-500 font-medium hidden sm:table-cell">
+                  Kasir
+                </th>
+                <th className="text-left px-4 py-3 text-gray-500 font-medium hidden lg:table-cell">
+                  Metode
+                </th>
                 <th className="text-right px-4 py-3 text-gray-500 font-medium">Total</th>
                 <th className="text-center px-4 py-3 text-gray-500 font-medium">Status</th>
                 <th className="px-4 py-3" />
@@ -313,7 +359,7 @@ export function TransactionList({
             </thead>
             <tbody>
               {transactions.map((trx) => {
-                const meta_    = STATUS_META[trx.status];
+                const meta_ = STATUS_META[trx.status];
                 const isCancelReq = trx.status === "cancel_requested";
                 return (
                   <tr
@@ -323,11 +369,15 @@ export function TransactionList({
                     onClick={() => setDetail(trx)}
                   >
                     <td className="px-4 py-3 font-mono text-gray-600 text-[11px]">{trx.code}</td>
-                    <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{fmtTime(trx.createdAt)}</td>
+                    <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                      {fmtTime(trx.createdAt)}
+                    </td>
                     <td className="px-4 py-3 text-gray-700 hidden md:table-cell max-w-40">
                       <span className="truncate block">{trx.outletName}</span>
                     </td>
-                    <td className="px-4 py-3 text-gray-700 hidden sm:table-cell">{trx.kasirName}</td>
+                    <td className="px-4 py-3 text-gray-700 hidden sm:table-cell">
+                      {trx.kasirName}
+                    </td>
                     <td className="px-4 py-3 text-gray-600 hidden lg:table-cell">
                       {METHOD_LABEL[trx.method] ?? trx.method}
                     </td>

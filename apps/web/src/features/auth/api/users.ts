@@ -7,8 +7,7 @@ import { mockStore, setAll } from "@/server/mock-store";
  * Gerbang platform (DB-SCHEMA §1.1): web hanya melihat akun role web (super_admin|owner).
  * Kasir tak punya permukaan web → disaring dari registry akun terpusat (master.accounts).
  */
-const isWebAccount = (u: MockUser): u is User =>
-  u.role === "SUPER_ADMIN" || u.role === "OWNER";
+const isWebAccount = (u: MockUser): u is User => u.role === "SUPER_ADMIN" || u.role === "OWNER";
 
 const store = mockStore("auth:users", () => ({ users: MOCK_USERS.filter(isWebAccount) }));
 const users = store.users;

@@ -15,14 +15,20 @@ interface Props {
 }
 
 export function TabMemberTypes({ data, onCreate, onUpdate, onDelete }: Props) {
-  const [showModal, setShowModal]   = useState(false);
-  const [editing, setEditing]       = useState<MemberType | null>(null);
-  const [deleting, setDeleting]     = useState<MemberType | null>(null);
-  const [deleteErr, setDeleteErr]   = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState<MemberType | null>(null);
+  const [deleting, setDeleting] = useState<MemberType | null>(null);
+  const [deleteErr, setDeleteErr] = useState<string | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
-  function openCreate() { setEditing(null); setShowModal(true); }
-  function openEdit(t: MemberType) { setEditing(t); setShowModal(true); }
+  function openCreate() {
+    setEditing(null);
+    setShowModal(true);
+  }
+  function openEdit(t: MemberType) {
+    setEditing(t);
+    setShowModal(true);
+  }
 
   async function handleSubmit(v: MemberTypeFormValues) {
     if (editing) await onUpdate(editing.id, v);
@@ -105,7 +111,10 @@ export function TabMemberTypes({ data, onCreate, onUpdate, onDelete }: Props) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => { setDeleting(t); setDeleteErr(null); }}
+                      onClick={() => {
+                        setDeleting(t);
+                        setDeleteErr(null);
+                      }}
                       className="p-1.5 rounded-md hover:bg-red-50 text-red-400 transition"
                     >
                       <Trash2 size={14} />
@@ -141,7 +150,8 @@ export function TabMemberTypes({ data, onCreate, onUpdate, onDelete }: Props) {
           <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
             <h2 className="text-[15px] font-semibold text-gray-900 mb-2">Hapus Tipe Member?</h2>
             <p className="text-[13px] text-gray-600 mb-4">
-              Tipe <strong>{deleting.name}</strong> akan dihapus. Tipe yang masih digunakan tidak dapat dihapus.
+              Tipe <strong>{deleting.name}</strong> akan dihapus. Tipe yang masih digunakan tidak
+              dapat dihapus.
             </p>
             {deleteErr && <p className="text-[12px] text-red-500 mb-3">{deleteErr}</p>}
             <div className="flex gap-2">

@@ -16,14 +16,22 @@ import type {
   TransactionItem,
 } from "@kasirmu/types";
 import type { CreateTransactionRequest } from "@kasirmu/contracts";
-import type { MidtransPaymentRef, PosTransaction } from "@/src/shared/types/transaction";
+import type { PosTransaction } from "@/src/shared/types/transaction";
 import type { CatalogProduct } from "@/src/features/catalog/hooks";
 import type { MemberRow } from "@/src/db/schema";
 import { useAuthStore } from "@/src/features/auth/store";
 import { useOutletStore } from "@/src/features/outlet/store";
 import { useShiftStore } from "@/src/features/shift/store";
 import { useSyncStore } from "@/src/features/sync/store";
-import { catalogDao, membersDao, debtDao, transactionsDao, cartDao } from "@/src/db/dao";
+import {
+  catalogDao,
+  membersDao,
+  debtDao,
+  transactionsDao,
+  cartDao,
+  documentSequenceDao,
+} from "@/src/db/dao";
+import { ddmmyy, yyyymmdd } from "@/src/shared/lib/doc-code";
 import { pushOutbox } from "@/src/sync/engine";
 
 export interface LineOptions {
@@ -108,7 +116,7 @@ interface PosState {
   resumeHeldOrder: (id: string) => boolean;
   deleteHeldOrder: (id: string) => void;
 
-  processPayment: (method: PaymentMethodKey, cashReceived: number, midtrans?: MidtransPaymentRef) => PosTransaction;
+  processPayment: (method: PaymentMethodKey, cashReceived: number) => PosTransaction;
   reset: () => void;
 }
 
@@ -189,7 +197,13 @@ export const usePosStore = create<PosState>((set, get) => ({
     }),
 
   clearCart: () =>
-    set({ cart: [], discountConfig: null, manualDiscount: null, isCredit: false, selectedMember: null }),
+    set({
+      cart: [],
+      discountConfig: null,
+      manualDiscount: null,
+      isCredit: false,
+      selectedMember: null,
+    }),
 
   setSelectedMember: (m) => set({ selectedMember: m, isCredit: false }),
   setDiscountConfig: (d) => set({ discountConfig: d }),
@@ -203,7 +217,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (cart.length === 0) return null;
     const held: HeldOrder = {
       id: uuid(),
-      code: `HOLD-${Date.now()}`,
+      code: documentSequenceDao.nextDocCode("HOLD", "hold", ddmmyy(new Date())),
       heldAt: new Date().toISOString(),
       items: cart,
       discountConfig,
@@ -237,12 +251,15 @@ export const usePosStore = create<PosState>((set, get) => ({
     return true;
   },
 
-  deleteHeldOrder: (id) =>
-    set((s) => ({ heldOrders: s.heldOrders.filter((h) => h.id !== id) })),
+  deleteHeldOrder: (id) => set((s) => ({ heldOrders: s.heldOrders.filter((h) => h.id !== id) })),
 
-  processPayment: (method, cashReceived, midtrans) => {
+  processPayment: (method, cashReceived) => {
     const { cart, discountConfig, manualDiscount, selectedMember, isCredit } = get();
-    const totals = computeTotals(cart, { discountConfig, manualDiscount, tax: catalogDao.getTax() });
+    const totals = computeTotals(cart, {
+      discountConfig,
+      manualDiscount,
+      tax: catalogDao.getTax(),
+    });
     const user = useAuthStore.getState().user;
     const outlet = useOutletStore.getState().activeOutlet;
     const shift = useShiftStore.getState().active;
@@ -255,7 +272,9 @@ export const usePosStore = create<PosState>((set, get) => ({
       const unit =
         (l.uomConversionId
           ? product?.uomConversions.find((u) => u.id === l.uomConversionId)?.name
-          : product?.unit) ?? product?.unit ?? "";
+          : product?.unit) ??
+        product?.unit ??
+        "";
       return {
         productId: l.productId,
         productName: l.name,
@@ -272,12 +291,12 @@ export const usePosStore = create<PosState>((set, get) => ({
 
     const clientTxnId = uuid();
     const online = sync.online;
+    // Kode device-final (terminal+seq lokal); BE simpan apa adanya (tak renumber) → struk tetap valid.
+    const code = documentSequenceDao.nextDocCode("TRX", "transaction", yyyymmdd(new Date()));
     const tx: PosTransaction = {
       id: clientTxnId,
       clientTxnId,
-      code: online
-        ? `TRX-${new Date().getFullYear()}${String(Date.now()).slice(-4)}`
-        : `TMP-${String(Date.now()).slice(-6)}`,
+      code,
       createdAt: new Date().toISOString(),
       items,
       subtotal: totals.subtotal,
@@ -298,14 +317,12 @@ export const usePosStore = create<PosState>((set, get) => ({
       outletName: outlet?.name ?? "",
       shiftId: shift?.id ?? "active",
       synced: online,
-      midtransOrderId: midtrans?.orderId,
-      midtransTransactionId: midtrans?.transactionId,
-      midtransStatus: midtrans?.status,
     };
 
     // Payload sync = CreateTransactionRequest (shape server), bukan entitas device penuh.
     const createReq: CreateTransactionRequest = {
       clientTxnId,
+      code,
       outletId: outlet?.id ?? "",
       shiftId: shift?.id ?? "active",
       memberId: selectedMember?.id,
@@ -317,9 +334,6 @@ export const usePosStore = create<PosState>((set, get) => ({
       tax: totals.tax,
       total: totals.total,
       cashReceived: method === "tunai" ? cashReceived : undefined,
-      midtransOrderId: midtrans?.orderId,
-      midtransTransactionId: midtrans?.transactionId,
-      midtransStatus: midtrans?.status,
     };
 
     // Online-first: SELALU antri ke outbox (idempoten via clientTxnId) + commit lokal untuk tampilan
@@ -344,10 +358,21 @@ export const usePosStore = create<PosState>((set, get) => ({
       const tenor = membersDao.getType(selectedMember.memberTypeId)?.tenorDays ?? 0;
       const due = new Date();
       due.setDate(due.getDate() + tenor);
-      debtDao.addCreditDebt(selectedMember.id, totals.total, due.toISOString().slice(0, 10), `Transaksi ${tx.code}`);
+      debtDao.addCreditDebt(
+        selectedMember.id,
+        totals.total,
+        due.toISOString().slice(0, 10),
+        `Transaksi ${tx.code}`,
+      );
     }
 
-    set({ cart: [], discountConfig: null, manualDiscount: null, isCredit: false, selectedMember: null });
+    set({
+      cart: [],
+      discountConfig: null,
+      manualDiscount: null,
+      isCredit: false,
+      selectedMember: null,
+    });
     return tx;
   },
 
@@ -386,7 +411,16 @@ const pickDraft = (s: PosState): PosDraft => ({
 /** Muat draft tersimpan ke store (dipanggil saat cold start). */
 export function loadPosDraft(): void {
   const draft = cartDao.getState<PosDraft>();
-  if (draft) usePosStore.setState(draft);
+  if (!draft) return;
+  // Sanitasi: member snapshot di draft/held-order yang sudah tak ada di DB
+  // (terhapus dari web, atau sisa wipe reconcile mode BE) → kembali ke "Umum".
+  const resolve = (m: MemberRow | null): MemberRow | null =>
+    m && membersDao.getById(m.id) ? m : null;
+  usePosStore.setState({
+    ...draft,
+    selectedMember: resolve(draft.selectedMember),
+    heldOrders: draft.heldOrders.map((h) => ({ ...h, member: resolve(h.member) })),
+  });
 }
 
 let persistenceOn = false;

@@ -20,7 +20,9 @@ function isForcedMock(): boolean {
 }
 
 function environment(): MidtransEnvironment {
-  return process.env.MIDTRANS_ENV === "production" ? "production" : MOCK_MIDTRANS_SANDBOX.environment;
+  return process.env.MIDTRANS_ENV === "production"
+    ? "production"
+    : MOCK_MIDTRANS_SANDBOX.environment;
 }
 
 function authHeader(): string {
@@ -58,10 +60,18 @@ function buildChargeBody(req: MidtransChargeRequest): Record<string, unknown> {
       return {
         payment_type: "credit_card",
         transaction_details,
-        credit_card: { token_id: req.cardTokenId, authentication: true, save_token_id: req.saveCard ?? false },
+        credit_card: {
+          token_id: req.cardTokenId,
+          authentication: true,
+          save_token_id: req.saveCard ?? false,
+        },
       };
     case "bank_transfer":
-      return { payment_type: "bank_transfer", transaction_details, bank_transfer: { bank: req.bank ?? "bca" } };
+      return {
+        payment_type: "bank_transfer",
+        transaction_details,
+        bank_transfer: { bank: req.bank ?? "bca" },
+      };
     case "qris":
       return { payment_type: "qris", transaction_details, qris: { acquirer: "gopay" } };
     default:
@@ -106,10 +116,20 @@ function parseCharge(req: MidtransChargeRequest, raw: MidtransRaw): MidtransChar
 
 export async function charge(req: MidtransChargeRequest): Promise<MidtransChargeResult> {
   if (isForcedMock()) return mockCharge(req);
+  if (!MOCK_MIDTRANS_SANDBOX.serverKey) {
+    // Tanpa MIDTRANS_SERVER_KEY (tidak lagi tertanam di repo) panggilan sandbox pasti 401 →
+    // langsung simulator agar demo tetap jalan tanpa error request sia-sia.
+    console.warn("[midtrans] MIDTRANS_SERVER_KEY kosong — memakai simulator mock.");
+    return mockCharge(req);
+  }
   try {
     const res = await fetch(`${midtransApiBase(environment())}/v2/charge`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: authHeader() },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: authHeader(),
+      },
       body: JSON.stringify(buildChargeBody(req)),
     });
     const raw = (await res.json()) as MidtransRaw;
@@ -123,10 +143,15 @@ export async function charge(req: MidtransChargeRequest): Promise<MidtransCharge
 
 export async function getStatus(orderId: string): Promise<MidtransPaymentStatus> {
   if (isForcedMock()) return mockGetStatus(orderId);
+  // Tanpa server key → simulator (tanpa warn: dipanggil berulang oleh poll status).
+  if (!MOCK_MIDTRANS_SANDBOX.serverKey) return mockGetStatus(orderId);
   try {
-    const res = await fetch(`${midtransApiBase(environment())}/v2/${encodeURIComponent(orderId)}/status`, {
-      headers: { Accept: "application/json", Authorization: authHeader() },
-    });
+    const res = await fetch(
+      `${midtransApiBase(environment())}/v2/${encodeURIComponent(orderId)}/status`,
+      {
+        headers: { Accept: "application/json", Authorization: authHeader() },
+      },
+    );
     const raw = (await res.json()) as MidtransRaw;
     if (!res.ok) throw new Error(`Midtrans status ${res.status}`);
     return normalizeStatus(raw.transaction_status);

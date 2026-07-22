@@ -45,7 +45,11 @@ export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderPro
           </Pressable>
         ) : null}
         <View className="flex-1">
-          <Text className="text-xl font-extrabold text-white" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          <Text
+            className="text-xl font-extrabold text-white"
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+          >
             {title}
           </Text>
           {subtitle ? (

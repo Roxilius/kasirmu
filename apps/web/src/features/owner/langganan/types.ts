@@ -39,7 +39,7 @@ export type SubscriptionStatus = "active" | "past_due";
 export interface SubscriptionPlan {
   id: OwnerPackage;
   name: string;
-  price: number;      // per bulan
+  price: number; // per bulan
   features: string[];
 }
 
@@ -81,4 +81,10 @@ export interface SubscriptionChargeInput {
 export interface MidtransClientInfo {
   clientKey: string;
   apiBaseUrl: string;
+  /**
+   * true bila dilayani mock BFF: fallback token simulasi ("mock-card-token")
+   * diizinkan saat Midtrans.js gagal dimuat (demo offline). BE asli TIDAK
+   * mengirim field ini → undefined → fallback terlarang (lempar error).
+   */
+  allowMockFallback?: boolean;
 }

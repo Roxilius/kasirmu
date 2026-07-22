@@ -1,15 +1,7 @@
 "use client";
 
 import { Calendar, TrendingUp, Users } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { KPICard } from "@/shared/ui/kpi-card";
 import { COLORS, BRAND, BRAND_LIGHT, INFO_BG, WARN_BG } from "@/shared/lib/theme";
 import type { DashboardSummary } from "@kasirmu/types";
@@ -23,7 +15,13 @@ export function DashRevenue({ summary }: { summary: DashboardSummary }) {
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={summary.mrrSeries} margin={{ top: 5, right: 5, bottom: 0, left: -10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={COLORS.gray100} vertical={false} />
-            <XAxis dataKey="month" stroke={COLORS.gray400} fontSize={11} axisLine={false} tickLine={false} />
+            <XAxis
+              dataKey="month"
+              stroke={COLORS.gray400}
+              fontSize={11}
+              axisLine={false}
+              tickLine={false}
+            />
             <YAxis
               stroke={COLORS.gray400}
               fontSize={11}

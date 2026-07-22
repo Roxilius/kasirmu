@@ -22,7 +22,9 @@ export async function recordPaymentAction(
 export async function fetchDebtorDetailAction(
   memberId: string,
 ): Promise<{ member: Member; records: PageResponse<DebtRecord> } | null> {
-  return serverApiGet<{ member: Member; records: PageResponse<DebtRecord> }>(`/api/debtor/${memberId}`);
+  return serverApiGet<{ member: Member; records: PageResponse<DebtRecord> }>(
+    `/api/debtor/${memberId}`,
+  );
 }
 
 /** Halaman berikutnya riwayat piutang per member ("muat lebih"). */

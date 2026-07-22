@@ -47,7 +47,15 @@
   {
     "name": "PPN fixed (nominal tetap Rp5.000, eksklusif)",
     "cart": [{ "subtotal": 100000 }],
-    "options": { "tax": { "ppnEnabled": true, "ppnMode": "fixed", "ppnRate": 0, "ppnAmount": 5000, "ppnIncluded": false } },
+    "options": {
+      "tax": {
+        "ppnEnabled": true,
+        "ppnMode": "fixed",
+        "ppnRate": 0,
+        "ppnAmount": 5000,
+        "ppnIncluded": false
+      }
+    },
     "expected": { "subtotal": 100000, "discount": 0, "tax": 5000, "total": 105000 }
   },
   {
@@ -55,14 +63,28 @@
     "cart": [{ "subtotal": 100000 }],
     "options": {
       "manualDiscount": { "type": "fixed", "value": 20000 },
-      "tax": { "ppnEnabled": true, "ppnMode": "fixed", "ppnRate": 0, "ppnAmount": 5000, "ppnIncluded": false }
+      "tax": {
+        "ppnEnabled": true,
+        "ppnMode": "fixed",
+        "ppnRate": 0,
+        "ppnAmount": 5000,
+        "ppnIncluded": false
+      }
     },
     "expected": { "subtotal": 100000, "discount": 20000, "tax": 5000, "total": 85000 }
   },
   {
     "name": "PPN fixed included (tidak menambah pajak)",
     "cart": [{ "subtotal": 100000 }],
-    "options": { "tax": { "ppnEnabled": true, "ppnMode": "fixed", "ppnRate": 0, "ppnAmount": 5000, "ppnIncluded": true } },
+    "options": {
+      "tax": {
+        "ppnEnabled": true,
+        "ppnMode": "fixed",
+        "ppnRate": 0,
+        "ppnAmount": 5000,
+        "ppnIncluded": true
+      }
+    },
     "expected": { "subtotal": 100000, "discount": 0, "tax": 0, "total": 100000 }
   }
 ]

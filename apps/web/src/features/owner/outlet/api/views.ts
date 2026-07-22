@@ -18,7 +18,15 @@ export interface OutletScreenView {
 
 const EMPTY_PAGE: PageResponse<Outlet> = {
   content: [],
-  metadata: { page: 0, size: 6, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 6,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 const EMPTY_STATS: OutletStats = { total: 0, activeCount: 0, lockedCount: 0 };
 

@@ -22,9 +22,18 @@ function DiscountForm({
 }) {
   const [saving, setSaving] = useState(false);
 
-  const { register, handleSubmit, control, formState: { errors } } = useForm<DiscountFormValues>({
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<DiscountFormValues>({
     defaultValues: initial ?? {
-      name: "", type: "percentage", value: 10, minPurchase: 0, isActive: true,
+      name: "",
+      type: "percentage",
+      value: 10,
+      minPurchase: 0,
+      isActive: true,
     },
   });
 
@@ -32,10 +41,15 @@ function DiscountForm({
 
   const onSubmit = async (values: DiscountFormValues) => {
     setSaving(true);
-    try { await onSave(values); } finally { setSaving(false); }
+    try {
+      await onSave(values);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const inp = "w-full px-3 py-2 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400";
+  const inp =
+    "w-full px-3 py-2 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400";
   const lbl = "block text-[12px] font-medium text-gray-700 mb-1";
 
   return (
@@ -45,33 +59,56 @@ function DiscountForm({
           <h3 className="text-[15px] font-medium text-gray-900">
             {initial ? "Edit Diskon" : "Tambah Diskon"}
           </h3>
-          <button type="button" onClick={onCancel} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="p-1.5 rounded-md hover:bg-gray-100 text-gray-500"
+          >
             <X size={15} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div>
-            <label className={lbl}>Nama Promo <span style={{ color: ERR }}>*</span></label>
-            <input className={inp} placeholder="cth. Diskon Member"
-              {...register("name", { required: "Wajib diisi" })} />
-            {errors.name && <p className="text-[11px] mt-0.5" style={{ color: ERR }}>{errors.name.message}</p>}
+            <label className={lbl}>
+              Nama Promo <span style={{ color: ERR }}>*</span>
+            </label>
+            <input
+              className={inp}
+              placeholder="cth. Diskon Member"
+              {...register("name", { required: "Wajib diisi" })}
+            />
+            {errors.name && (
+              <p className="text-[11px] mt-0.5" style={{ color: ERR }}>
+                {errors.name.message}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={lbl}>Tipe</label>
-              <Controller name="type" control={control}
+              <Controller
+                name="type"
+                control={control}
                 render={({ field }) => (
-                  <SearchableSelect className="w-full" value={field.value} onChange={field.onChange}
+                  <SearchableSelect
+                    className="w-full"
+                    value={field.value}
+                    onChange={field.onChange}
                     options={[
                       { value: "percentage", label: "Persentase (%)" },
                       { value: "fixed", label: "Nominal Tetap (Rp)" },
-                    ]} />
-                )} />
+                    ]}
+                  />
+                )}
+              />
             </div>
             <div>
-              <label className={lbl}>{type === "percentage" ? "Nilai (%)" : "Nilai (Rp)"} <span style={{ color: ERR }}>*</span></label>
+              <label className={lbl}>
+                {type === "percentage" ? "Nilai (%)" : "Nilai (Rp)"}{" "}
+                <span style={{ color: ERR }}>*</span>
+              </label>
               <Controller
                 name="value"
                 control={control}
@@ -82,15 +119,28 @@ function DiscountForm({
                 }}
                 render={({ field }) =>
                   type === "percentage" ? (
-                    <input type="number" min={1} max={100} className={inp}
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      className={inp}
                       value={field.value ?? ""}
-                      onChange={(e) => field.onChange(Number(e.target.value))} />
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
                   ) : (
-                    <CurrencyInput value={Number(field.value) || 0} onChange={field.onChange} className={inp} />
+                    <CurrencyInput
+                      value={Number(field.value) || 0}
+                      onChange={field.onChange}
+                      className={inp}
+                    />
                   )
                 }
               />
-              {errors.value && <p className="text-[11px] mt-0.5" style={{ color: ERR }}>{errors.value.message}</p>}
+              {errors.value && (
+                <p className="text-[11px] mt-0.5" style={{ color: ERR }}>
+                  {errors.value.message}
+                </p>
+              )}
             </div>
           </div>
 
@@ -101,7 +151,11 @@ function DiscountForm({
               control={control}
               rules={{ min: 0 }}
               render={({ field }) => (
-                <CurrencyInput value={Number(field.value) || 0} onChange={field.onChange} className={inp} />
+                <CurrencyInput
+                  value={Number(field.value) || 0}
+                  onChange={field.onChange}
+                  className={inp}
+                />
               )}
             />
             <p className="text-[11px] text-gray-400 mt-0.5">Isi 0 jika tidak ada minimum</p>
@@ -113,13 +167,19 @@ function DiscountForm({
           </label>
 
           <div className="flex gap-3 pt-2">
-            <button type="submit" disabled={saving}
+            <button
+              type="submit"
+              disabled={saving}
               className="px-4 py-2 text-[13px] font-medium text-white rounded-lg disabled:opacity-60"
-              style={{ background: BRAND }}>
+              style={{ background: BRAND }}
+            >
               {saving ? "Menyimpan..." : initial ? "Simpan" : "Tambah"}
             </button>
-            <button type="button" onClick={onCancel}
-              className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+            >
               Batal
             </button>
           </div>
@@ -148,22 +208,25 @@ export function DiscountTab({
   const discounts = data.content;
   const meta = data.metadata;
 
-  const [formOpen, setFormOpen]     = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<DiscountConfig | undefined>();
-  const [deleteId, setDeleteId]     = useState<string | null>(null);
-  const [search, setSearch]         = useState(params.get("q") ?? "");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [search, setSearch] = useState(params.get("q") ?? "");
 
   const pushParams = (mutate: (next: URLSearchParams) => void) => {
     const next = new URLSearchParams(params.toString());
     mutate(next);
-    startTransition(() => { router.push(`${pathname}?${next}`); });
+    startTransition(() => {
+      router.push(`${pathname}?${next}`);
+    });
   };
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     pushParams((next) => {
       const q = search.trim();
-      if (q) next.set("q", q); else next.delete("q");
+      if (q) next.set("q", q);
+      else next.delete("q");
       next.delete("page");
     });
   };
@@ -185,7 +248,10 @@ export function DiscountTab({
         </p>
         <button
           type="button"
-          onClick={() => { setEditTarget(undefined); setFormOpen(true); }}
+          onClick={() => {
+            setEditTarget(undefined);
+            setFormOpen(true);
+          }}
           className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-white rounded-lg"
           style={{ background: BRAND }}
         >
@@ -231,23 +297,30 @@ export function DiscountTab({
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-medium text-gray-900">{disc.name}</p>
                 <p className="text-[11px] text-gray-400">
-                  {disc.type === "percentage" ? `${disc.value}%` : `Rp ${disc.value.toLocaleString("id-ID")}`}
+                  {disc.type === "percentage"
+                    ? `${disc.value}%`
+                    : `Rp ${disc.value.toLocaleString("id-ID")}`}
                   {disc.minPurchase > 0 && ` · min. Rp ${disc.minPurchase.toLocaleString("id-ID")}`}
                 </p>
               </div>
 
               <span
                 className="text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0"
-                style={disc.isActive
-                  ? { background: BRAND_LIGHT, color: COLORS.brandDark }
-                  : { background: COLORS.gray100, color: COLORS.gray500 }}
+                style={
+                  disc.isActive
+                    ? { background: BRAND_LIGHT, color: COLORS.brandDark }
+                    : { background: COLORS.gray100, color: COLORS.gray500 }
+                }
               >
                 {disc.isActive ? "Aktif" : "Nonaktif"}
               </span>
 
               <button
                 type="button"
-                onClick={() => { setEditTarget(disc); setFormOpen(true); }}
+                onClick={() => {
+                  setEditTarget(disc);
+                  setFormOpen(true);
+                }}
                 className="text-[12px] text-gray-400 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100"
               >
                 Edit
@@ -265,14 +338,22 @@ export function DiscountTab({
       )}
 
       {meta.totalElements > 0 && (
-        <Pagination total={meta.totalElements} page={meta.page + 1} pageSize={meta.size} onChange={goPage} />
+        <Pagination
+          total={meta.totalElements}
+          page={meta.page + 1}
+          pageSize={meta.size}
+          onChange={goPage}
+        />
       )}
 
       {formOpen && (
         <DiscountForm
           initial={editTarget}
           onSave={handleSave}
-          onCancel={() => { setFormOpen(false); setEditTarget(undefined); }}
+          onCancel={() => {
+            setFormOpen(false);
+            setEditTarget(undefined);
+          }}
         />
       )}
 
@@ -282,14 +363,22 @@ export function DiscountTab({
             <h3 className="text-[15px] font-medium text-gray-900 mb-2">Hapus Diskon?</h3>
             <p className="text-[13px] text-gray-500 mb-5">Diskon ini tidak bisa digunakan lagi.</p>
             <div className="flex gap-3">
-              <button type="button"
-                onClick={async () => { await onDelete(deleteId); setDeleteId(null); }}
+              <button
+                type="button"
+                onClick={async () => {
+                  await onDelete(deleteId);
+                  setDeleteId(null);
+                }}
                 className="px-4 py-2 text-[13px] font-medium text-white rounded-lg"
-                style={{ background: ERR }}>
+                style={{ background: ERR }}
+              >
                 Hapus
               </button>
-              <button type="button" onClick={() => setDeleteId(null)}
-                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 text-[13px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
+              >
                 Batal
               </button>
             </div>

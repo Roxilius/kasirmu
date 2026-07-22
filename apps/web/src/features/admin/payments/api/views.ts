@@ -1,5 +1,11 @@
 import "server-only";
-import type { FailureReason, PlatformInvoice as Invoice, PaymentTransaction, Refund, PaymentStats } from "@kasirmu/types";
+import type {
+  FailureReason,
+  PlatformInvoice as Invoice,
+  PaymentTransaction,
+  Refund,
+  PaymentStats,
+} from "@kasirmu/types";
 import type { PageResponse } from "@/shared/api/response";
 import { serverApiGet } from "@/server/server-client";
 
@@ -31,7 +37,15 @@ export interface PaymentsScreenView {
 
 const EMPTY_PAYMENT_PAGE: PageResponse<PaymentTransaction> = {
   content: [],
-  metadata: { page: 0, size: 15, totalElements: 0, totalPages: 0, first: true, last: true, empty: true },
+  metadata: {
+    page: 0,
+    size: 15,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true,
+    empty: true,
+  },
 };
 
 function buildPaymentsQs(filter: PaymentsListFilter): string {
@@ -40,13 +54,15 @@ function buildPaymentsQs(filter: PaymentsListFilter): string {
   qs.set("size", String(filter.size));
   if (filter.status) qs.set("status", filter.status);
   if (filter.method) qs.set("method", filter.method);
-  if (filter.q)      qs.set("q", filter.q);
+  if (filter.q) qs.set("q", filter.q);
   return qs.toString();
 }
 
 export async function getPaymentsScreen(filter: PaymentsListFilter): Promise<PaymentsScreenView> {
   const [txPage, stats] = await Promise.all([
-    serverApiGet<PageResponse<PaymentTransaction>>(`/api/admin/payments?${buildPaymentsQs(filter)}`),
+    serverApiGet<PageResponse<PaymentTransaction>>(
+      `/api/admin/payments?${buildPaymentsQs(filter)}`,
+    ),
     serverApiGet<PaymentStats>(`/api/admin/payments/stats`),
   ]);
   return { page: txPage ?? EMPTY_PAYMENT_PAGE, stats: stats ?? EMPTY_PAYMENT_STATS };
@@ -59,13 +75,13 @@ export interface FailedQueueFilter {
 
 /** View model layar Failed Payment Queue — transaksi gagal tersaring + badge per-alasan + agregat. */
 export interface FailedQueueView {
-  failed: PaymentTransaction[];          // tersaring (by reason) untuk daftar
-  counts: Record<string, number>;        // jumlah per-alasan dari data penuh (badge)
-  totalFailed: number;                   // jumlah gagal penuh
-  totalFailedAmount: number;             // agregat dari data penuh
-  totalAttempts: number;                 // agregat dari data penuh
+  failed: PaymentTransaction[]; // tersaring (by reason) untuk daftar
+  counts: Record<string, number>; // jumlah per-alasan dari data penuh (badge)
+  totalFailed: number; // jumlah gagal penuh
+  totalFailedAmount: number; // agregat dari data penuh
+  totalAttempts: number; // agregat dari data penuh
   stats: PaymentStats;
-  totalTx: number;                       // untuk badge tab Payment Log
+  totalTx: number; // untuk badge tab Payment Log
 }
 
 /**

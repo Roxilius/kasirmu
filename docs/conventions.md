@@ -89,9 +89,8 @@ duplikasi logic yang menyebabkan bug uang/stok.
      dari `@kasirmu/mock`** (`data/mock/seed`); `src/sync/engine` `return` saat `env.useMock` (pull/push
      BE inert). Saat env terisi → engine pull/push ke Spring Boot. Lapisan `api/*.http.ts` = **satu impl**
      (dipakai engine), tak perlu `*.mock.ts` (akan jadi dead-code karena engine short-circuit).
-  2. **Domain dipanggil langsung dari UI sebelum/ tanpa sync** (`auth` saat login, `payment` Midtrans):
-     **WAJIB** switch sendiri — `auth` lewat `api/index.ts` (`auth.mock|auth.http`), `payment` lewat cabang
-     `env.useMock` di `api/*.http.ts` (`mockCharge/mockGetStatus` dari `@kasirmu/mock`).
+  2. **Domain dipanggil langsung dari UI sebelum/ tanpa sync** (`auth` saat login): **WAJIB** switch
+     sendiri — `auth` lewat `api/index.ts` (`auth.mock|auth.http`).
      Aturan emas: **mock selalu baca `@kasirmu/mock`** (sama dengan web), dan mengisi env = beralih ke BE
      tanpa ubah kode fitur.
 - **Form**: react-hook-form + zod (`@kasirmu/contracts`).
@@ -125,26 +124,26 @@ duplikasi logic yang menyebabkan bug uang/stok.
   `Intl.NumberFormat`/`toLocaleString` di app. Web boleh mem-`re-export` tipis (mis. `shared/lib/format.ts`),
   bukan mendefinisikan ulang.
 
-## 9. Pembayaran Midtrans (UI custom, tanpa redirect Snap)
+## 9. Pembayaran Midtrans langganan SaaS (web; UI custom, tanpa redirect Snap)
 
-Berlaku untuk langganan SaaS (web) & POS in-store (mobile). Lihat endpoint di
+Hanya untuk **langganan SaaS (web owner)** — owner membayar biaya langganan ke platform via gateway
+Midtrans milik platform. **POS in-store (mobile & web owner) TIDAK memakai gateway**: semua metode
+(tunai/QRIS statis/transfer manual) dikonfirmasi manual oleh kasir. Lihat endpoint di
 [API_CONTRACT.md](API_CONTRACT.md) (`/subscription/checkout`, `/subscription/payment-status`,
-`/subscription/client-key`, `/payments/*`).
+`/subscription/client-key`).
 
 - **serverKey = server-only.** Charge (pakai serverKey) **selalu** di server/BE (web: API route; nanti
-  BE). **JANGAN** pernah bundle serverKey ke client web/mobile.
+  BE). **JANGAN** pernah bundle serverKey ke client web.
 - **clientKey + `apiBaseUrl` = publik, dari BE/mock.** Dipakai FE hanya untuk **tokenisasi kartu
   client-side** (PCI: nomor kartu tak boleh ke server kita). FE **tak menurunkan/hardcode URL** Midtrans.
-- **FE buta protokol Midtrans.** FE mengirim **`method`** (kunci metode domain); BE/mock memetakan ke
-  `payment_type`, memilih bank VA, & **menormalisasi status** ke `pending | paid | failed`. FE merender
-  berdasarkan **bentuk hasil** charge (`vaNumber` / `qrImageUrl` / `redirectUrl3ds`), bukan nama channel.
+- **FE buta protokol Midtrans.** FE mengirim **`method`** langganan (`card | ewallet | bank_transfer |
+qris`); BE/mock memetakan ke `payment_type` & **menormalisasi status** ke `pending | paid | failed`.
+  FE merender berdasarkan **bentuk hasil** charge (`vaNumber` / `qrImageUrl` / `redirectUrl3ds`).
 - **Lokasi nilai:** katalog channel, mapping method→payment_type, base URL, arti status mentah,
   kredensial → **`@kasirmu/mock`** (+ gateway server) sebagai pengganti BE. `packages/constants` hanya
   menyimpan konstanta murni FE (mis. `MIDTRANS_POLL_INTERVAL_MS`) — **tanpa data/protokol BE**.
-- **Daftar bank VA** datang dari setting owner (mock→BE), **bukan** konstanta FE — `MidtransVaBank` =
-  string bebas (Midtrans dukung banyak bank).
-- Env-switchable: isi `EXPO_PUBLIC_API_BASE_URL` (mobile) / `API_BASE_URL` (web) + `MIDTRANS_*` →
-  otomatis pakai BE/Core API nyata; mock dipakai saat kosong.
+- Env-switchable: isi `API_BASE_URL` (web) + `MIDTRANS_*` → otomatis pakai BE/Core API nyata; mock
+  dipakai saat kosong.
 
 ## 10. Commit, lint, test
 

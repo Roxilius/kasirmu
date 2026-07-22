@@ -31,7 +31,12 @@ const PRESET_REASONS = [
   "Chargeback dispute resolution",
 ];
 
-export function RefundForm({ paymentId, maxAmount, totalAmount, onSubmit: onSave }: RefundFormProps) {
+export function RefundForm({
+  paymentId,
+  maxAmount,
+  totalAmount,
+  onSubmit: onSave,
+}: RefundFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [isPending, startTransition] = useTransition();
 

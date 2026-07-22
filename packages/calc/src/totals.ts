@@ -62,9 +62,7 @@ export function computeTotals(
   let taxAmt = 0;
   if (tax?.ppnEnabled && !tax.ppnIncluded) {
     taxAmt =
-      tax.ppnMode === "fixed"
-        ? roundRp(tax.ppnAmount ?? 0)
-        : ppnDari(taxBase, tax.ppnRate, false);
+      tax.ppnMode === "fixed" ? roundRp(tax.ppnAmount ?? 0) : ppnDari(taxBase, tax.ppnRate, false);
   }
 
   const total = taxBase + taxAmt;
@@ -82,7 +80,5 @@ export function kembalian(cashReceived: Rupiah, total: Rupiah): Rupiah {
  * - `included=true` (inklusif): PPN sudah di dalam base → diekstraksi = base × rate/(100+rate).
  */
 export function ppnDari(base: Rupiah, ratePct: number, included: boolean): Rupiah {
-  return included
-    ? roundRp((base * ratePct) / (100 + ratePct))
-    : roundRp((base * ratePct) / 100);
+  return included ? roundRp((base * ratePct) / (100 + ratePct)) : roundRp((base * ratePct) / 100);
 }

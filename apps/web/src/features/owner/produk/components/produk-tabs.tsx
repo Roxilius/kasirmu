@@ -10,10 +10,10 @@ import { TabUom } from "./tab-uom";
 import { TabStok } from "./tab-stok";
 
 const TABS: { id: ProdukTab; label: string }[] = [
-  { id: "produk",   label: "Produk" },
+  { id: "produk", label: "Produk" },
   { id: "kategori", label: "Kategori" },
-  { id: "uom",      label: "UOM" },
-  { id: "stok",     label: "Manajemen Stok" },
+  { id: "uom", label: "UOM" },
+  { id: "stok", label: "Manajemen Stok" },
 ];
 
 export function ProdukTabs({ data }: { data: ProdukScreenView }) {
@@ -48,10 +48,17 @@ export function ProdukTabs({ data }: { data: ProdukScreenView }) {
         ))}
       </div>
 
-      {active === "produk"   && <TabProduk data={data.products} categories={data.categories} uoms={data.uoms} filter={data.filter} />}
+      {active === "produk" && (
+        <TabProduk
+          data={data.products}
+          categories={data.categories}
+          uoms={data.uoms}
+          filter={data.filter}
+        />
+      )}
       {active === "kategori" && <TabKategori categories={data.categories} />}
-      {active === "uom"      && <TabUom uoms={data.uoms} />}
-      {active === "stok"     && (
+      {active === "uom" && <TabUom uoms={data.uoms} />}
+      {active === "stok" && (
         <TabStok
           stock={data.stock}
           movements={data.movements}
