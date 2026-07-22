@@ -28,33 +28,33 @@
     "preview-sit": {
       "extends": "base",
       "distribution": "internal",
+      "environment": "preview",
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://sit.api.kasirmu.example",
         "EXPO_PUBLIC_RESET_DB": "0"
       }
     },
     "production": {
       "extends": "base",
       "autoIncrement": true,
+      "environment": "production",
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.kasirmu.example",
         "EXPO_PUBLIC_RESET_DB": "0"
       }
     },
     "production-aab": {
       "extends": "base",
       "autoIncrement": true,
+      "environment": "production",
       "android": {
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.kasirmu.example",
         "EXPO_PUBLIC_RESET_DB": "0"
       }
     }

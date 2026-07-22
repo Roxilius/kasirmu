@@ -42,12 +42,18 @@ Switch lewat env **`EXPO_PUBLIC_API_BASE_URL`** (di-inline saat build):
 - **kosong** → app pakai data **mock** (`@kasirmu/mock`), jalan tanpa jaringan.
 - **berisi URL** → app memanggil backend (Spring Boot) via HTTP.
 
-> Penting: EAS **tidak** membaca file `.env` lokal saat build cloud. Karena itu env diset
-> **per-profil di `eas.json`** (bukan di `.env`). `.env` lokal hanya untuk `expo start` / build lokal.
+> Penting: EAS **tidak** membaca file `.env` lokal saat build cloud. `.env` lokal hanya untuk
+> `expo start` / build lokal Gradle (§6.1).
 >
-> Untuk mode **mock**, key `EXPO_PUBLIC_API_BASE_URL` **dihilangkan** dari `eas.json` (skema EAS
-> menolak string kosong). App membaca var yang tidak ada sebagai `""` (lihat
-> [`src/config/env.ts`](../apps/mobile/src/config/env.ts)) → otomatis mode mock.
+> **URL backend TIDAK di-hardcode di repo.** Profil `preview-sit`/`production*` memakai field
+> `"environment"` di `eas.json` → `EXPO_PUBLIC_API_BASE_URL` diambil dari **EAS Environment
+> Variables** (dashboard [expo.dev](https://expo.dev) → project `kasirmu` → **Environment
+> variables**, set untuk environment `preview` & `production`). Ganti URL = edit di dashboard,
+> tanpa commit.
+>
+> Untuk mode **mock**, `EXPO_PUBLIC_API_BASE_URL` memang **tidak diset**. App membaca var yang
+> tidak ada sebagai `""` (lihat [`src/config/env.ts`](../apps/mobile/src/config/env.ts)) →
+> otomatis mode mock.
 
 ---
 
@@ -61,8 +67,9 @@ Switch lewat env **`EXPO_PUBLIC_API_BASE_URL`** (di-inline saat build):
 | `production`     | **APK**               | URL production             | Distribusi langsung (sideload, non-store) |
 | `production-aab` | **AAB**               | URL production             | Upload ke **Google Play Store**           |
 
-> Ganti placeholder `https://sit.api.kasirmu.example` & `https://api.kasirmu.example` di `eas.json`
-> dengan URL backend nyata. `production*` memakai `autoIncrement: true` → `versionCode` naik otomatis.
+> URL SIT/production diambil dari **EAS Environment Variables** (lihat §2) — wajib diisi di
+> dashboard expo.dev sebelum build SIT/prod. `production*` memakai `autoIncrement: true` →
+> `versionCode` naik otomatis.
 
 ---
 
@@ -111,10 +118,16 @@ eas build -p android --profile production-aab
 
 ---
 
-## 6. Fallback: build lokal (tanpa akun Expo)
+## 6. Alternatif build tanpa cloud EAS
 
-Hanya jika tidak ingin pakai cloud. Berisiko pada mesin dev saat ini (NDK kosong, platform SDK 36
-belum ada, Java 21 — Gradle RN 0.81 disarankan **Java 17**).
+Tiga jalur selain EAS cloud — semuanya berbasis `expo prebuild` (generate `android/` native lalu
+compile Gradle). Folder `android/`/`ios/` hasil prebuild **ephemeral & sudah di-`.gitignore`** —
+jangan di-commit (tetap managed workflow).
+
+### 6.1 Build lokal: prebuild + Gradle
+
+Berisiko pada mesin dev saat ini (NDK kosong, platform SDK 36 belum ada, Java 21 — Gradle RN 0.81
+disarankan **Java 17**).
 
 ```bash
 # 1) Pastikan Java 17 aktif + platform/NDK Android tersedia (atau biarkan Gradle auto-download)
@@ -122,17 +135,85 @@ belum ada, Java 21 — Gradle RN 0.81 disarankan **Java 17**).
 #    edit apps/mobile/.env  → EXPO_PUBLIC_API_BASE_URL=...
 
 cd apps/mobile
-npx expo prebuild --clean -p android      # generate folder android/
+pnpm prebuild:android                      # = expo prebuild --clean -p android
 cd android
 ./gradlew assembleRelease                  # APK → app/build/outputs/apk/release/
 # atau: ./gradlew bundleRelease            # AAB → app/build/outputs/bundle/release/
 ```
 
-> Folder `android/` hasil prebuild bersifat ephemeral — jangan di-commit (managed workflow).
+> Tanpa setup tambahan, APK release di-sign **debug keystore** (bisa di-install untuk testing,
+> tidak untuk Play Store). Signing keystore rilis: lihat §7.
+
+### 6.2 Build lokal: `eas build --local`
+
+Pakai config `eas.json` yang sama (profil, env, Node), tapi build jalan di mesin sendiri — tidak
+antre/memakai kuota cloud EAS. Tetap butuh login akun Expo (credential keystore diambil dari EAS).
+
+```bash
+cd apps/mobile
+pnpm build:apk:local                       # = eas build -p android --profile preview-mock --local
+# profil lain: eas build -p android --profile preview-sit --local
+```
+
+> ⚠️ **Tidak jalan di Windows native** — hanya macOS/Linux (di Windows: lewat WSL).
+
+### 6.3 Build CI: GitHub Actions + Gradle (tanpa EAS/EXPO_TOKEN)
+
+Workflow [`mobile-apk.yml`](../.github/workflows/mobile-apk.yml) — **manual** (`workflow_dispatch`):
+
+1. Buka tab **Actions** → **Mobile APK (Gradle)** → **Run workflow**.
+2. Pilih **branch** (`dev`/`staging`/`main`) dan **profil env** (`mock`/`sit`/`production`).
+3. Hasil `.apk` diunduh dari **artifact** run tersebut (retensi 14 hari).
+
+Runner Ubuntu sudah menyediakan JDK 17 + Android SDK. APK di-sign **release keystore** dari
+GitHub Secrets — wajib setup §7 sekali di awal.
+
+URL backend untuk profil `sit`/`production` dibaca dari **GitHub Repository Variables**
+(**Settings → Secrets and variables → Actions → tab Variables** — bukan Secrets, URL bukan rahasia):
+
+| Variable              | Isi                    |
+| --------------------- | ---------------------- |
+| `KASIRMU_API_URL_SIT` | URL backend SIT/UAT    |
+| `KASIRMU_API_URL_PROD`| URL backend production |
+
+Profil `mock` tidak butuh variable apa pun.
 
 ---
 
-## 7. Verifikasi
+## 7. Release keystore untuk jalur Gradle (sekali setup)
+
+Jalur §6.3 (dan §6.1 bila ingin sign rilis) memakai keystore sendiri — terpisah dari keystore EAS.
+
+```bash
+# 1) Generate keystore (sekali saja; simpan file & password di tempat aman — password manager).
+#    JANGAN commit file .jks (sudah di-.gitignore).
+keytool -genkeypair -v -keystore kasirmu-release.jks -alias kasirmu \
+  -keyalg RSA -keysize 2048 -validity 10000
+
+# 2) Encode base64 (untuk disimpan sebagai secret):
+#    Linux/macOS : base64 -w0 kasirmu-release.jks
+#    PowerShell  : [Convert]::ToBase64String([IO.File]::ReadAllBytes("kasirmu-release.jks")) | Set-Clipboard
+```
+
+Simpan 4 secret di GitHub repo (**Settings → Secrets and variables → Actions**):
+
+| Secret                      | Isi                              |
+| --------------------------- | -------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | hasil encode base64 file `.jks`  |
+| `ANDROID_KEYSTORE_PASSWORD` | password keystore                |
+| `ANDROID_KEY_ALIAS`         | alias key (mis. `kasirmu`)       |
+| `ANDROID_KEY_PASSWORD`      | password alias (umumnya = store) |
+
+> ⚠️ **Keystore hilang = aplikasi terpasang tidak akan pernah bisa di-update** (Android menolak
+> tanda tangan berbeda). Backup file `.jks` di lokasi aman.
+>
+> Catatan: keystore EAS (§5) dan keystore ini **berbeda** → APK dari jalur EAS dan jalur Gradle
+> tidak bisa saling update; device harus uninstall dulu saat berpindah jalur. Konsistenkan satu
+> jalur per fase (mis. demo/UAT via Gradle CI, rilis Play Store via EAS).
+
+---
+
+## 8. Verifikasi
 
 1. **Sanity sebelum build:** `pnpm install` lalu `pnpm --filter ./apps/mobile typecheck`.
 2. **Install & jalankan APK:**
@@ -147,11 +228,14 @@ cd android
 
 ---
 
-## 8. Catatan & keputusan
+## 9. Catatan & keputusan
 
 - **Build otomatis**: push `dev` → APK mock, push `staging` → APK SIT, tag `mobile-v*` → production+AAB
-  (via GitHub Actions, lihat [`CICD.md`](./CICD.md)). Build manual di §5 tetap berlaku kapan saja.
+  (via GitHub Actions, lihat [`CICD.md`](./CICD.md)). Build manual di §5 tetap berlaku kapan saja;
+  build APK on-demand tanpa EAS via workflow §6.3.
 - **Package name** `com.kasirmu.app` — unik & **tidak boleh berubah** setelah rilis ke Play Store.
-- **URL backend** SIT & production masih placeholder di `eas.json` — wajib diisi nyata sebelum build SIT/prod.
+- **URL backend** SIT & production tidak di-hardcode di repo: jalur EAS baca **EAS Environment
+  Variables** (expo.dev, §2), jalur Gradle CI baca **GitHub Variables** (§6.3) — keduanya wajib
+  diisi sebelum build SIT/prod.
 - Backend Spring Boot belum ada → gunakan `preview-mock` untuk demo sekarang; `preview-sit`/`production`
   baru berguna setelah backend tersedia (lihat [`README.md`](./README.md) §3).
