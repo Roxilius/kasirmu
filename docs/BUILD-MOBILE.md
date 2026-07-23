@@ -33,7 +33,7 @@ Build lokal tetap mungkin sebagai **fallback** (lihat §6).
 | [`apps/mobile/eas.json`](../apps/mobile/eas.json)         | Profil build + env per-profil (mock/SIT/prod)                                                                                                     |
 | [`apps/mobile/app.json`](../apps/mobile/app.json)         | `android.package`, ikon, plugin; `owner: kasirmu` + `extra.eas.projectId` (sudah di-set). `versionCode` dikelola EAS (`appVersionSource: remote`) |
 | [`apps/mobile/.env.example`](../apps/mobile/.env.example) | Daftar env runtime (`EXPO_PUBLIC_*`)                                                                                                              |
-| [`.npmrc`](../.npmrc)                                     | `node-linker=hoisted` — wajib agar EAS/Metro me-resolve monorepo pnpm                                                                             |
+| [`pnpm-workspace.yaml`](../pnpm-workspace.yaml)           | `nodeLinker: hoisted` — wajib agar EAS/Metro me-resolve monorepo pnpm (pnpm 11 tak lagi membaca `.npmrc`)                                         |
 
 ### Pemilihan mode data (mock vs backend)
 
@@ -187,8 +187,8 @@ Jalur §6.3 (dan §6.1 bila ingin sign rilis) memakai keystore sendiri — terpi
 ```bash
 # 1) Generate keystore (sekali saja; simpan file & password di tempat aman — password manager).
 #    JANGAN commit file .jks (sudah di-.gitignore).
-keytool -genkeypair -v -keystore kasirmu-release.jks -alias kasirmu \
-  -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -keystore kasirmu-release.jks -alias kasirmu -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=KasirMu"
+
 
 # 2) Encode base64 (untuk disimpan sebagai secret):
 #    Linux/macOS : base64 -w0 kasirmu-release.jks

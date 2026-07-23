@@ -1,6 +1,11 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Expo/Metro tidak mendukung symlink pnpm → wajib node_modules datar (hoisted).
+# CATATAN: pnpm 11 TIDAK lagi membaca setting dari .npmrc — harus di file ini.
+nodeLinker: hoisted
+autoInstallPeers: true
+strictPeerDependencies: false
 allowBuilds:
   esbuild: true
   sharp: true
