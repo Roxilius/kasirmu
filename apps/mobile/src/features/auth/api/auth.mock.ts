@@ -1,7 +1,7 @@
 import { uuid } from "@kasirmu/calc";
 import type { LoginRequest } from "@kasirmu/contracts";
 import { MOCK_USERS, MOCK_KASIRS, MOCK_OUTLETS } from "@kasirmu/mock";
-import type { AuthSession } from "../types";
+import type { AuthSession } from "@/src/shared/types/auth";
 
 /**
  * Login mock mengikuti mekanisme master/tenant (DB-SCHEMA §1.1):

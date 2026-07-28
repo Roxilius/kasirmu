@@ -8,11 +8,11 @@ import { useRouter } from "expo-router";
 import { gradients } from "@kasirmu/theme";
 import { formatCurrency, groupDigits } from "@kasirmu/format";
 import { Card, GradientButton, Text } from "@/src/shared/ui";
-import { useShiftStore } from "../store";
+import { useShiftStore } from "@/src/stores/shift";
 import { computeShiftReport, selisihKas } from "../report";
-import { usePosStore } from "@/src/features/pos/store";
-import { useSyncStore } from "@/src/features/sync/store";
-import { useTransactions } from "@/src/features/transactions/hooks";
+import { usePosStore } from "@/src/stores/pos";
+import { useSyncStore } from "@/src/stores/sync";
+import { useTransactions } from "@/src/queries/transactions";
 
 export function CloseShiftScreen() {
   const insets = useSafeAreaInsets();

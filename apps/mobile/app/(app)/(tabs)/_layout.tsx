@@ -1,7 +1,7 @@
 import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useOutletStore } from "@/src/features/outlet";
-import { useShiftStore } from "@/src/features/shift";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
 
 export default function TabsLayout() {
   const outlet = useOutletStore((s) => s.activeOutlet);

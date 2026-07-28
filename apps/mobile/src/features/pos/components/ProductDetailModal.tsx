@@ -7,8 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatCurrency } from "@kasirmu/format";
 import { effectiveUnitPrice, effectiveUnitCost, isWholesale } from "@kasirmu/calc";
 import { AppBottomSheet } from "@/src/shared/ui";
-import type { CatalogProduct } from "@/src/features/catalog/hooks";
-import type { LineOptions } from "../store";
+import type { CatalogProduct } from "@/src/queries/catalog";
+import type { LineOptions } from "@/src/stores/pos";
 
 interface Props {
   product: CatalogProduct | null;

@@ -4,8 +4,8 @@ import { View, Text, Pressable, TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { formatCurrency } from "@kasirmu/format";
 import { AppBottomSheet } from "@/src/shared/ui";
-import { useMembers } from "@/src/features/members/hooks";
-import { usePosStore } from "../store";
+import { useMembers } from "@/src/queries/members";
+import { usePosStore } from "@/src/stores/pos";
 
 export default function MemberPickerModal({
   visible,

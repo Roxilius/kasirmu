@@ -1,8 +1,8 @@
-import { useAuthStore } from "@/src/features/auth/store";
-import { useOutletStore } from "@/src/features/outlet/store";
-import { useShiftStore } from "@/src/features/shift/store";
-import { usePosStore } from "@/src/features/pos/store";
-import { useSyncStore } from "@/src/features/sync/store";
+import { useAuthStore } from "@/src/stores/auth";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
+import { usePosStore } from "@/src/stores/pos";
+import { useSyncStore } from "@/src/stores/sync";
 
 /**
  * Reset state sesi saat logout. Data domain (katalog/member/hutang/transaksi)

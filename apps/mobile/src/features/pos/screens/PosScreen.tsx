@@ -18,12 +18,12 @@ import { gradients } from "@kasirmu/theme";
 import { formatCurrency } from "@kasirmu/format";
 import type { IconName } from "@/src/shared/types/icon";
 import type { PosTransaction } from "@/src/shared/types/transaction";
-import { useProducts, useCategories, type CatalogProduct } from "@/src/features/catalog/hooks";
-import { useAuthStore } from "@/src/features/auth/store";
-import { useOutletStore } from "@/src/features/outlet/store";
-import { useShiftStore } from "@/src/features/shift/store";
-import { useMembers } from "@/src/features/members/hooks";
-import { usePosStore } from "../store";
+import { useProducts, useCategories, type CatalogProduct } from "@/src/queries/catalog";
+import { useAuthStore } from "@/src/stores/auth";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
+import { useMembers } from "@/src/queries/members";
+import { usePosStore } from "@/src/stores/pos";
 import ProductCard from "../components/ProductCard";
 import ProductDetailModal from "../components/ProductDetailModal";
 import ScanModal from "../components/ScanModal";
@@ -31,7 +31,7 @@ import CartSheet from "../components/CartSheet";
 import PaymentModal from "../components/PaymentModal";
 import MemberPickerModal from "../components/MemberPickerModal";
 import ReceiptModal from "../components/ReceiptModal";
-import SyncBadge from "@/src/features/sync/components/SyncBadge";
+import SyncBadge from "../components/SyncBadge";
 
 const TARGET_CARD_WIDTH = 180;
 

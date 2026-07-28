@@ -6,14 +6,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Button, Text } from "@/src/shared/ui";
-import { catalogDao, enrichProduct } from "@/src/features/catalog/hooks";
-import { usePosStore } from "@/src/features/pos/store";
+import { useFindProductByBarcode } from "@/src/queries/catalog";
+import { usePosStore } from "@/src/stores/pos";
 
 export function ScanScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [permission, requestPermission] = useCameraPermissions();
-  const findByBarcode = catalogDao.getByBarcode;
+  const findByBarcode = useFindProductByBarcode();
   const setPendingScan = usePosStore((s) => s.setPendingScan);
   const [scanned, setScanned] = useState(false);
   // Guard sinkron: cegah onBarcodeScanned menyala berkali-kali (router.back ganda → GO_BACK error).
@@ -51,7 +51,7 @@ export function ScanScreen() {
                   handledRef.current = true;
                   setScanned(true);
                   // Konsisten dengan alur lain: buka ProductDetailModal di kasir, bukan addToCart langsung.
-                  setPendingScan(enrichProduct(product));
+                  setPendingScan(product);
                   router.back();
                 } else {
                   setScanned(true);

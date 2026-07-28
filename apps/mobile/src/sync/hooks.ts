@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { env } from "@/src/config/env";
 import { outboxDao } from "@/src/db/dao";
 import { subscribeNetwork } from "@/src/services/network";
-import { useSyncStore } from "@/src/features/sync/store";
-import { useOutletStore } from "@/src/features/outlet";
-import { claimTerminal } from "@/src/features/terminal";
+import { useSyncStore } from "@/src/stores/sync";
+import { useOutletStore } from "@/src/stores/outlet";
+import { claimTerminal } from "./terminal";
 import { runSync, pushOutbox } from "./engine";
 
 /**

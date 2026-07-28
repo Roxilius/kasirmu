@@ -8,9 +8,10 @@ import { useRouter } from "expo-router";
 import { gradients } from "@kasirmu/theme";
 import { formatCurrency, groupDigits } from "@kasirmu/format";
 import { GradientButton, Text } from "@/src/shared/ui";
-import { useAuthStore, useLogout } from "@/src/features/auth";
-import { useOutletStore } from "@/src/features/outlet";
-import { useShiftStore } from "../store";
+import { useAuthStore } from "@/src/stores/auth";
+import { useLogout } from "@/src/stores/session";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
 
 const QUICK_AMOUNTS = [100000, 200000, 300000, 500000];
 

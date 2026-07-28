@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { apiResponseSchema, parseApiResponse } from "./common";
 import { createTransactionRequestSchema } from "./transaction";
-import { loginRequestSchema, refreshRequestSchema, refreshResponseSchema } from "./auth";
+import {
+  authUserSchema,
+  loginRequestSchema,
+  refreshRequestSchema,
+  refreshResponseSchema,
+} from "./auth";
 import {
   openShiftRequestSchema,
   terminalClaimRequestSchema,
@@ -34,6 +39,33 @@ describe("loginRequestSchema", () => {
     expect(
       loginRequestSchema.safeParse({ email: "x", password: "p", platform: "web" }).success,
     ).toBe(false);
+  });
+});
+
+describe("authUserSchema — sesi mobile (API_CONTRACT §Auth)", () => {
+  const base = {
+    id: "k1",
+    name: "Rina",
+    email: "rina@kasirmu.id",
+    permissions: {
+      canCancel: true,
+      canDiscount: true,
+      canViewShiftReport: true,
+      canViewCostPrice: false,
+      canManageMembers: true,
+    },
+    outlets: [],
+  };
+
+  it("menerima role KASIR", () => {
+    expect(authUserSchema.safeParse({ ...base, role: "KASIR" }).success).toBe(true);
+  });
+
+  // Sesi ini hanya dipakai mobile; BE membalas 403 bila role lain login di mobile,
+  // jadi OWNER/SUPER_ADMIN tak boleh lolos parse di boundary.
+  it("menolak role selain KASIR", () => {
+    expect(authUserSchema.safeParse({ ...base, role: "OWNER" }).success).toBe(false);
+    expect(authUserSchema.safeParse({ ...base, role: "SUPER_ADMIN" }).success).toBe(false);
   });
 });
 

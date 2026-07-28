@@ -19,11 +19,20 @@ export const kasirPermissionsSchema = z.object({
   canManageMembers: z.boolean(),
 });
 
+/**
+ * Sesi hasil `POST /auth/login` dengan `platform="mobile"` — **mobile-only**
+ * (web memakai Server Action + sesi opaque, lihat API_CONTRACT §Auth).
+ *
+ * `role` dikunci ke `KASIR`: backend memvalidasi role × platform dan membalas
+ * 403 untuk role lain di mobile, dan `permissions`/`outlets` memang hanya ada
+ * untuk kasir. Mengunci di boundary = respons menyimpang gagal parse, bukan
+ * lolos diam-diam ke state aplikasi.
+ */
 export const authUserSchema = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
-  role: z.enum(["KASIR", "OWNER"]),
+  role: z.literal("KASIR"),
   permissions: kasirPermissionsSchema,
   outlets: z.array(outletSchema),
 });

@@ -14,7 +14,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { catalogDao, enrichProduct, type CatalogProduct } from "@/src/features/catalog/hooks";
+import { useFindProductByBarcode, type CatalogProduct } from "@/src/queries/catalog";
 
 interface ScanModalProps {
   visible: boolean;
@@ -25,7 +25,7 @@ interface ScanModalProps {
 export default function ScanModal({ visible, onClose, onProduct }: ScanModalProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const findProductByBarcode = catalogDao.getByBarcode;
+  const findProductByBarcode = useFindProductByBarcode();
   const [scanInput, setScanInput] = useState("");
 
   const handleScan = () => {
@@ -33,7 +33,7 @@ export default function ScanModal({ visible, onClose, onProduct }: ScanModalProp
     if (!code) return Alert.alert("Error", "Masukkan kode barcode");
     const product = findProductByBarcode(code);
     if (!product) return Alert.alert("Tidak Ditemukan", `Barcode ${code} tidak cocok`);
-    onProduct(enrichProduct(product));
+    onProduct(product);
     setScanInput("");
     onClose();
   };

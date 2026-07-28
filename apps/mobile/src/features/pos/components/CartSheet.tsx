@@ -8,9 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatCurrency } from "@kasirmu/format";
 import { isWholesale } from "@kasirmu/calc";
 import { AppBottomSheet } from "@/src/shared/ui";
-import { useProducts, useTax, useDiscounts } from "@/src/features/catalog/hooks";
-import { useMembers } from "@/src/features/members/hooks";
-import { usePosStore, type CartLine } from "../store";
+import { useProducts, useTax, useDiscounts } from "@/src/queries/catalog";
+import { useMembers } from "@/src/queries/members";
+import { usePosStore, type CartLine } from "@/src/stores/pos";
 
 interface Props {
   visible: boolean;

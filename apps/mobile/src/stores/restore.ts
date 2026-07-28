@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { env } from "@/src/config/env";
 import { secureStorage, STORAGE_KEYS } from "@/src/services/storage";
 import { settingsDao, SETTINGS_KEYS, shiftDao, outboxDao } from "@/src/db/dao";
-import { useAuthStore } from "@/src/features/auth/store";
-import { clearPersistedSession, installAuthHandlers } from "@/src/features/auth/session";
-import type { AuthUser } from "@/src/features/auth/types";
-import { useOutletStore } from "@/src/features/outlet/store";
-import { useShiftStore } from "@/src/features/shift/store";
-import { useSyncStore } from "@/src/features/sync/store";
-import { loadPosDraft, enablePosDraftPersistence } from "@/src/features/pos/store";
+import { useAuthStore } from "@/src/stores/auth";
+import { clearPersistedSession, installAuthHandlers } from "@/src/stores/session";
+import type { AuthUser } from "@/src/shared/types/auth";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
+import { useSyncStore } from "@/src/stores/sync";
+import { loadPosDraft, enablePosDraftPersistence } from "@/src/stores/pos";
 
 /**
  * Restore sesi cold start (SDD §5 bootstrap, §6.3 AuthGate): pulihkan

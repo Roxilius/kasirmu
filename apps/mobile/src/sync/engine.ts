@@ -1,13 +1,13 @@
 import { env } from "@/src/config/env";
 import type { Member, OutboxEntry, Product } from "@kasirmu/types";
 import { outboxDao, syncMetaDao, catalogDao, membersDao, paymentSettingsDao } from "@/src/db/dao";
-import { transactionsApi } from "@/src/features/transactions/api";
-import { membersApi } from "@/src/features/members/api";
-import { debtApi } from "@/src/features/debt/api";
-import { shiftApi } from "@/src/features/shift/api";
-import { catalogApi } from "@/src/features/catalog/api";
-import { settingsApi } from "@/src/features/settings/api";
-import { useSyncStore } from "@/src/features/sync/store";
+import { transactionsApi } from "@/src/sync/api/transactions";
+import { membersApi } from "@/src/sync/api/members";
+import { debtApi } from "@/src/sync/api/debt";
+import { shiftApi } from "@/src/sync/api/shift";
+import { catalogApi } from "@/src/sync/api/catalog";
+import { settingsApi } from "@/src/sync/api/settings";
+import { useSyncStore } from "@/src/stores/sync";
 
 /**
  * Mesin sync (SDD §7.2) — orkestrasi lintas-domain, jadi tinggal di lapisan

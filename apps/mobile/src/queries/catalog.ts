@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type {
   Discount,
   PaymentMethod,
@@ -169,5 +169,14 @@ export function useTax(): TaxConfig {
     : DEFAULT_TAX;
 }
 
-// Imperatif (non-reaktif) untuk pencarian barcode & penyesuaian stok.
-export { catalogDao };
+/**
+ * Cari produk lewat barcode — imperatif (dipicu event scan), bukan reaktif.
+ * Mengembalikan produk siap-tampil, atau null bila barcode tak dikenal.
+ * Dibungkus hook agar layar/komponen tak menyentuh DAO langsung (conventions §6).
+ */
+export function useFindProductByBarcode(): (code: string) => CatalogProduct | null {
+  return useCallback((code: string) => {
+    const product = catalogDao.getByBarcode(code);
+    return product ? enrichProduct(product) : null;
+  }, []);
+}

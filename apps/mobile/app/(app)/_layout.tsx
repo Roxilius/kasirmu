@@ -1,5 +1,5 @@
 import { Redirect, Stack } from "expo-router";
-import { useAuthStore } from "@/src/features/auth";
+import { useAuthStore } from "@/src/stores/auth";
 import { useSyncEngine, useNetworkStatus, useTerminalClaim } from "@/src/sync/hooks";
 
 export default function AppLayout() {

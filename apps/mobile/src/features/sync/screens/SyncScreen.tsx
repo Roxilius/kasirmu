@@ -6,7 +6,7 @@ import type { SyncStatus } from "@kasirmu/types";
 import { Button, Card, ScreenHeader, Text } from "@/src/shared/ui";
 import { Colors, Shadow } from "@/src/shared/theme";
 import { syncNow } from "@/src/sync/engine";
-import { canToggleOnline, useSyncStore } from "../store";
+import { canToggleOnline, useSyncStore } from "@/src/stores/sync";
 
 const STATUS_META: Record<SyncStatus, { label: string; cls: string }> = {
   pending: { label: "Menunggu", cls: "bg-warning/10 text-warning" },

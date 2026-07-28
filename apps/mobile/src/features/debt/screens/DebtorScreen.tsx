@@ -6,9 +6,9 @@ import type { PaymentMethodKey } from "@kasirmu/types";
 import type { MemberRow } from "@/src/db/schema";
 import { GradientButton, ScreenHeader, Text } from "@/src/shared/ui";
 import { Colors, Shadow } from "@/src/shared/theme";
-import { useMembers } from "@/src/features/members/hooks";
-import { usePaymentMethods } from "@/src/features/catalog/hooks";
-import { useDebtRecords, payDebt } from "../hooks";
+import { useMembers } from "@/src/queries/members";
+import { usePaymentMethods } from "@/src/queries/catalog";
+import { useDebtRecords, payDebt } from "@/src/queries/debt";
 
 export function DebtorScreen() {
   const members = useMembers();

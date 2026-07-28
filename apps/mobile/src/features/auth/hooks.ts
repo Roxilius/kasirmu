@@ -2,10 +2,10 @@ import { useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { LoginRequest } from "@kasirmu/contracts";
 import { settingsDao, SETTINGS_KEYS } from "@/src/db/dao";
-import { enablePosDraftPersistence } from "@/src/features/pos/store";
+import { enablePosDraftPersistence } from "@/src/stores/pos";
+import { useAuthStore } from "@/src/stores/auth";
+import { saveTokens } from "@/src/stores/session";
 import { authApi } from "./api";
-import { saveTokens, logoutSession } from "./session";
-import { useAuthStore } from "./store";
 
 /** `rememberMe` FE-only (tak dikirim ke BE — bukan bagian kontrak LoginRequest). */
 type LoginVars = LoginRequest & { rememberMe: boolean };
@@ -34,8 +34,4 @@ export function useRememberedEmail() {
     else settingsDao.remove(SETTINGS_KEYS.rememberedEmail);
   }, []);
   return { get, remember };
-}
-
-export function useLogout() {
-  return useCallback(() => logoutSession(), []);
 }

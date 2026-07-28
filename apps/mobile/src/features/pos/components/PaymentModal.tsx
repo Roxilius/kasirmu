@@ -10,9 +10,9 @@ import type { IconName } from "@/src/shared/types/icon";
 import type { PaymentMethodKey } from "@kasirmu/types";
 import type { PosTransaction } from "@/src/shared/types/transaction";
 import { AppBottomSheet } from "@/src/shared/ui";
-import { usePaymentMethods } from "@/src/features/catalog/hooks";
-import { useMembers } from "@/src/features/members/hooks";
-import { usePosStore } from "../store";
+import { usePaymentMethods } from "@/src/queries/catalog";
+import { useMembers } from "@/src/queries/members";
+import { usePosStore } from "@/src/stores/pos";
 
 interface Props {
   visible: boolean;

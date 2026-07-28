@@ -8,8 +8,9 @@ import { useRouter } from "expo-router";
 import { gradients } from "@kasirmu/theme";
 import type { Outlet } from "@kasirmu/types";
 import { EmptyState, GradientButton, Text } from "@/src/shared/ui";
-import { useAuthStore, useLogout } from "@/src/features/auth";
-import { useOutletStore } from "../store";
+import { useAuthStore } from "@/src/stores/auth";
+import { useLogout } from "@/src/stores/session";
+import { useOutletStore } from "@/src/stores/outlet";
 
 export function SelectOutletScreen() {
   const insets = useSafeAreaInsets();

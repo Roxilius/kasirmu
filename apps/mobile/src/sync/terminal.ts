@@ -1,5 +1,5 @@
 import { settingsDao } from "@/src/db/dao";
-import { terminalApi } from "./api";
+import { terminalApi } from "./api/terminal";
 
 /**
  * Claim/refresh terminal device untuk outlet aktif → simpan `code` ke settings (dipakai

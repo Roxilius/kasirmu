@@ -2,7 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import { Colors } from "@/src/shared/theme";
 import { Ionicons } from "@expo/vector-icons";
 import type { IconName } from "@/src/shared/types/icon";
-import { useSyncStore } from "../store";
+import { useSyncStore } from "@/src/stores/sync";
 
 type SyncColor = "green" | "yellow" | "amber" | "red";
 

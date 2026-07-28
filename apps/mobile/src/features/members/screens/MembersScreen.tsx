@@ -12,7 +12,7 @@ import {
   updateMember,
   deleteMember,
   type MemberForm,
-} from "../hooks";
+} from "@/src/queries/members";
 
 const EMPTY: MemberForm = { name: "", phone: "", email: "", address: "", memberTypeId: "" };
 

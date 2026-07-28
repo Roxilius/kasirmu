@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AuthSession, AuthUser } from "./types";
+import type { AuthSession, AuthUser } from "@/src/shared/types/auth";
 
 interface AuthState {
   user: AuthUser | null;

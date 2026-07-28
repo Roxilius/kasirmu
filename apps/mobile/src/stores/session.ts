@@ -1,13 +1,18 @@
 /**
- * Util sesi persisten bersama (dipakai useLogin/useLogout, restore cold start,
- * dan alur 401 → refresh → logout, SDD-MOBILE §9.1). Token sensitif di
- * secure-store; profil = cache sesi di SQLite (settings).
+ * Daur hidup sesi perangkat (dipakai useLogin, layar yang menyediakan tombol
+ * keluar, restore cold start, dan alur 401 → refresh → logout, SDD-MOBILE §9.1).
+ * Token sensitif di secure-store; profil = cache sesi di SQLite (settings).
+ *
+ * Tinggal di `stores/` karena dipakai lintas fitur (outlet/shift/profile semua
+ * punya tombol keluar) — menaruhnya di `features/auth` membuat fitur lain
+ * mengimpor fitur (conventions §6).
  */
+import { useCallback } from "react";
 import { secureStorage, STORAGE_KEYS } from "@/src/services/storage";
 import { settingsDao, SETTINGS_KEYS } from "@/src/db/dao";
-import { resetAllStores } from "@/src/stores/reset";
 import { setAuthCallbacks } from "@/src/services/http/client";
-import { refreshHttp } from "./api/auth.http";
+import { refreshHttp } from "@/src/services/http/refresh";
+import { resetAllStores } from "./reset";
 
 /** Simpan pasangan token sesi ke secure-store (login & hasil refresh). */
 export async function saveTokens(accessToken: string, refreshToken: string): Promise<void> {
@@ -29,11 +34,16 @@ export async function logoutSession(): Promise<void> {
   resetAllStores();
 }
 
+/** Aksi keluar untuk layar (bungkus tipis `logoutSession` dengan identitas stabil). */
+export function useLogout() {
+  return useCallback(() => logoutSession(), []);
+}
+
 /**
  * Daftarkan handler auth global ke HTTP client (dipanggil sekali saat bootstrap):
  * - tryRefresh: tukar refreshToken → token baru via POST /auth/refresh, simpan.
  * - onUnauthorized: refresh gagal/ditolak → logout penuh (AuthGate arahkan ke login).
- * Registrasi dari sisi feature agar services/http tak mengimpor features (arah dep).
+ * Registrasi dari sini agar services/http tak perlu mengenal lapisan di atasnya.
  */
 export function installAuthHandlers(): void {
   setAuthCallbacks({

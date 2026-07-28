@@ -17,12 +17,12 @@ import type {
 } from "@kasirmu/types";
 import type { CreateTransactionRequest } from "@kasirmu/contracts";
 import type { PosTransaction } from "@/src/shared/types/transaction";
-import type { CatalogProduct } from "@/src/features/catalog/hooks";
+import type { CatalogProduct } from "@/src/queries/catalog";
 import type { MemberRow } from "@/src/db/schema";
-import { useAuthStore } from "@/src/features/auth/store";
-import { useOutletStore } from "@/src/features/outlet/store";
-import { useShiftStore } from "@/src/features/shift/store";
-import { useSyncStore } from "@/src/features/sync/store";
+import { useAuthStore } from "@/src/stores/auth";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
+import { useSyncStore } from "@/src/stores/sync";
 import {
   catalogDao,
   membersDao,

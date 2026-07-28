@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatCurrency } from "@kasirmu/format";
 import { Colors } from "@/src/shared/theme";
 import { Card, ScreenHeader, Text } from "@/src/shared/ui";
-import { usePosStore, type HeldOrder } from "../store";
+import { usePosStore, type HeldOrder } from "@/src/stores/pos";
 
 export function HoldScreen() {
   const router = useRouter();

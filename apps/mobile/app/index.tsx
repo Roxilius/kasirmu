@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Redirect } from "expo-router";
-import { useAuthStore } from "@/src/features/auth";
-import { useOutletStore } from "@/src/features/outlet";
-import { useShiftStore } from "@/src/features/shift";
+import { useAuthStore } from "@/src/stores/auth";
+import { useOutletStore } from "@/src/stores/outlet";
+import { useShiftStore } from "@/src/stores/shift";
 
 // Gate alur: kasir → pilih outlet → buka shift → tab POS. (Routing, bukan business logic.)
 export default function Index() {

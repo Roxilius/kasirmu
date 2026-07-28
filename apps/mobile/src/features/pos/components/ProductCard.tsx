@@ -1,7 +1,7 @@
 import { Image, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { formatCurrency } from "@kasirmu/format";
-import type { CatalogProduct } from "@/src/features/catalog/hooks";
+import type { CatalogProduct } from "@/src/queries/catalog";
 import { Colors, Shadow } from "@/src/shared/theme";
 
 interface ProductCardProps {

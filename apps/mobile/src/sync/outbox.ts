@@ -1,4 +1,4 @@
-import { useSyncStore } from "@/src/features/sync/store";
+import { useSyncStore } from "@/src/stores/sync";
 import { pushOutbox } from "./engine";
 
 /**
