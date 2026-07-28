@@ -75,6 +75,15 @@ export function kembalian(cashReceived: Rupiah, total: Rupiah): Rupiah {
 }
 
 /**
+ * Kekurangan bayar tunai = maks(0, total − dibayar). Pasangan {@link kembalian}:
+ * untuk satu pasang (dibayar, total) selalu ada tepat satu yang bernilai > 0.
+ * Dipisah agar UI tak menghitung selisih bertanda sendiri (conventions §3).
+ */
+export function kurangBayar(cashReceived: Rupiah, total: Rupiah): Rupiah {
+  return Math.max(0, total - cashReceived);
+}
+
+/**
  * Nominal PPN dari sebuah basis harga (HALF_UP via {@link roundRp}).
  * - `included=false` (eksklusif): PPN = base × rate% (ditambahkan ke base).
  * - `included=true` (inklusif): PPN sudah di dalam base → diekstraksi = base × rate/(100+rate).

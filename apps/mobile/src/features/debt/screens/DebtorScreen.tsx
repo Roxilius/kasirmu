@@ -8,13 +8,12 @@ import { GradientButton, ScreenHeader, Text } from "@/src/shared/ui";
 import { Colors, Shadow } from "@/src/shared/theme";
 import { useMembers } from "@/src/features/members/hooks";
 import { usePaymentMethods } from "@/src/features/catalog/hooks";
-import { useDebtRecords, debtDao } from "../hooks";
+import { useDebtRecords, payDebt } from "../hooks";
 
 export function DebtorScreen() {
   const members = useMembers();
   const debtRecords = useDebtRecords();
   const payMethods = usePaymentMethods().filter((m) => m.isEnabled);
-  const payDebt = debtDao.payDebt;
   const [active, setActive] = useState<MemberRow | null>(null);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethodKey>("tunai");

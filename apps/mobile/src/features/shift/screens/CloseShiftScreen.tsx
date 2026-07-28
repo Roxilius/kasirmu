@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { gradients } from "@kasirmu/theme";
 import { formatCurrency, groupDigits } from "@kasirmu/format";
-import type { PaymentMethodKey } from "@kasirmu/types";
 import { Card, GradientButton, Text } from "@/src/shared/ui";
 import { useShiftStore } from "../store";
+import { computeShiftReport, selisihKas } from "../report";
 import { usePosStore } from "@/src/features/pos/store";
 import { useSyncStore } from "@/src/features/sync/store";
 import { useTransactions } from "@/src/features/transactions/hooks";
@@ -25,29 +25,12 @@ export function CloseShiftScreen() {
   const blocked = heldCount > 0 || unsyncedCount > 0;
   const [cash, setCash] = useState("");
 
-  const report = useMemo(() => {
-    const list = transactions.filter(
-      (t) => (t.shiftId === shift?.id || t.shiftId === "active") && t.status !== "cancelled",
-    );
-    const byMethod: Record<PaymentMethodKey, number> = { tunai: 0, qris: 0, transfer: 0 };
-    let sales = 0;
-    let discount = 0;
-    let tax = 0;
-    let voids = 0;
-    for (const t of list) {
-      if (t.status === "cancel_requested") voids++;
-      byMethod[t.method] += t.total;
-      sales += t.total;
-      discount += t.discount;
-      tax += t.tax;
-    }
-    return { count: list.length, sales, discount, tax, voids, byMethod };
-  }, [transactions, shift]);
+  const report = useMemo(() => computeShiftReport(transactions, shift), [transactions, shift]);
 
   const kasAwal = shift?.kasAwal ?? 0;
-  const expected = kasAwal + report.byMethod.tunai;
+  const expected = report.expected;
   const kasAkhir = parseInt(cash.replace(/\D/g, ""), 10) || 0;
-  const selisih = kasAkhir - expected;
+  const selisih = selisihKas(kasAkhir, expected);
 
   const onClose = () => {
     if (blocked) {
@@ -64,7 +47,7 @@ export function CloseShiftScreen() {
         {
           text: "Tutup Shift",
           onPress: () => {
-            close();
+            close(kasAkhir);
             router.replace("/");
           },
         },

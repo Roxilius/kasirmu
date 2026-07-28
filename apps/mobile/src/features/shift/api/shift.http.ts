@@ -5,6 +5,10 @@ import { apiFetch } from "@/src/services/http/client";
 export const shiftApi = {
   open: (payload: unknown, idempotencyKey: string) =>
     apiFetch("/shifts", shiftResponseSchema, { method: "POST", body: payload, idempotencyKey }),
-  close: (id: string, payload: unknown) =>
-    apiFetch(`/shifts/${id}/close`, shiftResponseSchema, { method: "POST", body: payload }),
+  close: (id: string, payload: unknown, idempotencyKey: string) =>
+    apiFetch(`/shifts/${id}/close`, shiftResponseSchema, {
+      method: "POST",
+      body: payload,
+      idempotencyKey,
+    }),
 };

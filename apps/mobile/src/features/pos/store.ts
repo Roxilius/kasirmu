@@ -340,7 +340,6 @@ export const usePosStore = create<PosState>((set, get) => ({
     // instan; bila online langsung push ke server (inert saat mock / pushOutbox menangani offline).
     sync.enqueue("transaction.create", clientTxnId, createReq);
     transactionsDao.insert(tx);
-    if (online) void pushOutbox();
 
     // Kurangi stok per VARIAN (unit dasar; konversi uom dikali factor).
     for (const l of cart) {
@@ -358,13 +357,19 @@ export const usePosStore = create<PosState>((set, get) => ({
       const tenor = membersDao.getType(selectedMember.memberTypeId)?.tenorDays ?? 0;
       const due = new Date();
       due.setDate(due.getDate() + tenor);
-      debtDao.addCreditDebt(
+      const debtRec = debtDao.addCreditDebt(
         selectedMember.id,
         totals.total,
         due.toISOString().slice(0, 10),
         `Transaksi ${tx.code}`,
       );
+      // Piutang ikut diantre; tanpa ini saldo hutang hanya hidup di device.
+      sync.enqueue("debt.create", debtRec.id, debtRec);
     }
+
+    // Push SETELAH semua antrian transaksi ini terisi, supaya piutang kredit ikut
+    // terkirim di siklus yang sama (bukan menunggu trigger berikutnya).
+    if (online) void pushOutbox();
 
     set({
       cart: [],

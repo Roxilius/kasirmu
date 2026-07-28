@@ -12,9 +12,10 @@ export const transactionsApi = {
       idempotencyKey,
     });
   },
-  cancelRequest: (id: string, reason: string) =>
+  cancelRequest: (id: string, reason: string, idempotencyKey: string) =>
     apiFetch(`/transactions/${id}/cancel-request`, transactionSchema, {
       method: "POST",
       body: { reason },
+      idempotencyKey,
     }),
 };

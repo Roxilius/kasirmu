@@ -4,6 +4,7 @@ import { View, Text, Pressable, ScrollView, TextInput, Alert, Image } from "reac
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { kembalian, kurangBayar } from "@kasirmu/calc";
 import { formatCurrency, groupDigits } from "@kasirmu/format";
 import type { IconName } from "@/src/shared/types/icon";
 import type { PaymentMethodKey } from "@kasirmu/types";
@@ -40,7 +41,9 @@ export default function PaymentModal({ visible, onClose, onSuccess }: Props) {
   }, [visible]);
 
   const cashAmount = parseInt((cashInput || "").replace(/\D/g, ""), 10) || 0;
-  const change = cashAmount - totals.total;
+  // Satu sumber rumus dengan yang disimpan di transaksi (pos/store → kembalian).
+  const change = kembalian(cashAmount, totals.total);
+  const shortfall = kurangBayar(cashAmount, totals.total);
   const quickAmounts: number[] = [totals.total, 50000, 100000, 150000, 200000];
 
   const selectedConfig = paymentMethods.find((m) => m.key === payMethod);
@@ -186,13 +189,15 @@ export default function PaymentModal({ visible, onClose, onSuccess }: Props) {
                   </ScrollView>
                   {cashAmount > 0 && (
                     <View
-                      className={`mt-2 flex-row items-center justify-between rounded-md p-3 ${change >= 0 ? "bg-success-soft" : "bg-danger-soft"}`}
+                      className={`mt-2 flex-row items-center justify-between rounded-md p-3 ${shortfall === 0 ? "bg-success-soft" : "bg-danger-soft"}`}
                     >
                       <Text className="text-base font-bold text-foreground">Kembalian</Text>
                       <Text
-                        className={`text-lg font-extrabold ${change >= 0 ? "text-success" : "text-danger"}`}
+                        className={`text-lg font-extrabold ${shortfall === 0 ? "text-success" : "text-danger"}`}
                       >
-                        {change >= 0 ? formatCurrency(change) : "Kurang " + formatCurrency(-change)}
+                        {shortfall === 0
+                          ? formatCurrency(change)
+                          : `Kurang ${formatCurrency(shortfall)}`}
                       </Text>
                     </View>
                   )}

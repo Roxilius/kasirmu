@@ -16,7 +16,7 @@ import {
 import { Colors, Shadow } from "@/src/shared/theme";
 import { useAuthStore } from "@/src/features/auth";
 import { useShiftStore } from "@/src/features/shift/store";
-import { useTransactions, transactionsDao } from "../hooks";
+import { useTransactions, requestCancelTransaction, cancelTransactionDirect } from "../hooks";
 
 const STATUS_META: Record<TransactionStatus, { label: string; cls: string }> = {
   completed: { label: "Selesai", cls: "bg-success/10 text-success" },
@@ -34,8 +34,6 @@ const FILTERS: { key: "all" | TransactionStatus; label: string }[] = [
 export function RiwayatScreen() {
   const insets = useSafeAreaInsets();
   const transactions = useTransactions();
-  const requestCancel = transactionsDao.requestCancel;
-  const cancelDirect = transactionsDao.cancelDirect;
   const canCancel = useAuthStore((s) => s.user?.permissions.canCancel ?? false);
   const shiftCode = useShiftStore((s) => s.active?.code);
   const [filter, setFilter] = useState<"all" | TransactionStatus>("all");
@@ -59,8 +57,8 @@ export function RiwayatScreen() {
         text: canCancel ? "Batalkan" : "Ajukan",
         style: "destructive",
         onPress: () => {
-          if (canCancel) cancelDirect(tx.id, "Dibatalkan kasir");
-          else requestCancel(tx.id, "Diajukan kasir");
+          if (canCancel) cancelTransactionDirect(tx.id, "Dibatalkan kasir");
+          else requestCancelTransaction(tx.id, "Diajukan kasir");
           setDetail(null);
         },
       },

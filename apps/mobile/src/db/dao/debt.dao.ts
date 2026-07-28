@@ -11,7 +11,13 @@ import {
 import { membersDao } from "./members.dao";
 
 export type PayDebtResult =
-  | { ok: true; allocations: DebtAllocation[]; memberTotalDebtAfter: Rupiah }
+  | {
+      ok: true;
+      allocations: DebtAllocation[];
+      memberTotalDebtAfter: Rupiah;
+      /** Record pembayaran yang tertulis — payload `debt.create` untuk outbox. */
+      record: DebtRecord;
+    }
   | { ok: false; error: string };
 
 /** Row → domain. `allocations` hanya bermakna untuk record type 'payment'. */
@@ -124,7 +130,7 @@ function payDebt(
   if (allocations.length === 0) return { ok: false, error: "Tidak ada piutang terbuka" };
 
   const allocated = amount - remaining;
-  insertRaw({
+  const record: DebtRecord = {
     id: uuid(),
     memberId,
     memberName: membersDao.getById(memberId)?.name ?? "Umum",
@@ -133,13 +139,15 @@ function payDebt(
     method,
     allocations,
     createdAt: new Date().toISOString(),
-  });
+  };
+  insertRaw(record);
   membersDao.adjustDebt(memberId, -allocated);
 
   return {
     ok: true,
     allocations,
     memberTotalDebtAfter: membersDao.getById(memberId)?.totalDebt ?? 0,
+    record,
   };
 }
 

@@ -27,7 +27,7 @@ async function dispatch(entry: OutboxEntry): Promise<void> {
       return;
     case "transaction.cancel": {
       const p = entry.payload as { id: string; reason: string };
-      await transactionsApi.cancelRequest(p.id, p.reason);
+      await transactionsApi.cancelRequest(p.id, p.reason, entry.idempotencyKey);
       return;
     }
     case "debt.create":
@@ -38,20 +38,24 @@ async function dispatch(entry: OutboxEntry): Promise<void> {
       return;
     case "shift.close": {
       const p = entry.payload as { id: string; kasAkhir: number; keterangan?: string };
-      await shiftApi.close(p.id, { kasAkhir: p.kasAkhir, keterangan: p.keterangan });
+      await shiftApi.close(
+        p.id,
+        { kasAkhir: p.kasAkhir, keterangan: p.keterangan },
+        entry.idempotencyKey,
+      );
       return;
     }
     case "member.create":
-      await membersApi.create(entry.payload);
+      await membersApi.create(entry.payload, entry.idempotencyKey);
       return;
     case "member.update": {
       const p = entry.payload as { id: string; data: unknown };
-      await membersApi.update(p.id, p.data);
+      await membersApi.update(p.id, p.data, entry.idempotencyKey);
       return;
     }
     case "member.delete": {
       const p = entry.payload as { id: string };
-      await membersApi.remove(p.id);
+      await membersApi.remove(p.id, entry.idempotencyKey);
       return;
     }
     default:

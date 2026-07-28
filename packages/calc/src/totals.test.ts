@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeTotals,
   kembalian,
+  kurangBayar,
   ppnDari,
   type ComputeTotalsOptions,
   type TotalsLine,
@@ -36,6 +37,27 @@ describe("kembalian — maks(0, dibayar − total)", () => {
   });
   it("dibayar < total → 0 (tidak negatif)", () => {
     expect(kembalian(30000, 36000)).toBe(0);
+  });
+});
+
+describe("kurangBayar — maks(0, total − dibayar)", () => {
+  it("dibayar < total → kekurangan", () => {
+    expect(kurangBayar(30000, 36000)).toBe(6000);
+  });
+  it("dibayar = total → 0", () => {
+    expect(kurangBayar(36000, 36000)).toBe(0);
+  });
+  it("dibayar > total → 0 (tidak negatif)", () => {
+    expect(kurangBayar(50000, 36000)).toBe(0);
+  });
+  it("saling eksklusif dengan kembalian — salah satu selalu 0", () => {
+    for (const [cash, total] of [
+      [30000, 36000],
+      [36000, 36000],
+      [50000, 36000],
+    ] as const) {
+      expect(Math.min(kembalian(cash, total), kurangBayar(cash, total))).toBe(0);
+    }
   });
 });
 

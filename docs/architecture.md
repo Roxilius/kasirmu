@@ -125,6 +125,29 @@ yang dipakai test kedua sisi. Client yang totalnya tidak cocok dengan server aka
 
 Tipe outbox/idempotency ada di `@kasirmu/types`, skema validasinya di `@kasirmu/contracts`.
 
+> **Design note — kenapa pull PER-RESOURCE + cursor (bukan endpoint `/sync` agregat)?**
+>
+> Ini **keputusan di lapisan sinkronisasi klien, bukan dipaksa arsitektur backend.** BE granular
+> per-resource bisa melayani kedua pola (per-resource maupun agregat); yang menentukan pilihan adalah
+> **bentuk/ukuran/laju-perubahan working-set klien + profil konektivitas.**
+>
+> Untuk KasirMu (POS), **per-resource + cursor per-koleksi** dipilih karena:
+> - **Reuse endpoint resource yang sudah ada** — endpoint per-resource dipakai bersama web (owner) &
+>   mobile (kasir) dan sudah **difilter field per-permission (RBAC)**; menambah `?since=<cursor>` = reuse,
+>   menghindari endpoint agregat yang harus menduplikasi logika RBAC/field-filtering di satu tempat.
+> - **Delta granular per-koleksi** — katalog POS (produk/varian/harga/stok) & member **besar dan berubah
+>   dengan laju berbeda** per koleksi; cursor terpisah di `sync_meta` membuat mobile menarik **hanya yang
+>   berubah** per koleksi + memungkinkan **refresh selektif** (mis. hanya katalog).
+> - **Simetris dengan push** — push offline juga per-endpoint (`POST /transactions`, `/debts`, …), bukan
+>   `/sync/batch` agregat → satu model mental resource-oriented untuk pull & push.
+>
+> **Trade-off yang diterima:** lebih banyak round-trip dan konsistensi lintas-koleksi lebih lemah (tak ada
+> snapshot atomik satu titik waktu) → dimitigasi urutan apply + idempotency.
+>
+> _(Sebagai pembanding: sistem dengan working-set kecil/terbatas per-sesi yang bisa dirakit server + profil
+> konektivitas buruk — mis. sales lapangan — lebih cocok memakai satu endpoint pull AGREGAT: satu round-trip
+> atomik lebih andal, dengan trade-off delta yang lebih kasar.)_
+
 ## 9. Tooling
 
 pnpm workspaces + Turborepo. Shared packages didistribusikan sebagai **raw TS** dan
