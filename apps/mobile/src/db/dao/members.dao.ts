@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import type { Member } from "@kasirmu/types";
+import type { MemberPort } from "@/src/core/ports";
 import { db } from "../client";
 import { members, memberTypes, type MemberRow, type MemberTypeRow } from "../schema";
 
@@ -60,4 +61,12 @@ function upsertMany(list: Member[]): void {
   }
 }
 
-export const membersDao = { getById, insert, update, remove, adjustDebt, getType, upsertMany };
+export const membersDao = {
+  getById,
+  insert,
+  update,
+  remove,
+  adjustDebt,
+  getType,
+  upsertMany,
+} satisfies MemberPort & Record<string, unknown>;

@@ -76,13 +76,32 @@ duplikasi logic yang menyebabkan bug uang/stok.
 - **`app/` TANPA logic.** Direktori `app/` hanya untuk deklarasi route + wrapper tipis
   (re-export screen). Contoh: `app/(app)/kasir/index.tsx` hanya
   `export { PosScreen as default } from "@/features/pos"`.
-- Semua logic/UI/state/data-fetch di `src/`:
-  - `src/features/<domain>/{screens,components,hooks,store,api,types}`
-  - `src/shared/{ui,theme,lib}`, `src/services/{http,storage}`, `src/config/env.ts`
-  - `src/providers/` (komposisi provider), `src/stores/` (reset registry)
+- Semua logic/UI/state/data-fetch di `src/`, dipisah menurut **peran**, bukan menurut domain:
+
+  | Folder                          | Isi                                                    | Catatan                                                                      |
+  | ------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+  | `src/features/<domain>/`        | `screens`, `components`, `actions.ts`                  | **hanya** yang dipakai satu fitur                                            |
+  | `src/core/`                     | `ports.ts`, `usecases/`, `container.ts`                | logic aplikasi murni (lihat aturan usecase di bawah)                         |
+  | `src/stores/`                   | Zustand sesi & app state + `reset`/`restore`/`session` | sisi **TULIS**                                                               |
+  | `src/queries/`                  | read-model reaktif atas SQLite                         | sisi **BACA** murni — dilarang memuat mutasi                                 |
+  | `src/sync/`                     | `engine`, `outbox`, `terminal`, `api/*`                | orkestrasi lintas-domain; `api/` di sini karena hanya engine yang memakainya |
+  | `src/db/`                       | `client`, `schema`, `dao`                              | satu-satunya yang menyentuh `expo-sqlite`                                    |
+  | `src/services/`                 | `http`, `storage`, `printer`, `network`                | I/O perangkat                                                                |
+  | `src/adapters/`                 | implementasi port non-DB (`system`, `sync-port`)       |                                                                              |
+  | `src/shared/`                   | `ui`, `theme`, `lib`, `types`                          | lapisan terbawah                                                             |
+  | `src/providers/`, `src/config/` | komposisi provider, `env.ts`                           |                                                                              |
+
+  Aturan turunan: **sesuatu yang dipakai >1 fitur tidak boleh tinggal di `features/`** — naikkan ke
+  `stores/` (state), `queries/` (baca), `core/` (logic), atau `shared/` (UI/util).
+
 - **JANGAN buat `src/app/`** — Expo Router memperlakukan `src/app` sebagai folder ROUTE dan akan
   mengabaikan `app/` (route asli tidak ter-bundle). Taruh komposisi app di `src/providers`/`src/stores`.
 - **State**: Zustand per-domain (bukan Context bertumpuk). Sediakan `resetAllStores()` untuk logout.
+- **Baca server-state lewat SQLite, bukan React Query.** Mobile offline-first: sumber kebenaran layar
+  = SQLite (`queries/*` + `useLiveQuery`), yang diisi `src/sync/engine`. **Dilarang** `useQuery` untuk
+  data domain — itu membuat dua cache yang bisa berbeda isi.
+  React Query dipakai **hanya** untuk mutasi online-langsung yang tak lewat outbox (saat ini: login),
+  karena butuh state `isPending`/`error` di form.
 - **Mock vs BE = env-switchable** (`env.useMock` true bila `EXPO_PUBLIC_API_BASE_URL` kosong). Mobile
   online-first/cache-first, jadi switch ada di **lapisan yang tepat**, bukan harus di tiap `api/index.ts`:
   1. **Domain via sync engine** (catalog/members/shift/transaksi/debt/settings): mock = SQLite **di-seed
@@ -94,11 +113,33 @@ duplikasi logic yang menyebabkan bug uang/stok.
      Aturan emas: **mock selalu baca `@kasirmu/mock`** (sama dengan web), dan mengisi env = beralih ke BE
      tanpa ubah kode fitur.
 - **Form**: react-hook-form + zod (`@kasirmu/contracts`).
-- **Arah dependensi**: `app → features → (services · db · shared)`. **`features` tidak mengimpor `features`
-  lain**; `db`/`services` tidak mengimpor `features`; `shared` lapisan terbawah (tak impor ke atas).
-- **Screen tanpa akses DB/HTTP langsung**: layar memanggil `hooks` → `db/dao` (baca) / `services/api`
-  (mutasi online) / `db/sync` outbox (mutasi offline). Tak ada `import` drizzle client / `apiFetch` /
-  `dao` langsung di dalam `screens/*`.
+- **Arah dependensi** — ditegakkan otomatis oleh `import/no-restricted-paths`
+  (`apps/mobile/eslint.config.js`), bukan sekadar konvensi:
+
+  ```
+  app  →  features  →  stores · queries · sync  →  core · db · services · shared
+  ```
+
+  **`features` tidak mengimpor `features` lain** (impor sefitur wajib path relatif);
+  `core`/`db`/`services`/`shared` tidak mengimpor lapisan di atasnya; `queries` tidak mengimpor
+  `stores`/`sync`; `src` tidak mengimpor `app`. Bila dua lapisan harus saling kenal, **balik
+  arahnya** lewat port atau callback — contoh: `services/http/client.setAuthCallbacks` didaftarkan
+  `stores/session`, bukan client yang mengimpor sesi.
+
+- **Kapan wajib usecase (`src/core/usecases/`)** — batasnya **bukan selera**:
+
+  > Wajib usecase bila alur **mengubah uang, mengubah stok, atau menulis ke outbox**.
+  > Selain itu cukup di `stores/` atau `features/<domain>/actions.ts`.
+
+  Contoh wajib: `processPayment`, `payDebt`, `closeShift`, `computeShiftReport`.
+  Contoh tak perlu: `findProductByBarcode` (baca saja), CRUD member, hold/resume order.
+  Usecase = fungsi murni; **semua** dependensi disuntik lewat port (`core/ports.ts`), termasuk
+  `now()` dan `uuid()` — tanpa itu logic uang tak bisa dites tanpa emulator. Implementasi konkret
+  dirakit **hanya** di `core/container.ts`; adapter menyatakan `satisfies XxxPort`.
+
+- **Screen tanpa akses DB/HTTP langsung**: layar memanggil `queries/*` (baca) atau
+  `features/*/actions.ts` → usecase/dao (tulis). Tak ada `import` drizzle client / `apiFetch` /
+  `dao` langsung di dalam `screens/*` maupun `components/*`.
 - **Idempotency WAJIB**: setiap mutasi (sale, shift, debt, cancel-request, member CRUD) membawa
   `idempotencyKey` (UUID per mutasi) dan dikirim via header `Idempotency-Key` agar retry/sync tak
   menggandakan data di server.

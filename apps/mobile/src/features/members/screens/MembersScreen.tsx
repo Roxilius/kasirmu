@@ -5,14 +5,8 @@ import { formatCurrency } from "@kasirmu/format";
 import type { MemberRow } from "@/src/db/schema";
 import { GradientButton, Input, ScreenHeader, Text } from "@/src/shared/ui";
 import { Colors, Shadow } from "@/src/shared/theme";
-import {
-  useMembers,
-  useMemberTypes,
-  addMember,
-  updateMember,
-  deleteMember,
-  type MemberForm,
-} from "@/src/queries/members";
+import { useMembers, useMemberTypes } from "@/src/queries/members";
+import { addMember, updateMember, deleteMember, type MemberForm } from "../actions";
 
 const EMPTY: MemberForm = { name: "", phone: "", email: "", address: "", memberTypeId: "" };
 

@@ -3,36 +3,24 @@ import {
   computeTotals,
   effectiveUnitPrice,
   effectiveUnitCost,
-  kembalian,
   uuid,
   type CartTotals,
 } from "@kasirmu/calc";
-import type {
-  Discount,
-  ISODateString,
-  PaymentMethodKey,
-  Product,
-  Rupiah,
-  TransactionItem,
-} from "@kasirmu/types";
-import type { CreateTransactionRequest } from "@kasirmu/contracts";
+import type { Discount, ISODateString, PaymentMethodKey, Product, Rupiah } from "@kasirmu/types";
 import type { PosTransaction } from "@/src/shared/types/transaction";
 import type { CatalogProduct } from "@/src/queries/catalog";
 import type { MemberRow } from "@/src/db/schema";
+import type { CartLine, ManualDiscount, PosActor } from "@/src/core/types";
+import { processPayment as processPaymentUseCase } from "@/src/core/usecases/process-payment";
+import { processPaymentDeps } from "@/src/core/container";
 import { useAuthStore } from "@/src/stores/auth";
 import { useOutletStore } from "@/src/stores/outlet";
 import { useShiftStore } from "@/src/stores/shift";
-import { useSyncStore } from "@/src/stores/sync";
-import {
-  catalogDao,
-  membersDao,
-  debtDao,
-  transactionsDao,
-  cartDao,
-  documentSequenceDao,
-} from "@/src/db/dao";
-import { ddmmyy, yyyymmdd } from "@/src/shared/lib/doc-code";
-import { pushOutbox } from "@/src/sync/engine";
+import { catalogDao, membersDao, cartDao, documentSequenceDao } from "@/src/db/dao";
+import { ddmmyy } from "@/src/shared/lib/doc-code";
+
+// Tipe keranjang dimiliki lapisan usecase; di-reekspor agar UI tak perlu tahu itu.
+export type { CartLine, ManualDiscount };
 
 export interface LineOptions {
   variantId?: string | null;
@@ -41,24 +29,22 @@ export interface LineOptions {
   note?: string;
 }
 
-export interface CartLine {
-  lineId: string;
-  productId: string;
-  name: string;
-  /** URI gambar produk; null → UI render ikon fallback. */
-  image: string | null;
-  variantId: string | null;
-  uomConversionId: string | null;
-  note: string;
-  qty: number;
-  unitPrice: Rupiah;
-  hargaBeli: Rupiah;
-  subtotal: Rupiah;
-}
-
-export interface ManualDiscount {
-  type: "percentage" | "fixed";
-  value: number;
+/**
+ * Baca identitas transaksi dari store sesi. Sengaja di sini, bukan di dalam
+ * usecase — usecase tak boleh tahu ada Zustand.
+ * Fallback "active"/"" mempertahankan perilaku lama saat sesi belum lengkap.
+ */
+function readActor(): PosActor {
+  const user = useAuthStore.getState().user;
+  const outlet = useOutletStore.getState().activeOutlet;
+  const shift = useShiftStore.getState().active;
+  return {
+    userId: user?.id ?? "",
+    userName: user?.name ?? "Kasir",
+    outletId: outlet?.id ?? "",
+    outletName: outlet?.name ?? "",
+    shiftId: shift?.id ?? "active",
+  };
 }
 
 export interface HeldOrder {
@@ -255,122 +241,17 @@ export const usePosStore = create<PosState>((set, get) => ({
 
   processPayment: (method, cashReceived) => {
     const { cart, discountConfig, manualDiscount, selectedMember, isCredit } = get();
-    const totals = computeTotals(cart, {
+    // Store = delivery layer: rakit input dari state + sesi, sisanya usecase.
+    const tx = processPaymentUseCase(processPaymentDeps, {
+      cart,
+      method,
+      cashReceived,
       discountConfig,
       manualDiscount,
-      tax: catalogDao.getTax(),
+      member: selectedMember,
+      isCredit,
+      actor: readActor(),
     });
-    const user = useAuthStore.getState().user;
-    const outlet = useOutletStore.getState().activeOutlet;
-    const shift = useShiftStore.getState().active;
-    const sync = useSyncStore.getState();
-    const credit = isCredit && !!selectedMember?.canCredit;
-
-    const items: TransactionItem[] = cart.map((l) => {
-      // Snapshot satuan asli: nama uom konversi bila dipilih, selain itu satuan dasar produk.
-      const product = catalogDao.getById(l.productId);
-      const unit =
-        (l.uomConversionId
-          ? product?.uomConversions.find((u) => u.id === l.uomConversionId)?.name
-          : product?.unit) ??
-        product?.unit ??
-        "";
-      return {
-        productId: l.productId,
-        productName: l.name,
-        qty: l.qty,
-        unit,
-        hargaJual: l.unitPrice,
-        hargaBeli: l.hargaBeli,
-        subtotal: l.subtotal,
-        note: l.note || undefined,
-        variantId: l.variantId ?? "",
-        uomConversionId: l.uomConversionId,
-      };
-    });
-
-    const clientTxnId = uuid();
-    const online = sync.online;
-    // Kode device-final (terminal+seq lokal); BE simpan apa adanya (tak renumber) → struk tetap valid.
-    const code = documentSequenceDao.nextDocCode("TRX", "transaction", yyyymmdd(new Date()));
-    const tx: PosTransaction = {
-      id: clientTxnId,
-      clientTxnId,
-      code,
-      createdAt: new Date().toISOString(),
-      items,
-      subtotal: totals.subtotal,
-      discount: totals.discount,
-      tax: totals.tax,
-      total: totals.total,
-      method,
-      cashReceived: method === "tunai" ? cashReceived : undefined,
-      change: method === "tunai" ? kembalian(cashReceived, totals.total) : 0,
-      cashier: user?.name ?? "Kasir",
-      kasirId: user?.id ?? "",
-      kasirName: user?.name ?? "Kasir",
-      memberName: selectedMember?.name ?? "Umum",
-      memberId: selectedMember?.id,
-      status: "completed",
-      credit,
-      outletId: outlet?.id ?? "",
-      outletName: outlet?.name ?? "",
-      shiftId: shift?.id ?? "active",
-      synced: online,
-    };
-
-    // Payload sync = CreateTransactionRequest (shape server), bukan entitas device penuh.
-    const createReq: CreateTransactionRequest = {
-      clientTxnId,
-      code,
-      outletId: outlet?.id ?? "",
-      shiftId: shift?.id ?? "active",
-      memberId: selectedMember?.id,
-      method,
-      credit,
-      items,
-      subtotal: totals.subtotal,
-      discount: totals.discount,
-      tax: totals.tax,
-      total: totals.total,
-      cashReceived: method === "tunai" ? cashReceived : undefined,
-    };
-
-    // Online-first: SELALU antri ke outbox (idempoten via clientTxnId) + commit lokal untuk tampilan
-    // instan; bila online langsung push ke server (inert saat mock / pushOutbox menangani offline).
-    sync.enqueue("transaction.create", clientTxnId, createReq);
-    transactionsDao.insert(tx);
-
-    // Kurangi stok per VARIAN (unit dasar; konversi uom dikali factor).
-    for (const l of cart) {
-      const product = catalogDao.getById(l.productId);
-      if (!product) continue;
-      const variantId = l.variantId ?? product.variants[0]?.id;
-      if (!variantId) continue;
-      const factor = product.uomConversions.find((u) => u.id === l.uomConversionId)?.factor ?? 1;
-      catalogDao.adjustStock(variantId, -(l.qty * factor));
-    }
-
-    // Penjualan kredit → catat piutang.
-    if (credit && selectedMember) {
-      // Tenor kredit = dari tipe member (BE/DB; default kolom 0). Tak ada angka default fiktif di FE.
-      const tenor = membersDao.getType(selectedMember.memberTypeId)?.tenorDays ?? 0;
-      const due = new Date();
-      due.setDate(due.getDate() + tenor);
-      const debtRec = debtDao.addCreditDebt(
-        selectedMember.id,
-        totals.total,
-        due.toISOString().slice(0, 10),
-        `Transaksi ${tx.code}`,
-      );
-      // Piutang ikut diantre; tanpa ini saldo hutang hanya hidup di device.
-      sync.enqueue("debt.create", debtRec.id, debtRec);
-    }
-
-    // Push SETELAH semua antrian transaksi ini terisi, supaya piutang kredit ikut
-    // terkirim di siklus yang sama (bukan menunggu trigger berikutnya).
-    if (online) void pushOutbox();
-
     set({
       cart: [],
       discountConfig: null,

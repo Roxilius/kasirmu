@@ -1,5 +1,6 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import type { Product, TaxConfig } from "@kasirmu/types";
+import type { CatalogPort } from "@/src/core/ports";
 import { db } from "../client";
 import {
   products,
@@ -277,4 +278,4 @@ export const catalogDao = {
   getTax,
   insertProduct,
   upsertProducts,
-};
+} satisfies CatalogPort & Record<string, unknown>;

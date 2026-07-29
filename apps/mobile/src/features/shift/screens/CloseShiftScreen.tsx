@@ -9,7 +9,7 @@ import { gradients } from "@kasirmu/theme";
 import { formatCurrency, groupDigits } from "@kasirmu/format";
 import { Card, GradientButton, Text } from "@/src/shared/ui";
 import { useShiftStore } from "@/src/stores/shift";
-import { computeShiftReport, selisihKas } from "../report";
+import { computeShiftReport, selisihKas } from "@/src/core/usecases/compute-shift-report";
 import { usePosStore } from "@/src/stores/pos";
 import { useSyncStore } from "@/src/stores/sync";
 import { useTransactions } from "@/src/queries/transactions";

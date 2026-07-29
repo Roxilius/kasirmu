@@ -1,3 +1,4 @@
+import type { ShiftPersistencePort } from "@/src/core/ports";
 import { db } from "../client";
 import { shift, type ShiftRow } from "../schema";
 
@@ -15,4 +16,8 @@ function clear(): void {
   db.delete(shift).run();
 }
 
-export const shiftDao = { getActive, save, clear };
+export const shiftDao = {
+  getActive,
+  save,
+  clear,
+} satisfies ShiftPersistencePort & Record<string, unknown>;

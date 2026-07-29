@@ -8,7 +8,8 @@ import { GradientButton, ScreenHeader, Text } from "@/src/shared/ui";
 import { Colors, Shadow } from "@/src/shared/theme";
 import { useMembers } from "@/src/queries/members";
 import { usePaymentMethods } from "@/src/queries/catalog";
-import { useDebtRecords, payDebt } from "@/src/queries/debt";
+import { useDebtRecords } from "@/src/queries/debt";
+import { payDebt } from "../actions";
 
 export function DebtorScreen() {
   const members = useMembers();
@@ -34,7 +35,7 @@ export function DebtorScreen() {
   const pay = () => {
     if (!active) return;
     const amt = parseInt(amount || "0", 10);
-    const r = payDebt(active.id, amt, method);
+    const r = payDebt({ memberId: active.id, amount: amt, method });
     if (!r.ok) return Alert.alert("Gagal", r.error);
     Alert.alert("Pembayaran tercatat", `Sisa piutang: ${formatCurrency(r.memberTotalDebtAfter)}`);
     setActive(null);

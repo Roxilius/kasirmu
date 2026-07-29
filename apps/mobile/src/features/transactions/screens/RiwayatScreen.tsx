@@ -16,11 +16,8 @@ import {
 import { Colors, Shadow } from "@/src/shared/theme";
 import { useAuthStore } from "@/src/stores/auth";
 import { useShiftStore } from "@/src/stores/shift";
-import {
-  useTransactions,
-  requestCancelTransaction,
-  cancelTransactionDirect,
-} from "@/src/queries/transactions";
+import { useTransactions } from "@/src/queries/transactions";
+import { requestCancelTransaction, cancelTransactionDirect } from "../actions";
 
 const STATUS_META: Record<TransactionStatus, { label: string; cls: string }> = {
   completed: { label: "Selesai", cls: "bg-success/10 text-success" },

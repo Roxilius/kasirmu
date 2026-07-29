@@ -4,6 +4,8 @@ import type { ISODateString, Rupiah } from "@kasirmu/types";
 import { shiftDao, documentSequenceDao } from "@/src/db/dao";
 import { ddmmyy } from "@/src/shared/lib/doc-code";
 import { enqueueMutation } from "@/src/sync/outbox";
+import { closeShift as closeShiftUseCase } from "@/src/core/usecases/close-shift";
+import { closeShiftDeps } from "@/src/core/container";
 
 export interface ActiveShift {
   id: string;
@@ -44,11 +46,8 @@ export const useShiftStore = create<ShiftState>((set, get) => ({
   },
   restore: (shift) => set({ active: shift }),
   close: (kasAkhir, keterangan) => {
-    const { active } = get();
-    shiftDao.clear();
+    closeShiftUseCase(closeShiftDeps, { shiftId: get().active?.id ?? null, kasAkhir, keterangan });
     set({ active: null });
-    // idempotencyKey = id shift: satu shift hanya bisa ditutup sekali, jadi retry aman.
-    if (active) enqueueMutation("shift.close", active.id, { id: active.id, kasAkhir, keterangan });
   },
   reset: () => {
     shiftDao.clear();

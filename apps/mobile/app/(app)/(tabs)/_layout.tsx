@@ -1,5 +1,6 @@
 import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Colors } from "@/src/shared/theme";
 import { useOutletStore } from "@/src/stores/outlet";
 import { useShiftStore } from "@/src/stores/shift";
 
@@ -13,8 +14,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#1daa8b",
-        tabBarInactiveTintColor: "#7a958c",
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.textLight,
       }}
     >
       <Tabs.Screen

@@ -8,17 +8,11 @@ import {
   type DebtRecordRow,
   type DebtAllocationRow,
 } from "../schema";
+import type { DebtPort, PayDebtResult } from "@/src/core/ports";
 import { membersDao } from "./members.dao";
 
-export type PayDebtResult =
-  | {
-      ok: true;
-      allocations: DebtAllocation[];
-      memberTotalDebtAfter: Rupiah;
-      /** Record pembayaran yang tertulis — payload `debt.create` untuk outbox. */
-      record: DebtRecord;
-    }
-  | { ok: false; error: string };
+// Kontrak hasil dimiliki lapisan usecase (core/ports) — adapter yang menyesuaikan.
+export type { PayDebtResult };
 
 /** Row → domain. `allocations` hanya bermakna untuk record type 'payment'. */
 export const toDebtRecord = (
@@ -164,4 +158,9 @@ function listAll(): DebtRecord[] {
   return records.map((r) => toDebtRecord(r, byPayment.get(r.id) ?? []));
 }
 
-export const debtDao = { addCreditDebt, payDebt, listAll, insertRaw };
+export const debtDao = {
+  addCreditDebt,
+  payDebt,
+  listAll,
+  insertRaw,
+} satisfies DebtPort & Record<string, unknown>;

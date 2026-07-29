@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { formatDocCode } from "@/src/shared/lib/doc-code";
+import type { DocSequencePort } from "@/src/core/ports";
 import { db } from "../client";
 import { documentSequences } from "../schema";
 import { settingsDao } from "./settings.dao";
@@ -43,4 +44,7 @@ function nextDocCode(prefix: string, docType: string, period: string): string {
   return formatDocCode(prefix, terminal, period, n);
 }
 
-export const documentSequenceDao = { next, nextDocCode };
+export const documentSequenceDao = {
+  next,
+  nextDocCode,
+} satisfies DocSequencePort & Record<string, unknown>;

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { uuid } from "@kasirmu/calc";
 import type { TransactionItem } from "@kasirmu/types";
 import type { PosTransaction } from "@/src/shared/types/transaction";
+import type { TransactionPort } from "@/src/core/ports";
 import { db } from "../client";
 import {
   transactions,
@@ -159,4 +160,4 @@ export const transactionsDao = {
   approveCancel,
   rejectCancel,
   cancelDirect,
-};
+} satisfies TransactionPort & Record<string, unknown>;
